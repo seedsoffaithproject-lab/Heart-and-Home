@@ -1,0 +1,282 @@
+[
+  {
+    "id": "yellow-onions",
+    "name": "Yellow Onions",
+    "aisle": "Produce",
+    "packageSize": "3 lb bag",
+    "isWholePackageProduce": true,
+    "taxableHST": false
+  },
+  {
+    "id": "carrots",
+    "name": "Carrots",
+    "aisle": "Produce",
+    "packageSize": "2 lb bag",
+    "isWholePackageProduce": true,
+    "taxableHST": false
+  },
+  {
+    "id": "celery",
+    "name": "Celery",
+    "aisle": "Produce",
+    "packageSize": "1 bunch",
+    "isWholePackageProduce": true,
+    "taxableHST": false
+  },
+  {
+    "id": "green-cabbage",
+    "name": "Green Cabbage",
+    "aisle": "Produce",
+    "packageSize": "1 head",
+    "isWholePackageProduce": true,
+    "taxableHST": false
+  },
+  {
+    "id": "russet-potatoes",
+    "name": "Russet Potatoes",
+    "aisle": "Produce",
+    "packageSize": "5 lb bag",
+    "isWholePackageProduce": true,
+    "taxableHST": false
+  },
+  {
+    "id": "garlic",
+    "name": "Garlic",
+    "aisle": "Produce",
+    "packageSize": "3-pack bulbs",
+    "isWholePackageProduce": false,
+    "taxableHST": false
+  },
+  {
+    "id": "spinach",
+    "name": "Baby Spinach",
+    "aisle": "Produce",
+    "packageSize": "142 g clamshell",
+    "isWholePackageProduce": false,
+    "taxableHST": false
+  },
+  {
+    "id": "bell-peppers",
+    "name": "Sweet Bell Peppers",
+    "aisle": "Produce",
+    "packageSize": "3-pack",
+    "isWholePackageProduce": false,
+    "taxableHST": false
+  },
+  {
+    "id": "lemons",
+    "name": "Lemons",
+    "aisle": "Produce",
+    "packageSize": "2 lb bag",
+    "isWholePackageProduce": false,
+    "taxableHST": false
+  },
+  {
+    "id": "extra-firm-tofu",
+    "name": "Extra-Firm Tofu",
+    "aisle": "Produce",
+    "packageSize": "454 g block",
+    "isWholePackageProduce": false,
+    "taxableHST": false
+  },
+  {
+    "id": "eggs",
+    "name": "Large White Eggs",
+    "aisle": "Dairy",
+    "packageSize": "1 dozen",
+    "isWholePackageProduce": false,
+    "taxableHST": false
+  },
+  {
+    "id": "milk",
+    "name": "2% Milk",
+    "aisle": "Dairy",
+    "packageSize": "4 L bags",
+    "isWholePackageProduce": false,
+    "taxableHST": false
+  },
+  {
+    "id": "butter",
+    "name": "Salted Butter",
+    "aisle": "Dairy",
+    "packageSize": "454 g block",
+    "isWholePackageProduce": false,
+    "taxableHST": false
+  },
+  {
+    "id": "cheddar-cheese",
+    "name": "Mild Cheddar Cheese",
+    "aisle": "Dairy",
+    "packageSize": "400 g bar",
+    "isWholePackageProduce": false,
+    "taxableHST": false
+  },
+  {
+    "id": "plain-yogurt",
+    "name": "Plain Greek Yogurt",
+    "aisle": "Dairy",
+    "packageSize": "750 g tub",
+    "isWholePackageProduce": false,
+    "taxableHST": false
+  },
+  {
+    "id": "sour-cream",
+    "name": "Sour Cream",
+    "aisle": "Dairy",
+    "packageSize": "500 mL tub",
+    "isWholePackageProduce": false,
+    "taxableHST": false
+  },
+  {
+    "id": "chicken-thighs",
+    "name": "Boneless Chicken Thighs",
+    "aisle": "Meat",
+    "packageSize": "900 g pack",
+    "isWholePackageProduce": false,
+    "taxableHST": false
+  },
+  {
+    "id": "chicken-drumsticks",
+    "name": "Chicken Drumsticks",
+    "aisle": "Meat",
+    "packageSize": "1.2 kg family pack",
+    "isWholePackageProduce": false,
+    "taxableHST": false
+  },
+  {
+    "id": "ground-beef",
+    "name": "Lean Ground Beef",
+    "aisle": "Meat",
+    "packageSize": "900 g pack",
+    "isWholePackageProduce": false,
+    "taxableHST": false
+  },
+  {
+    "id": "halal-chicken-breast",
+    "name": "Halal Chicken Breasts",
+    "aisle": "Meat",
+    "packageSize": "800 g pack",
+    "isWholePackageProduce": false,
+    "taxableHST": false
+  },
+  {
+    "id": "mild-sausages",
+    "name": "Mild Italian Sausages",
+    "aisle": "Meat",
+    "packageSize": "500 g pack",
+    "isWholePackageProduce": false,
+    "taxableHST": false
+  },
+  {
+    "id": "long-grain-rice",
+    "name": "Long-Grain White Rice",
+    "aisle": "Dry Goods",
+    "packageSize": "2 kg bag",
+    "isWholePackageProduce": false,
+    "taxableHST": false
+  },
+  {
+    "id": "spaghetti-pasta",
+    "name": "Spaghetti Pasta",
+    "aisle": "Dry Goods",
+    "packageSize": "900 g pack",
+    "isWholePackageProduce": false,
+    "taxableHST": false
+  },
+  {
+    "id": "black-beans",
+    "name": "Canned Black Beans",
+    "aisle": "Dry Goods",
+    "packageSize": "540 mL can",
+    "isWholePackageProduce": false,
+    "taxableHST": false
+  },
+  {
+    "id": "chickpeas",
+    "name": "Canned Chickpeas",
+    "aisle": "Dry Goods",
+    "packageSize": "540 mL can",
+    "isWholePackageProduce": false,
+    "taxableHST": false
+  },
+  {
+    "id": "red-lentils",
+    "name": "Dried Red Lentils",
+    "aisle": "Dry Goods",
+    "packageSize": "900 g bag",
+    "isWholePackageProduce": false,
+    "taxableHST": false
+  },
+  {
+    "id": "diced-tomatoes",
+    "name": "Canned Diced Tomatoes",
+    "aisle": "Dry Goods",
+    "packageSize": "796 mL can",
+    "isWholePackageProduce": false,
+    "taxableHST": false
+  },
+  {
+    "id": "vegetable-broth",
+    "name": "Vegetable Broth",
+    "aisle": "Dry Goods",
+    "packageSize": "900 mL carton",
+    "isWholePackageProduce": false,
+    "taxableHST": false
+  },
+  {
+    "id": "flour-tortillas",
+    "name": "Large Flour Tortillas",
+    "aisle": "Dry Goods",
+    "packageSize": "610 g (10-pack)",
+    "isWholePackageProduce": false,
+    "taxableHST": false
+  },
+  {
+    "id": "corn-tortillas",
+    "name": "Soft Corn Tortillas",
+    "aisle": "Dry Goods",
+    "packageSize": "340 g (12-pack)",
+    "isWholePackageProduce": false,
+    "taxableHST": false
+  },
+  {
+    "id": "tortilla-chips",
+    "name": "Salted Corn Tortilla Chips",
+    "aisle": "Dry Goods",
+    "packageSize": "275 g bag",
+    "isWholePackageProduce": false,
+    "taxableHST": true
+  },
+  {
+    "id": "frozen-peas",
+    "name": "Frozen Green Peas",
+    "aisle": "Frozen",
+    "packageSize": "750 g bag",
+    "isWholePackageProduce": false,
+    "taxableHST": false
+  },
+  {
+    "id": "frozen-mixed-veg",
+    "name": "Frozen Mixed Vegetables",
+    "aisle": "Frozen",
+    "packageSize": "750 g bag",
+    "isWholePackageProduce": false,
+    "taxableHST": false
+  },
+  {
+    "id": "frozen-corn",
+    "name": "Frozen Sweet Kernel Corn",
+    "aisle": "Frozen",
+    "packageSize": "750 g bag",
+    "isWholePackageProduce": false,
+    "taxableHST": false
+  },
+  {
+    "id": "frozen-broccoli",
+    "name": "Frozen Broccoli Florets",
+    "aisle": "Frozen",
+    "packageSize": "500 g bag",
+    "isWholePackageProduce": false,
+    "taxableHST": false
+  }
+]

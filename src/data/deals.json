@@ -1,0 +1,1132 @@
+[
+  {
+    "id": "deal-onions-nf",
+    "stapleId": "yellow-onions",
+    "banner": "No Frills",
+    "brandName": "Ontario Grown",
+    "exactSizeWeight": "3 lb bag",
+    "regularPrice": 3.49,
+    "salePrice": 1.99,
+    "validDates": "Thu Dec 10 – Wed Dec 16, 2026"
+  },
+  {
+    "id": "deal-onions-fc",
+    "stapleId": "yellow-onions",
+    "banner": "FreshCo",
+    "brandName": "Ontario Grown",
+    "exactSizeWeight": "3 lb bag",
+    "regularPrice": 3.49,
+    "salePrice": 1.49,
+    "validDates": "Thu Dec 10 – Wed Dec 16, 2026"
+  },
+  {
+    "id": "deal-onions-fb",
+    "stapleId": "yellow-onions",
+    "banner": "Food Basics",
+    "brandName": "Ontario Grown",
+    "exactSizeWeight": "3 lb bag",
+    "regularPrice": 3.29,
+    "salePrice": 1.88,
+    "validDates": "Thu Dec 10 – Wed Dec 16, 2026"
+  },
+  {
+    "id": "deal-onions-wm",
+    "stapleId": "yellow-onions",
+    "banner": "Walmart",
+    "brandName": "Ontario Grown",
+    "exactSizeWeight": "3 lb bag",
+    "regularPrice": 3.47,
+    "salePrice": 2.27,
+    "validDates": "Thu Dec 10 – Wed Dec 16, 2026"
+  },
+  {
+    "id": "deal-carrots-nf",
+    "stapleId": "carrots",
+    "banner": "No Frills",
+    "brandName": "Ontario Grown",
+    "exactSizeWeight": "2 lb bag",
+    "regularPrice": 2.99,
+    "salePrice": 1.79,
+    "validDates": "Thu Dec 10 – Wed Dec 16, 2026"
+  },
+  {
+    "id": "deal-carrots-fc",
+    "stapleId": "carrots",
+    "banner": "FreshCo",
+    "brandName": "Ontario Grown",
+    "exactSizeWeight": "2 lb bag",
+    "regularPrice": 2.99,
+    "salePrice": 1.99,
+    "validDates": "Thu Dec 10 – Wed Dec 16, 2026"
+  },
+  {
+    "id": "deal-carrots-fb",
+    "stapleId": "carrots",
+    "banner": "Food Basics",
+    "brandName": "Ontario Grown",
+    "exactSizeWeight": "2 lb bag",
+    "regularPrice": 2.89,
+    "salePrice": 1.28,
+    "validDates": "Thu Dec 10 – Wed Dec 16, 2026"
+  },
+  {
+    "id": "deal-carrots-wm",
+    "stapleId": "carrots",
+    "banner": "Walmart",
+    "brandName": "Ontario Grown",
+    "exactSizeWeight": "2 lb bag",
+    "regularPrice": 2.97,
+    "salePrice": 1.97,
+    "validDates": "Thu Dec 10 – Wed Dec 16, 2026"
+  },
+  {
+    "id": "deal-celery-nf",
+    "stapleId": "celery",
+    "banner": "No Frills",
+    "brandName": "Fresh Harvest",
+    "exactSizeWeight": "1 bunch",
+    "regularPrice": 3.49,
+    "salePrice": 1.99,
+    "validDates": "Thu Dec 10 – Wed Dec 16, 2026"
+  },
+  {
+    "id": "deal-celery-fc",
+    "stapleId": "celery",
+    "banner": "FreshCo",
+    "brandName": "Fresh Harvest",
+    "exactSizeWeight": "1 bunch",
+    "regularPrice": 3.49,
+    "salePrice": 2.29,
+    "validDates": "Thu Dec 10 – Wed Dec 16, 2026"
+  },
+  {
+    "id": "deal-celery-fb",
+    "stapleId": "celery",
+    "banner": "Food Basics",
+    "brandName": "Fresh Harvest",
+    "exactSizeWeight": "1 bunch",
+    "regularPrice": 3.29,
+    "salePrice": 2.49,
+    "validDates": "Thu Dec 10 – Wed Dec 16, 2026"
+  },
+  {
+    "id": "deal-celery-wm",
+    "stapleId": "celery",
+    "banner": "Walmart",
+    "brandName": "Fresh Harvest",
+    "exactSizeWeight": "1 bunch",
+    "regularPrice": 3.47,
+    "salePrice": 1.67,
+    "validDates": "Thu Dec 10 – Wed Dec 16, 2026"
+  },
+  {
+    "id": "deal-cabbage-nf",
+    "stapleId": "green-cabbage",
+    "banner": "No Frills",
+    "brandName": "Ontario Grown",
+    "exactSizeWeight": "1 head",
+    "regularPrice": 3.99,
+    "salePrice": 2.29,
+    "validDates": "Thu Dec 10 – Wed Dec 16, 2026"
+  },
+  {
+    "id": "deal-cabbage-fc",
+    "stapleId": "green-cabbage",
+    "banner": "FreshCo",
+    "brandName": "Ontario Grown",
+    "exactSizeWeight": "1 head",
+    "regularPrice": 3.99,
+    "salePrice": 1.88,
+    "validDates": "Thu Dec 10 – Wed Dec 16, 2026"
+  },
+  {
+    "id": "deal-cabbage-fb",
+    "stapleId": "green-cabbage",
+    "banner": "Food Basics",
+    "brandName": "Ontario Grown",
+    "exactSizeWeight": "1 head",
+    "regularPrice": 3.79,
+    "salePrice": 2.49,
+    "validDates": "Thu Dec 10 – Wed Dec 16, 2026"
+  },
+  {
+    "id": "deal-cabbage-wm",
+    "stapleId": "green-cabbage",
+    "banner": "Walmart",
+    "brandName": "Ontario Grown",
+    "exactSizeWeight": "1 head",
+    "regularPrice": 3.97,
+    "salePrice": 2.67,
+    "validDates": "Thu Dec 10 – Wed Dec 16, 2026"
+  },
+  {
+    "id": "deal-potatoes-nf",
+    "stapleId": "russet-potatoes",
+    "banner": "No Frills",
+    "brandName": "Ontario Grown",
+    "exactSizeWeight": "5 lb bag",
+    "regularPrice": 4.99,
+    "salePrice": 2.49,
+    "validDates": "Thu Dec 10 – Wed Dec 16, 2026"
+  },
+  {
+    "id": "deal-potatoes-fc",
+    "stapleId": "russet-potatoes",
+    "banner": "FreshCo",
+    "brandName": "Ontario Grown",
+    "exactSizeWeight": "5 lb bag",
+    "regularPrice": 4.99,
+    "salePrice": 2.99,
+    "validDates": "Thu Dec 10 – Wed Dec 16, 2026"
+  },
+  {
+    "id": "deal-potatoes-fb",
+    "stapleId": "russet-potatoes",
+    "banner": "Food Basics",
+    "brandName": "Ontario Grown",
+    "exactSizeWeight": "5 lb bag",
+    "regularPrice": 4.79,
+    "salePrice": 1.98,
+    "validDates": "Thu Dec 10 – Wed Dec 16, 2026"
+  },
+  {
+    "id": "deal-potatoes-wm",
+    "stapleId": "russet-potatoes",
+    "banner": "Walmart",
+    "brandName": "Ontario Grown",
+    "exactSizeWeight": "5 lb bag",
+    "regularPrice": 4.97,
+    "salePrice": 2.97,
+    "validDates": "Thu Dec 10 – Wed Dec 16, 2026"
+  },
+  {
+    "id": "deal-garlic-nf",
+    "stapleId": "garlic",
+    "banner": "No Frills",
+    "brandName": "Rooster",
+    "exactSizeWeight": "3-pack bulbs",
+    "regularPrice": 1.49,
+    "salePrice": 0.99,
+    "validDates": "Thu Dec 10 – Wed Dec 16, 2026"
+  },
+  {
+    "id": "deal-garlic-fc",
+    "stapleId": "garlic",
+    "banner": "FreshCo",
+    "brandName": "Rooster",
+    "exactSizeWeight": "3-pack bulbs",
+    "regularPrice": 1.49,
+    "salePrice": 0.88,
+    "validDates": "Thu Dec 10 – Wed Dec 16, 2026"
+  },
+  {
+    "id": "deal-garlic-fb",
+    "stapleId": "garlic",
+    "banner": "Food Basics",
+    "brandName": "Rooster",
+    "exactSizeWeight": "3-pack bulbs",
+    "regularPrice": 1.49,
+    "salePrice": 1.19,
+    "validDates": "Thu Dec 10 – Wed Dec 16, 2026"
+  },
+  {
+    "id": "deal-spinach-nf",
+    "stapleId": "spinach",
+    "banner": "No Frills",
+    "brandName": "Attitude Fraiche",
+    "exactSizeWeight": "142 g clamshell",
+    "regularPrice": 3.99,
+    "salePrice": 2.79,
+    "validDates": "Thu Dec 10 – Wed Dec 16, 2026"
+  },
+  {
+    "id": "deal-spinach-fc",
+    "stapleId": "spinach",
+    "banner": "FreshCo",
+    "brandName": "Attitude Fraiche",
+    "exactSizeWeight": "142 g clamshell",
+    "regularPrice": 3.99,
+    "salePrice": 2.49,
+    "validDates": "Thu Dec 10 – Wed Dec 16, 2026"
+  },
+  {
+    "id": "deal-spinach-wm",
+    "stapleId": "spinach",
+    "banner": "Walmart",
+    "brandName": "Attitude Fraiche",
+    "exactSizeWeight": "142 g clamshell",
+    "regularPrice": 3.97,
+    "salePrice": 2.97,
+    "validDates": "Thu Dec 10 – Wed Dec 16, 2026"
+  },
+  {
+    "id": "deal-peppers-nf",
+    "stapleId": "bell-peppers",
+    "banner": "No Frills",
+    "brandName": "Ontario Greenhouse",
+    "exactSizeWeight": "3-pack",
+    "regularPrice": 4.99,
+    "salePrice": 3.49,
+    "validDates": "Thu Dec 10 – Wed Dec 16, 2026"
+  },
+  {
+    "id": "deal-peppers-fc",
+    "stapleId": "bell-peppers",
+    "banner": "FreshCo",
+    "brandName": "Ontario Greenhouse",
+    "exactSizeWeight": "3-pack",
+    "regularPrice": 4.99,
+    "salePrice": 2.99,
+    "validDates": "Thu Dec 10 – Wed Dec 16, 2026"
+  },
+  {
+    "id": "deal-peppers-fb",
+    "stapleId": "bell-peppers",
+    "banner": "Food Basics",
+    "brandName": "Ontario Greenhouse",
+    "exactSizeWeight": "3-pack",
+    "regularPrice": 4.79,
+    "salePrice": 2.88,
+    "validDates": "Thu Dec 10 – Wed Dec 16, 2026"
+  },
+  {
+    "id": "deal-lemons-nf",
+    "stapleId": "lemons",
+    "banner": "No Frills",
+    "brandName": "Sunkist",
+    "exactSizeWeight": "2 lb bag",
+    "regularPrice": 3.99,
+    "salePrice": 2.49,
+    "validDates": "Thu Dec 10 – Wed Dec 16, 2026"
+  },
+  {
+    "id": "deal-lemons-wm",
+    "stapleId": "lemons",
+    "banner": "Walmart",
+    "brandName": "Sunkist",
+    "exactSizeWeight": "2 lb bag",
+    "regularPrice": 3.97,
+    "salePrice": 2.27,
+    "validDates": "Thu Dec 10 – Wed Dec 16, 2026"
+  },
+  {
+    "id": "deal-tofu-nf",
+    "stapleId": "extra-firm-tofu",
+    "banner": "No Frills",
+    "brandName": "Sunrise",
+    "exactSizeWeight": "454 g block",
+    "regularPrice": 2.99,
+    "salePrice": 2.29,
+    "validDates": "Thu Dec 10 – Wed Dec 16, 2026"
+  },
+  {
+    "id": "deal-tofu-fc",
+    "stapleId": "extra-firm-tofu",
+    "banner": "FreshCo",
+    "brandName": "Sunrise",
+    "exactSizeWeight": "454 g block",
+    "regularPrice": 2.99,
+    "salePrice": 1.99,
+    "validDates": "Thu Dec 10 – Wed Dec 16, 2026"
+  },
+  {
+    "id": "deal-tofu-fb",
+    "stapleId": "extra-firm-tofu",
+    "banner": "Food Basics",
+    "brandName": "Sunrise",
+    "exactSizeWeight": "454 g block",
+    "regularPrice": 2.99,
+    "salePrice": 2.49,
+    "validDates": "Thu Dec 10 – Wed Dec 16, 2026"
+  },
+  {
+    "id": "deal-tofu-wm",
+    "stapleId": "extra-firm-tofu",
+    "banner": "Walmart",
+    "brandName": "Sunrise",
+    "exactSizeWeight": "454 g block",
+    "regularPrice": 2.97,
+    "salePrice": 1.87,
+    "validDates": "Thu Dec 10 – Wed Dec 16, 2026"
+  },
+  {
+    "id": "deal-eggs-nf",
+    "stapleId": "eggs",
+    "banner": "No Frills",
+    "brandName": "Burnbrae Farms",
+    "exactSizeWeight": "1 dozen",
+    "regularPrice": 4.29,
+    "salePrice": 3.49,
+    "validDates": "Thu Dec 10 – Wed Dec 16, 2026"
+  },
+  {
+    "id": "deal-eggs-fc",
+    "stapleId": "eggs",
+    "banner": "FreshCo",
+    "brandName": "Burnbrae Farms",
+    "exactSizeWeight": "1 dozen",
+    "regularPrice": 4.29,
+    "salePrice": 2.99,
+    "validDates": "Thu Dec 10 – Wed Dec 16, 2026"
+  },
+  {
+    "id": "deal-eggs-fb",
+    "stapleId": "eggs",
+    "banner": "Food Basics",
+    "brandName": "Burnbrae Farms",
+    "exactSizeWeight": "1 dozen",
+    "regularPrice": 4.19,
+    "salePrice": 3.29,
+    "validDates": "Thu Dec 10 – Wed Dec 16, 2026"
+  },
+  {
+    "id": "deal-eggs-wm",
+    "stapleId": "eggs",
+    "banner": "Walmart",
+    "brandName": "Burnbrae Farms",
+    "exactSizeWeight": "1 dozen",
+    "regularPrice": 4.27,
+    "salePrice": 3.17,
+    "validDates": "Thu Dec 10 – Wed Dec 16, 2026"
+  },
+  {
+    "id": "deal-milk-nf",
+    "stapleId": "milk",
+    "banner": "No Frills",
+    "brandName": "Neilson",
+    "exactSizeWeight": "4 L bags",
+    "regularPrice": 6.29,
+    "salePrice": 5.49,
+    "validDates": "Thu Dec 10 – Wed Dec 16, 2026"
+  },
+  {
+    "id": "deal-milk-fb",
+    "stapleId": "milk",
+    "banner": "Food Basics",
+    "brandName": "Neilson",
+    "exactSizeWeight": "4 L bags",
+    "regularPrice": 6.29,
+    "salePrice": 5.29,
+    "validDates": "Thu Dec 10 – Wed Dec 16, 2026"
+  },
+  {
+    "id": "deal-butter-nf",
+    "stapleId": "butter",
+    "banner": "No Frills",
+    "brandName": "Lactantia",
+    "exactSizeWeight": "454 g block",
+    "regularPrice": 7.49,
+    "salePrice": 4.99,
+    "validDates": "Thu Dec 10 – Wed Dec 16, 2026"
+  },
+  {
+    "id": "deal-butter-fc",
+    "stapleId": "butter",
+    "banner": "FreshCo",
+    "brandName": "Lactantia",
+    "exactSizeWeight": "454 g block",
+    "regularPrice": 7.49,
+    "salePrice": 5.49,
+    "validDates": "Thu Dec 10 – Wed Dec 16, 2026"
+  },
+  {
+    "id": "deal-butter-fb",
+    "stapleId": "butter",
+    "banner": "Food Basics",
+    "brandName": "Lactantia",
+    "exactSizeWeight": "454 g block",
+    "regularPrice": 7.29,
+    "salePrice": 4.49,
+    "validDates": "Thu Dec 10 – Wed Dec 16, 2026"
+  },
+  {
+    "id": "deal-butter-wm",
+    "stapleId": "butter",
+    "banner": "Walmart",
+    "brandName": "Lactantia",
+    "exactSizeWeight": "454 g block",
+    "regularPrice": 7.47,
+    "salePrice": 4.77,
+    "validDates": "Thu Dec 10 – Wed Dec 16, 2026"
+  },
+  {
+    "id": "deal-cheese-nf",
+    "stapleId": "cheddar-cheese",
+    "banner": "No Frills",
+    "brandName": "Armstrong",
+    "exactSizeWeight": "400 g bar",
+    "regularPrice": 6.99,
+    "salePrice": 4.49,
+    "validDates": "Thu Dec 10 – Wed Dec 16, 2026"
+  },
+  {
+    "id": "deal-cheese-fc",
+    "stapleId": "cheddar-cheese",
+    "banner": "FreshCo",
+    "brandName": "Armstrong",
+    "exactSizeWeight": "400 g bar",
+    "regularPrice": 6.99,
+    "salePrice": 4.99,
+    "validDates": "Thu Dec 10 – Wed Dec 16, 2026"
+  },
+  {
+    "id": "deal-cheese-fb",
+    "stapleId": "cheddar-cheese",
+    "banner": "Food Basics",
+    "brandName": "Armstrong",
+    "exactSizeWeight": "400 g bar",
+    "regularPrice": 6.79,
+    "salePrice": 4.79,
+    "validDates": "Thu Dec 10 – Wed Dec 16, 2026"
+  },
+  {
+    "id": "deal-cheese-wm",
+    "stapleId": "cheddar-cheese",
+    "banner": "Walmart",
+    "brandName": "Armstrong",
+    "exactSizeWeight": "400 g bar",
+    "regularPrice": 6.97,
+    "salePrice": 3.97,
+    "validDates": "Thu Dec 10 – Wed Dec 16, 2026"
+  },
+  {
+    "id": "deal-yogurt-nf",
+    "stapleId": "plain-yogurt",
+    "banner": "No Frills",
+    "brandName": "Liberté",
+    "exactSizeWeight": "750 g tub",
+    "regularPrice": 6.49,
+    "salePrice": 4.99,
+    "validDates": "Thu Dec 10 – Wed Dec 16, 2026"
+  },
+  {
+    "id": "deal-yogurt-fc",
+    "stapleId": "plain-yogurt",
+    "banner": "FreshCo",
+    "brandName": "Liberté",
+    "exactSizeWeight": "750 g tub",
+    "regularPrice": 6.49,
+    "salePrice": 4.49,
+    "validDates": "Thu Dec 10 – Wed Dec 16, 2026"
+  },
+  {
+    "id": "deal-sourcream-nf",
+    "stapleId": "sour-cream",
+    "banner": "No Frills",
+    "brandName": "Gay Lea",
+    "exactSizeWeight": "500 mL tub",
+    "regularPrice": 3.49,
+    "salePrice": 2.49,
+    "validDates": "Thu Dec 10 – Wed Dec 16, 2026"
+  },
+  {
+    "id": "deal-sourcream-fb",
+    "stapleId": "sour-cream",
+    "banner": "Food Basics",
+    "brandName": "Gay Lea",
+    "exactSizeWeight": "500 mL tub",
+    "regularPrice": 3.49,
+    "salePrice": 2.19,
+    "validDates": "Thu Dec 10 – Wed Dec 16, 2026"
+  },
+  {
+    "id": "deal-thighs-nf",
+    "stapleId": "chicken-thighs",
+    "banner": "No Frills",
+    "brandName": "Maple Leaf",
+    "exactSizeWeight": "900 g pack",
+    "regularPrice": 11.99,
+    "salePrice": 7.99,
+    "validDates": "Thu Dec 10 – Wed Dec 16, 2026"
+  },
+  {
+    "id": "deal-thighs-fc",
+    "stapleId": "chicken-thighs",
+    "banner": "FreshCo",
+    "brandName": "Maple Leaf",
+    "exactSizeWeight": "900 g pack",
+    "regularPrice": 11.99,
+    "salePrice": 7.49,
+    "validDates": "Thu Dec 10 – Wed Dec 16, 2026"
+  },
+  {
+    "id": "deal-thighs-fb",
+    "stapleId": "chicken-thighs",
+    "banner": "Food Basics",
+    "brandName": "Selection",
+    "exactSizeWeight": "900 g pack",
+    "regularPrice": 11.49,
+    "salePrice": 6.99,
+    "validDates": "Thu Dec 10 – Wed Dec 16, 2026"
+  },
+  {
+    "id": "deal-drumsticks-nf",
+    "stapleId": "chicken-drumsticks",
+    "banner": "No Frills",
+    "brandName": "No Name",
+    "exactSizeWeight": "1.2 kg family pack",
+    "regularPrice": 8.99,
+    "salePrice": 4.99,
+    "validDates": "Thu Dec 10 – Wed Dec 16, 2026"
+  },
+  {
+    "id": "deal-drumsticks-fc",
+    "stapleId": "chicken-drumsticks",
+    "banner": "FreshCo",
+    "brandName": "Compliments",
+    "exactSizeWeight": "1.2 kg family pack",
+    "regularPrice": 8.99,
+    "salePrice": 5.49,
+    "validDates": "Thu Dec 10 – Wed Dec 16, 2026"
+  },
+  {
+    "id": "deal-drumsticks-wm",
+    "stapleId": "chicken-drumsticks",
+    "banner": "Walmart",
+    "brandName": "Great Value",
+    "exactSizeWeight": "1.2 kg family pack",
+    "regularPrice": 8.97,
+    "salePrice": 5.27,
+    "validDates": "Thu Dec 10 – Wed Dec 16, 2026"
+  },
+  {
+    "id": "deal-beef-nf",
+    "stapleId": "ground-beef",
+    "banner": "No Frills",
+    "brandName": "No Name",
+    "exactSizeWeight": "900 g pack",
+    "regularPrice": 11.49,
+    "salePrice": 7.99,
+    "validDates": "Thu Dec 10 – Wed Dec 16, 2026"
+  },
+  {
+    "id": "deal-beef-fb",
+    "stapleId": "ground-beef",
+    "banner": "Food Basics",
+    "brandName": "Selection",
+    "exactSizeWeight": "900 g pack",
+    "regularPrice": 11.29,
+    "salePrice": 7.49,
+    "validDates": "Thu Dec 10 – Wed Dec 16, 2026"
+  },
+  {
+    "id": "deal-beef-wm",
+    "stapleId": "ground-beef",
+    "banner": "Walmart",
+    "brandName": "Your Fresh Market",
+    "exactSizeWeight": "900 g pack",
+    "regularPrice": 11.47,
+    "salePrice": 8.47,
+    "validDates": "Thu Dec 10 – Wed Dec 16, 2026"
+  },
+  {
+    "id": "deal-halal-nf",
+    "stapleId": "halal-chicken-breast",
+    "banner": "No Frills",
+    "brandName": "Mina Halal",
+    "exactSizeWeight": "800 g pack",
+    "regularPrice": 12.99,
+    "salePrice": 8.99,
+    "validDates": "Thu Dec 10 – Wed Dec 16, 2026"
+  },
+  {
+    "id": "deal-halal-fc",
+    "stapleId": "halal-chicken-breast",
+    "banner": "FreshCo",
+    "brandName": "Mina Halal",
+    "exactSizeWeight": "800 g pack",
+    "regularPrice": 12.99,
+    "salePrice": 8.49,
+    "validDates": "Thu Dec 10 – Wed Dec 16, 2026"
+  },
+  {
+    "id": "deal-halal-fb",
+    "stapleId": "halal-chicken-breast",
+    "banner": "Food Basics",
+    "brandName": "Mina Halal",
+    "exactSizeWeight": "800 g pack",
+    "regularPrice": 12.79,
+    "salePrice": 9.49,
+    "validDates": "Thu Dec 10 – Wed Dec 16, 2026"
+  },
+  {
+    "id": "deal-halal-wm",
+    "stapleId": "halal-chicken-breast",
+    "banner": "Walmart",
+    "brandName": "Mina Halal",
+    "exactSizeWeight": "800 g pack",
+    "regularPrice": 12.97,
+    "salePrice": 7.97,
+    "validDates": "Thu Dec 10 – Wed Dec 16, 2026"
+  },
+  {
+    "id": "deal-sausage-nf",
+    "stapleId": "mild-sausages",
+    "banner": "No Frills",
+    "brandName": "Marc Angelo",
+    "exactSizeWeight": "500 g pack",
+    "regularPrice": 6.49,
+    "salePrice": 4.49,
+    "validDates": "Thu Dec 10 – Wed Dec 16, 2026"
+  },
+  {
+    "id": "deal-sausage-fb",
+    "stapleId": "mild-sausages",
+    "banner": "Food Basics",
+    "brandName": "Marc Angelo",
+    "exactSizeWeight": "500 g pack",
+    "regularPrice": 6.49,
+    "salePrice": 3.99,
+    "validDates": "Thu Dec 10 – Wed Dec 16, 2026"
+  },
+  {
+    "id": "deal-rice-nf",
+    "stapleId": "long-grain-rice",
+    "banner": "No Frills",
+    "brandName": "Dainty",
+    "exactSizeWeight": "2 kg bag",
+    "regularPrice": 5.99,
+    "salePrice": 3.99,
+    "validDates": "Thu Dec 10 – Wed Dec 16, 2026"
+  },
+  {
+    "id": "deal-rice-fc",
+    "stapleId": "long-grain-rice",
+    "banner": "FreshCo",
+    "brandName": "Dainty",
+    "exactSizeWeight": "2 kg bag",
+    "regularPrice": 5.99,
+    "salePrice": 3.49,
+    "validDates": "Thu Dec 10 – Wed Dec 16, 2026"
+  },
+  {
+    "id": "deal-rice-fb",
+    "stapleId": "long-grain-rice",
+    "banner": "Food Basics",
+    "brandName": "Dainty",
+    "exactSizeWeight": "2 kg bag",
+    "regularPrice": 5.79,
+    "salePrice": 3.79,
+    "validDates": "Thu Dec 10 – Wed Dec 16, 2026"
+  },
+  {
+    "id": "deal-rice-wm",
+    "stapleId": "long-grain-rice",
+    "banner": "Walmart",
+    "brandName": "Dainty",
+    "exactSizeWeight": "2 kg bag",
+    "regularPrice": 5.97,
+    "salePrice": 4.27,
+    "validDates": "Thu Dec 10 – Wed Dec 16, 2026"
+  },
+  {
+    "id": "deal-pasta-nf",
+    "stapleId": "spaghetti-pasta",
+    "banner": "No Frills",
+    "brandName": "Barilla",
+    "exactSizeWeight": "900 g pack",
+    "regularPrice": 3.79,
+    "salePrice": 2.49,
+    "validDates": "Thu Dec 10 – Wed Dec 16, 2026"
+  },
+  {
+    "id": "deal-pasta-fc",
+    "stapleId": "spaghetti-pasta",
+    "banner": "FreshCo",
+    "brandName": "Barilla",
+    "exactSizeWeight": "900 g pack",
+    "regularPrice": 3.79,
+    "salePrice": 2.29,
+    "validDates": "Thu Dec 10 – Wed Dec 16, 2026"
+  },
+  {
+    "id": "deal-pasta-fb",
+    "stapleId": "spaghetti-pasta",
+    "banner": "Food Basics",
+    "brandName": "Barilla",
+    "exactSizeWeight": "900 g pack",
+    "regularPrice": 3.69,
+    "salePrice": 1.99,
+    "validDates": "Thu Dec 10 – Wed Dec 16, 2026"
+  },
+  {
+    "id": "deal-pasta-wm",
+    "stapleId": "spaghetti-pasta",
+    "banner": "Walmart",
+    "brandName": "Barilla",
+    "exactSizeWeight": "900 g pack",
+    "regularPrice": 3.77,
+    "salePrice": 2.47,
+    "validDates": "Thu Dec 10 – Wed Dec 16, 2026"
+  },
+  {
+    "id": "deal-beans-nf",
+    "stapleId": "black-beans",
+    "banner": "No Frills",
+    "brandName": "Unico",
+    "exactSizeWeight": "540 mL can",
+    "regularPrice": 1.99,
+    "salePrice": 1.49,
+    "validDates": "Thu Dec 10 – Wed Dec 16, 2026"
+  },
+  {
+    "id": "deal-beans-fc",
+    "stapleId": "black-beans",
+    "banner": "FreshCo",
+    "brandName": "Unico",
+    "exactSizeWeight": "540 mL can",
+    "regularPrice": 1.99,
+    "salePrice": 1.29,
+    "validDates": "Thu Dec 10 – Wed Dec 16, 2026"
+  },
+  {
+    "id": "deal-beans-fb",
+    "stapleId": "black-beans",
+    "banner": "Food Basics",
+    "brandName": "Unico",
+    "exactSizeWeight": "540 mL can",
+    "regularPrice": 1.89,
+    "salePrice": 1.19,
+    "validDates": "Thu Dec 10 – Wed Dec 16, 2026"
+  },
+  {
+    "id": "deal-beans-wm",
+    "stapleId": "black-beans",
+    "banner": "Walmart",
+    "brandName": "Unico",
+    "exactSizeWeight": "540 mL can",
+    "regularPrice": 1.97,
+    "salePrice": 1.47,
+    "validDates": "Thu Dec 10 – Wed Dec 16, 2026"
+  },
+  {
+    "id": "deal-chickpeas-nf",
+    "stapleId": "chickpeas",
+    "banner": "No Frills",
+    "brandName": "Unico",
+    "exactSizeWeight": "540 mL can",
+    "regularPrice": 1.99,
+    "salePrice": 1.39,
+    "validDates": "Thu Dec 10 – Wed Dec 16, 2026"
+  },
+  {
+    "id": "deal-chickpeas-fc",
+    "stapleId": "chickpeas",
+    "banner": "FreshCo",
+    "brandName": "Unico",
+    "exactSizeWeight": "540 mL can",
+    "regularPrice": 1.99,
+    "salePrice": 1.19,
+    "validDates": "Thu Dec 10 – Wed Dec 16, 2026"
+  },
+  {
+    "id": "deal-chickpeas-fb",
+    "stapleId": "chickpeas",
+    "banner": "Food Basics",
+    "brandName": "Unico",
+    "exactSizeWeight": "540 mL can",
+    "regularPrice": 1.89,
+    "salePrice": 1.49,
+    "validDates": "Thu Dec 10 – Wed Dec 16, 2026"
+  },
+  {
+    "id": "deal-lentils-nf",
+    "stapleId": "red-lentils",
+    "banner": "No Frills",
+    "brandName": "Cedar",
+    "exactSizeWeight": "900 g bag",
+    "regularPrice": 3.49,
+    "salePrice": 2.49,
+    "validDates": "Thu Dec 10 – Wed Dec 16, 2026"
+  },
+  {
+    "id": "deal-lentils-fc",
+    "stapleId": "red-lentils",
+    "banner": "FreshCo",
+    "brandName": "Cedar",
+    "exactSizeWeight": "900 g bag",
+    "regularPrice": 3.49,
+    "salePrice": 1.99,
+    "validDates": "Thu Dec 10 – Wed Dec 16, 2026"
+  },
+  {
+    "id": "deal-lentils-wm",
+    "stapleId": "red-lentils",
+    "banner": "Walmart",
+    "brandName": "Cedar",
+    "exactSizeWeight": "900 g bag",
+    "regularPrice": 3.47,
+    "salePrice": 2.27,
+    "validDates": "Thu Dec 10 – Wed Dec 16, 2026"
+  },
+  {
+    "id": "deal-tomatoes-nf",
+    "stapleId": "diced-tomatoes",
+    "banner": "No Frills",
+    "brandName": "Unico",
+    "exactSizeWeight": "796 mL can",
+    "regularPrice": 2.49,
+    "salePrice": 1.69,
+    "validDates": "Thu Dec 10 – Wed Dec 16, 2026"
+  },
+  {
+    "id": "deal-tomatoes-fc",
+    "stapleId": "diced-tomatoes",
+    "banner": "FreshCo",
+    "brandName": "Unico",
+    "exactSizeWeight": "796 mL can",
+    "regularPrice": 2.49,
+    "salePrice": 1.49,
+    "validDates": "Thu Dec 10 – Wed Dec 16, 2026"
+  },
+  {
+    "id": "deal-tomatoes-fb",
+    "stapleId": "diced-tomatoes",
+    "banner": "Food Basics",
+    "brandName": "Unico",
+    "exactSizeWeight": "796 mL can",
+    "regularPrice": 2.39,
+    "salePrice": 1.39,
+    "validDates": "Thu Dec 10 – Wed Dec 16, 2026"
+  },
+  {
+    "id": "deal-tomatoes-wm",
+    "stapleId": "diced-tomatoes",
+    "banner": "Walmart",
+    "brandName": "Unico",
+    "exactSizeWeight": "796 mL can",
+    "regularPrice": 2.47,
+    "salePrice": 1.27,
+    "validDates": "Thu Dec 10 – Wed Dec 16, 2026"
+  },
+  {
+    "id": "deal-broth-nf",
+    "stapleId": "vegetable-broth",
+    "banner": "No Frills",
+    "brandName": "Campbell's",
+    "exactSizeWeight": "900 mL carton",
+    "regularPrice": 2.99,
+    "salePrice": 1.99,
+    "validDates": "Thu Dec 10 – Wed Dec 16, 2026"
+  },
+  {
+    "id": "deal-broth-fc",
+    "stapleId": "vegetable-broth",
+    "banner": "FreshCo",
+    "brandName": "Campbell's",
+    "exactSizeWeight": "900 mL carton",
+    "regularPrice": 2.99,
+    "salePrice": 1.79,
+    "validDates": "Thu Dec 10 – Wed Dec 16, 2026"
+  },
+  {
+    "id": "deal-broth-fb",
+    "stapleId": "vegetable-broth",
+    "banner": "Food Basics",
+    "brandName": "Campbell's",
+    "exactSizeWeight": "900 mL carton",
+    "regularPrice": 2.89,
+    "salePrice": 1.69,
+    "validDates": "Thu Dec 10 – Wed Dec 16, 2026"
+  },
+  {
+    "id": "deal-broth-wm",
+    "stapleId": "vegetable-broth",
+    "banner": "Walmart",
+    "brandName": "Campbell's",
+    "exactSizeWeight": "900 mL carton",
+    "regularPrice": 2.97,
+    "salePrice": 1.97,
+    "validDates": "Thu Dec 10 – Wed Dec 16, 2026"
+  },
+  {
+    "id": "deal-flour-tortillas-nf",
+    "stapleId": "flour-tortillas",
+    "banner": "No Frills",
+    "brandName": "Old El Paso",
+    "exactSizeWeight": "610 g (10-pack)",
+    "regularPrice": 4.49,
+    "salePrice": 3.29,
+    "validDates": "Thu Dec 10 – Wed Dec 16, 2026"
+  },
+  {
+    "id": "deal-flour-tortillas-fc",
+    "stapleId": "flour-tortillas",
+    "banner": "FreshCo",
+    "brandName": "Old El Paso",
+    "exactSizeWeight": "610 g (10-pack)",
+    "regularPrice": 4.49,
+    "salePrice": 2.99,
+    "validDates": "Thu Dec 10 – Wed Dec 16, 2026"
+  },
+  {
+    "id": "deal-flour-tortillas-wm",
+    "stapleId": "flour-tortillas",
+    "banner": "Walmart",
+    "brandName": "Old El Paso",
+    "exactSizeWeight": "610 g (10-pack)",
+    "regularPrice": 4.47,
+    "salePrice": 2.87,
+    "validDates": "Thu Dec 10 – Wed Dec 16, 2026"
+  },
+  {
+    "id": "deal-corn-tortillas-nf",
+    "stapleId": "corn-tortillas",
+    "banner": "No Frills",
+    "brandName": "Casa Mendosa",
+    "exactSizeWeight": "340 g (12-pack)",
+    "regularPrice": 3.99,
+    "salePrice": 2.99,
+    "validDates": "Thu Dec 10 – Wed Dec 16, 2026"
+  },
+  {
+    "id": "deal-corn-tortillas-fc",
+    "stapleId": "corn-tortillas",
+    "banner": "FreshCo",
+    "brandName": "Casa Mendosa",
+    "exactSizeWeight": "340 g (12-pack)",
+    "regularPrice": 3.99,
+    "salePrice": 2.49,
+    "validDates": "Thu Dec 10 – Wed Dec 16, 2026"
+  },
+  {
+    "id": "deal-chips-nf",
+    "stapleId": "tortilla-chips",
+    "banner": "No Frills",
+    "brandName": "Tostitos",
+    "exactSizeWeight": "275 g bag",
+    "regularPrice": 4.79,
+    "salePrice": 3.29,
+    "validDates": "Thu Dec 10 – Wed Dec 16, 2026"
+  },
+  {
+    "id": "deal-chips-fc",
+    "stapleId": "tortilla-chips",
+    "banner": "FreshCo",
+    "brandName": "Tostitos",
+    "exactSizeWeight": "275 g bag",
+    "regularPrice": 4.79,
+    "salePrice": 2.99,
+    "validDates": "Thu Dec 10 – Wed Dec 16, 2026"
+  },
+  {
+    "id": "deal-chips-fb",
+    "stapleId": "tortilla-chips",
+    "banner": "Food Basics",
+    "brandName": "Tostitos",
+    "exactSizeWeight": "275 g bag",
+    "regularPrice": 4.69,
+    "salePrice": 2.79,
+    "validDates": "Thu Dec 10 – Wed Dec 16, 2026"
+  },
+  {
+    "id": "deal-chips-wm",
+    "stapleId": "tortilla-chips",
+    "banner": "Walmart",
+    "brandName": "Tostitos",
+    "exactSizeWeight": "275 g bag",
+    "regularPrice": 4.77,
+    "salePrice": 3.47,
+    "validDates": "Thu Dec 10 – Wed Dec 16, 2026"
+  },
+  {
+    "id": "deal-peas-nf",
+    "stapleId": "frozen-peas",
+    "banner": "No Frills",
+    "brandName": "Green Giant",
+    "exactSizeWeight": "750 g bag",
+    "regularPrice": 3.79,
+    "salePrice": 2.49,
+    "validDates": "Thu Dec 10 – Wed Dec 16, 2026"
+  },
+  {
+    "id": "deal-peas-fc",
+    "stapleId": "frozen-peas",
+    "banner": "FreshCo",
+    "brandName": "Green Giant",
+    "exactSizeWeight": "750 g bag",
+    "regularPrice": 3.79,
+    "salePrice": 2.29,
+    "validDates": "Thu Dec 10 – Wed Dec 16, 2026"
+  },
+  {
+    "id": "deal-peas-fb",
+    "stapleId": "frozen-peas",
+    "banner": "Food Basics",
+    "brandName": "Green Giant",
+    "exactSizeWeight": "750 g bag",
+    "regularPrice": 3.69,
+    "salePrice": 1.99,
+    "validDates": "Thu Dec 10 – Wed Dec 16, 2026"
+  },
+  {
+    "id": "deal-peas-wm",
+    "stapleId": "frozen-peas",
+    "banner": "Walmart",
+    "brandName": "Green Giant",
+    "exactSizeWeight": "750 g bag",
+    "regularPrice": 3.77,
+    "salePrice": 2.47,
+    "validDates": "Thu Dec 10 – Wed Dec 16, 2026"
+  },
+  {
+    "id": "deal-mixedveg-nf",
+    "stapleId": "frozen-mixed-veg",
+    "banner": "No Frills",
+    "brandName": "Green Giant",
+    "exactSizeWeight": "750 g bag",
+    "regularPrice": 3.79,
+    "salePrice": 2.49,
+    "validDates": "Thu Dec 10 – Wed Dec 16, 2026"
+  },
+  {
+    "id": "deal-mixedveg-fb",
+    "stapleId": "frozen-mixed-veg",
+    "banner": "Food Basics",
+    "brandName": "Green Giant",
+    "exactSizeWeight": "750 g bag",
+    "regularPrice": 3.69,
+    "salePrice": 1.99,
+    "validDates": "Thu Dec 10 – Wed Dec 16, 2026"
+  },
+  {
+    "id": "deal-corn-nf",
+    "stapleId": "frozen-corn",
+    "banner": "No Frills",
+    "brandName": "No Name",
+    "exactSizeWeight": "750 g bag",
+    "regularPrice": 3.29,
+    "salePrice": 2.29,
+    "validDates": "Thu Dec 10 – Wed Dec 16, 2026"
+  },
+  {
+    "id": "deal-corn-wm",
+    "stapleId": "frozen-corn",
+    "banner": "Walmart",
+    "brandName": "Great Value",
+    "exactSizeWeight": "750 g bag",
+    "regularPrice": 3.27,
+    "salePrice": 1.97,
+    "validDates": "Thu Dec 10 – Wed Dec 16, 2026"
+  },
+  {
+    "id": "deal-broccoli-nf",
+    "stapleId": "frozen-broccoli",
+    "banner": "No Frills",
+    "brandName": "Green Giant",
+    "exactSizeWeight": "500 g bag",
+    "regularPrice": 3.49,
+    "salePrice": 2.29,
+    "validDates": "Thu Dec 10 – Wed Dec 16, 2026"
+  },
+  {
+    "id": "deal-broccoli-fc",
+    "stapleId": "frozen-broccoli",
+    "banner": "FreshCo",
+    "brandName": "Green Giant",
+    "exactSizeWeight": "500 g bag",
+    "regularPrice": 3.49,
+    "salePrice": 1.99,
+    "validDates": "Thu Dec 10 – Wed Dec 16, 2026"
+  }
+]

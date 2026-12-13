@@ -1,0 +1,686 @@
+import dealsData from '../data/deals.json';
+import recipesData from '../data/recipes.json';
+import staplesData from '../data/staples.json';
+import type {
+  Aisle,
+  AppState,
+  BasketSummary,
+  Deal,
+  DietaryTag,
+  GroceryListItem,
+  PlannedDinner,
+  Recipe,
+  Staple,
+  StoreBanner,
+} from '../types';
+
+export const STAPLES: Staple[] = staplesData as Staple[];
+export const DEALS: Deal[] = dealsData as Deal[];
+export const RECIPES: Recipe[] = recipesData as Recipe[];
+
+export const AISLE_ORDER: Aisle[] = [
+  'Produce',
+  'Meat',
+  'Dairy',
+  'Dry Goods',
+  'Frozen',
+];
+
+export const ONTARIO_HST_RATE = 0.13;
+
+export const stapleMap: Record<string, Staple> = Object.fromEntries(
+  STAPLES.map((s) => [s.id, s])
+);
+
+const WHOLE_PRODUCE_FINISH_COPY: Record<string, string> = {
+  'yellow-onions': 'Finishes your 3 lb bag of onions',
+  carrots: 'Finishes your 2 lb bag of carrots',
+  celery: 'Finishes your bunch of celery',
+  'green-cabbage': 'Finishes your head of cabbage',
+  'russet-potatoes': 'Finishes your 5 lb bag of potatoes',
+};
+
+const RECIPE_UNIT_LABELS: Record<string, [string, string]> = {
+  'yellow-onions': ['1 onion', 'onions'],
+  carrots: ['2 carrots', 'carrots'],
+  celery: ['2 stalks celery', 'celery portions'],
+  'green-cabbage': ['1/2 head cabbage', 'cabbage portions'],
+  'russet-potatoes': ['3 potatoes', 'potato batches'],
+  garlic: ['3 cloves garlic', 'garlic uses'],
+  spinach: ['1 handful spinach', 'spinach portions'],
+  'bell-peppers': ['2 bell peppers', 'pepper portions'],
+  lemons: ['1 lemon', 'lemons'],
+  'extra-firm-tofu': ['1 block tofu', 'blocks tofu'],
+  eggs: ['6 eggs', 'egg batches'],
+  milk: ['1/4 cup milk', 'milk uses'],
+  butter: ['2 tbsp butter', 'butter uses'],
+  'cheddar-cheese': ['1 cup shredded cheddar', 'cheddar portions'],
+  'plain-yogurt': ['1/2 cup yogurt', 'yogurt portions'],
+  'sour-cream': ['1/2 cup sour cream', 'sour cream portions'],
+  'chicken-thighs': ['1 pack chicken thighs', 'packs chicken thighs'],
+  'chicken-drumsticks': ['1 pack drumsticks', 'packs drumsticks'],
+  'ground-beef': ['1 pack ground beef', 'packs ground beef'],
+  'halal-chicken-breast': ['1 pack halal chicken', 'packs halal chicken'],
+  'mild-sausages': ['1 pack sausages', 'packs sausages'],
+  'long-grain-rice': ['1.5 cups rice', 'rice batches'],
+  'spaghetti-pasta': ['1/2 pack spaghetti', 'spaghetti batches'],
+  'black-beans': ['1 can black beans', 'cans black beans'],
+  chickpeas: ['1 can chickpeas', 'cans chickpeas'],
+  'red-lentils': ['1 cup red lentils', 'lentil batches'],
+  'diced-tomatoes': ['1 can diced tomatoes', 'cans diced tomatoes'],
+  'vegetable-broth': ['1 carton broth', 'cartons broth'],
+  'flour-tortillas': ['4 flour tortillas', 'tortilla batches'],
+  'corn-tortillas': ['8 corn tortillas', 'tortilla batches'],
+  'tortilla-chips': ['2 cups tortilla chips', 'tortilla chip portions'],
+  'frozen-peas': ['1.5 cups frozen peas', 'pea portions'],
+  'frozen-mixed-veg': ['2 cups frozen mixed veg', 'mixed veg portions'],
+  'frozen-corn': ['1.5 cups frozen corn', 'corn portions'],
+  'frozen-broccoli': ['3 cups frozen broccoli', 'broccoli portions'],
+};
+
+export function formatMergedUnit(stapleId: string, count: number): string {
+  const pair = RECIPE_UNIT_LABELS[stapleId];
+  if (!pair) {
+    return count === 1 ? '1 portion' : `${count} portions`;
+  }
+  if (count === 1) return pair[0];
+  // Special case for carrots (2 per recipe) and garlic (3 cloves per recipe)
+  if (stapleId === 'carrots') return `${count * 2} carrots`;
+  if (stapleId === 'garlic') return `${count * 3} cloves garlic`;
+  if (stapleId === 'yellow-onions') return `${count} onions`;
+  if (stapleId === 'lemons') return `${count} lemons`;
+  return `${count} ${pair[1]}`;
+}
+
+export function getActiveDeals(state?: Pick<AppState, 'cachedLiveDeals'>): Deal[] {
+  if (state?.cachedLiveDeals && state.cachedLiveDeals.length > 0) {
+    return state.cachedLiveDeals;
+  }
+  return DEALS;
+}
+
+export function getDealsForStaple(
+  stapleId: string,
+  deals: Deal[] = DEALS
+): Deal[] {
+  return deals.filter((d) => d.stapleId === stapleId);
+}
+
+export function getRegularPriceEstimate(
+  stapleId: string,
+  deals: Deal[] = DEALS
+): number {
+  const matching = getDealsForStaple(stapleId, deals);
+  if (matching.length === 0) return 3.49;
+  const sum = matching.reduce((acc, d) => acc + d.regularPrice, 0);
+  return Number((sum / matching.length).toFixed(2));
+}
+
+export function getHomeStoreDeal(
+  stapleId: string,
+  homeStore: StoreBanner,
+  deals: Deal[] = DEALS
+): Deal | null {
+  return (
+    deals.find((d) => d.stapleId === stapleId && d.banner === homeStore) ?? null
+  );
+}
+
+export function getBestPriceMatchDeal(
+  stapleId: string,
+  homeStore: StoreBanner,
+  acceptedBanners: StoreBanner[],
+  deals: Deal[] = DEALS
+): Deal | null {
+  const homeDeal = getHomeStoreDeal(stapleId, homeStore, deals);
+  if (!homeDeal) return null;
+
+  const candidates = deals.filter(
+    (d) =>
+      d.stapleId === stapleId &&
+      d.banner !== homeStore &&
+      acceptedBanners.includes(d.banner) &&
+      d.brandName === homeDeal.brandName &&
+      d.exactSizeWeight === homeDeal.exactSizeWeight &&
+      d.salePrice < homeDeal.salePrice
+  );
+
+  if (candidates.length === 0) return null;
+  candidates.sort((a, b) => a.salePrice - b.salePrice);
+  return candidates[0];
+}
+
+export function getStapleEstimatedCost(
+  stapleId: string,
+  homeStore: StoreBanner,
+  acceptedBanners: StoreBanner[],
+  deals: Deal[] = DEALS
+): number {
+  const homeDeal = getHomeStoreDeal(stapleId, homeStore, deals);
+  const priceMatch = getBestPriceMatchDeal(
+    stapleId,
+    homeStore,
+    acceptedBanners,
+    deals
+  );
+  if (priceMatch) return priceMatch.salePrice;
+  if (homeDeal) return homeDeal.salePrice;
+  return getRegularPriceEstimate(stapleId, deals);
+}
+
+export function filterRecipesByDiet(
+  recipes: Recipe[],
+  dietaryFilters: DietaryTag[]
+): Recipe[] {
+  if (dietaryFilters.length === 0) return recipes;
+  return recipes.filter((r) =>
+    dietaryFilters.every((tag) => r.tags.includes(tag))
+  );
+}
+
+function getRecipeMetrics(recipe: Recipe, state: AppState) {
+  const activeDeals = getActiveDeals(state);
+  let useSoonCount = 0;
+  let haveCount = 0;
+  let saleCount = 0;
+  let unownedCost = 0;
+
+  let overItemCapPenalty = 0;
+
+  for (const stapleId of recipe.stapleIds) {
+    const p = state.pantry[stapleId];
+    if (p?.haveIt) {
+      haveCount++;
+      if (p.useSoon) useSoonCount++;
+    } else {
+      const itemCost = getStapleEstimatedCost(
+        stapleId,
+        state.homeStore,
+        state.acceptedBannersByStore[state.homeStore] ?? [],
+        activeDeals
+      );
+      unownedCost += itemCost;
+      if (state.itemPriceCapActive && itemCost > state.itemPriceCap) {
+        overItemCapPenalty += 240;
+      }
+    }
+
+    const homeDeal = getHomeStoreDeal(stapleId, state.homeStore, activeDeals);
+    if (homeDeal) {
+      saleCount++;
+    }
+  }
+
+  // Scoring rule: rank dinners highest when they use >= 2 "Use soon" pantry items + current sale items
+  const meetsTwoUseSoon = useSoonCount >= 2 ? 1000 : 0;
+  const score =
+    meetsTwoUseSoon +
+    useSoonCount * 180 +
+    saleCount * 35 +
+    haveCount * 22 -
+    unownedCost * 2 -
+    overItemCapPenalty;
+
+  return { useSoonCount, haveCount, saleCount, unownedCost, score };
+}
+
+function isBudgetFallbackRecipe(recipe: Recipe): boolean {
+  const hasMeat = recipe.stapleIds.some(
+    (id) => stapleMap[id]?.aisle === 'Meat'
+  );
+  if (hasMeat) return false;
+  return recipe.stapleIds.some((id) =>
+    [
+      'black-beans',
+      'chickpeas',
+      'red-lentils',
+      'eggs',
+      'long-grain-rice',
+      'frozen-peas',
+      'frozen-mixed-veg',
+      'frozen-corn',
+      'frozen-broccoli',
+    ].includes(id)
+  );
+}
+
+function getMeatProduceCost(recipe: Recipe, state: AppState): number {
+  const accepted = state.acceptedBannersByStore[state.homeStore] ?? [];
+  const activeDeals = getActiveDeals(state);
+  let total = 0;
+  for (const id of recipe.stapleIds) {
+    if (state.pantry[id]?.haveIt) continue;
+    const aisle = stapleMap[id]?.aisle;
+    if (aisle === 'Meat' || aisle === 'Produce') {
+      total += getStapleEstimatedCost(id, state.homeStore, accepted, activeDeals);
+    }
+  }
+  return total;
+}
+
+export function buildMealPlan(state: AppState): {
+  dinners: PlannedDinner[];
+  budgetSwapsApplied: number;
+  lowestPossibleReached: boolean;
+} {
+  const isFullUnlocked = state.demoTrialUnlocked && !state.pausedForTightWeek;
+  const targetCount = state.useLeftoversNight ? 4 : 5;
+  const eligible = filterRecipesByDiet(RECIPES, state.dietaryFilters);
+
+  const scored = eligible
+    .map((recipe) => ({
+      recipe,
+      ...getRecipeMetrics(recipe, state),
+    }))
+    .sort((a, b) => b.score - a.score);
+
+  const chosen: Recipe[] = [];
+  const chosenIds = new Set<string>();
+
+  // Respect swapped overrides first if they match dietary filter
+  for (let i = 0; i < targetCount; i++) {
+    const overrideId = state.swappedRecipeIds[i];
+    if (overrideId) {
+      const found = eligible.find((r) => r.id === overrideId);
+      if (found && !chosenIds.has(found.id)) {
+        chosen[i] = found;
+        chosenIds.add(found.id);
+      }
+    }
+  }
+
+  // Fill slots greedily using scoring + leftover-package solver
+  const openWholePackagesNeeded = (): string[] => {
+    const needed: string[] = [];
+    for (const rec of chosen) {
+      if (!rec) continue;
+      for (const sId of rec.stapleIds) {
+        const st = stapleMap[sId];
+        if (st?.isWholePackageProduce && !state.pantry[sId]?.haveIt) {
+          if (!needed.includes(sId)) needed.push(sId);
+        }
+      }
+    }
+    return needed;
+  };
+
+  for (let i = 0; i < targetCount; i++) {
+    if (chosen[i]) continue;
+
+    // Check if an already chosen dinner buys a whole-package produce item that doesn't yet have a partner finishing it
+    const neededWholeIds = openWholePackagesNeeded();
+    let partnerCandidate: Recipe | null = null;
+
+    for (const wholeId of neededWholeIds) {
+      const alreadyFinished = chosen.some(
+        (r) => r && r.leftoverPartnerStapleId === wholeId
+      );
+      if (!alreadyFinished) {
+        const match = scored.find(
+          (item) =>
+            !chosenIds.has(item.recipe.id) &&
+            item.recipe.leftoverPartnerStapleId === wholeId
+        );
+        if (match) {
+          partnerCandidate = match.recipe;
+          break;
+        }
+      }
+    }
+
+    if (partnerCandidate) {
+      chosen[i] = partnerCandidate;
+      chosenIds.add(partnerCandidate.id);
+    } else {
+      const nextBest = scored.find((item) => !chosenIds.has(item.recipe.id));
+      if (nextBest) {
+        chosen[i] = nextBest.recipe;
+        chosenIds.add(nextBest.recipe.id);
+      }
+    }
+  }
+
+  const compactChosen = chosen.filter(Boolean);
+
+  // Track which dinners are budget-swapped when Hard Week budget cap is active
+  const budgetSwappedIds = new Set<string>();
+  let budgetSwapsApplied = 0;
+  let lowestPossibleReached = false;
+
+  if (state.budgetCapActive) {
+    let working = [...compactChosen];
+    let guard = 0;
+    while (guard < 6) {
+      guard++;
+      const summary = computeBasketSummary(
+        isFullUnlocked ? working : working.slice(0, 2),
+        state
+      );
+      const effectiveTotal = summary.priceMatchTotal;
+      if (effectiveTotal <= state.budgetCap) {
+        break;
+      }
+
+      // Find priciest meat or produce dinner in working plan
+      const meatOrProduceCandidates = working
+        .map((r, idx) => ({
+          recipe: r,
+          idx,
+          cost: getMeatProduceCost(r, state),
+          hasMeatOrProduce: r.stapleIds.some((id) => {
+            const aisle = stapleMap[id]?.aisle;
+            return (
+              !state.pantry[id]?.haveIt &&
+              (aisle === 'Meat' || aisle === 'Produce')
+            );
+          }),
+        }))
+        .filter((x) => x.hasMeatOrProduce && !budgetSwappedIds.has(x.recipe.id))
+        .sort((a, b) => b.cost - a.cost);
+
+      if (meatOrProduceCandidates.length === 0) {
+        lowestPossibleReached = true;
+        break;
+      }
+
+      // Find lowest-cost beans, eggs, rice, or frozen-veg dinner matching active dietary toggles
+      const workingIds = new Set(working.map((r) => r.id));
+      const cheapAlternatives = eligible
+        .filter((r) => !workingIds.has(r.id) && isBudgetFallbackRecipe(r))
+        .map((r) => ({
+          recipe: r,
+          cost: getRecipeMetrics(r, state).unownedCost,
+        }))
+        .sort((a, b) => a.cost - b.cost);
+
+      const bestAlt = cheapAlternatives[0];
+      if (!bestAlt) {
+        lowestPossibleReached = true;
+        break;
+      }
+
+      const targetSlot = meatOrProduceCandidates[0];
+      // Only swap if it actually reduces or keeps cost lower
+      const candidatePlan = [...working];
+      candidatePlan[targetSlot.idx] = bestAlt.recipe;
+      const newSummary = computeBasketSummary(
+        isFullUnlocked ? candidatePlan : candidatePlan.slice(0, 2),
+        state
+      );
+      if (newSummary.priceMatchTotal >= effectiveTotal) {
+        lowestPossibleReached = true;
+        break;
+      }
+
+      working = candidatePlan;
+      budgetSwappedIds.add(bestAlt.recipe.id);
+      budgetSwapsApplied++;
+    }
+
+    const finalCheck = computeBasketSummary(
+      isFullUnlocked ? working : working.slice(0, 2),
+      state
+    );
+    if (finalCheck.priceMatchTotal > state.budgetCap) {
+      lowestPossibleReached = true;
+    }
+
+    return {
+      dinners: annotateDinners(working, state, budgetSwappedIds, isFullUnlocked),
+      budgetSwapsApplied,
+      lowestPossibleReached,
+    };
+  }
+
+  return {
+    dinners: annotateDinners(compactChosen, state, budgetSwappedIds, isFullUnlocked),
+    budgetSwapsApplied: 0,
+    lowestPossibleReached: false,
+  };
+}
+
+function annotateDinners(
+  recipes: Recipe[],
+  state: AppState,
+  budgetSwappedIds: Set<string>,
+  isFullUnlocked: boolean
+): PlannedDinner[] {
+  // Determine which whole-package produce items are bought or marked Use Soon across the plan
+  const activeWholeProduce = new Set<string>();
+  for (const r of recipes) {
+    for (const sId of r.stapleIds) {
+      const st = stapleMap[sId];
+      if (st?.isWholePackageProduce && !state.pantry[sId]?.haveIt) {
+        activeWholeProduce.add(sId);
+      }
+    }
+  }
+
+  // Track first dinner that buys each whole produce item so the second dinner gets the "Finishes your..." badge
+  const seenWholeProduce = new Set<string>();
+
+  return recipes.map((recipe, idx) => {
+    const metrics = getRecipeMetrics(recipe, state);
+    let finishesBadge: string | null = null;
+
+    const partnerId = recipe.leftoverPartnerStapleId;
+    if (partnerId && activeWholeProduce.has(partnerId)) {
+      if (seenWholeProduce.has(partnerId)) {
+        finishesBadge =
+          WHOLE_PRODUCE_FINISH_COPY[partnerId] ??
+          `Finishes your ${stapleMap[partnerId]?.name.toLowerCase() ?? 'produce'}`;
+      }
+    }
+
+    for (const sId of recipe.stapleIds) {
+      if (activeWholeProduce.has(sId)) {
+        seenWholeProduce.add(sId);
+      }
+    }
+
+    // Fallback: if another recipe earlier used the partnerId even if it's in pantry as fromLastWeek
+    if (
+      !finishesBadge &&
+      partnerId &&
+      state.pantry[partnerId]?.haveIt &&
+      state.pantry[partnerId]?.useSoon &&
+      recipe.stapleIds.includes(partnerId)
+    ) {
+      finishesBadge =
+        WHOLE_PRODUCE_FINISH_COPY[partnerId] ??
+        `Finishes your ${stapleMap[partnerId]?.name.toLowerCase() ?? 'produce'}`;
+    }
+
+    return {
+      recipe,
+      slotIndex: idx,
+      useSoonCount: metrics.useSoonCount,
+      saleCount: metrics.saleCount,
+      haveCount: metrics.haveCount,
+      finishesBadge,
+      isBudgetSwap: budgetSwappedIds.has(recipe.id),
+      lockedPreview: !isFullUnlocked && idx >= 2,
+    };
+  });
+}
+
+export function getNextSwapRecipe(
+  currentSlotIndex: number,
+  currentDinners: PlannedDinner[],
+  state: AppState
+): Recipe | null {
+  const eligible = filterRecipesByDiet(RECIPES, state.dietaryFilters);
+  const activeIds = new Set(currentDinners.map((d) => d.recipe.id));
+  const currentId = currentDinners[currentSlotIndex]?.recipe.id;
+
+  const scored = eligible
+    .filter((r) => !activeIds.has(r.id) && r.id !== currentId)
+    .map((r) => ({ recipe: r, ...getRecipeMetrics(r, state) }))
+    .sort((a, b) => b.score - a.score);
+
+  if (scored.length > 0) return scored[0].recipe;
+
+  // Cycle among eligible if all recipes are in use
+  const currentIdx = eligible.findIndex((r) => r.id === currentId);
+  if (eligible.length > 1) {
+    return eligible[(currentIdx + 1) % eligible.length];
+  }
+  return null;
+}
+
+export function computeBasketSummary(
+  recipes: Recipe[],
+  state: AppState
+): BasketSummary {
+  const acceptedBanners = state.acceptedBannersByStore[state.homeStore] ?? [];
+  const activeDeals = getActiveDeals(state);
+  const counts: Record<string, number> = {};
+  const usedIn: Record<string, string[]> = {};
+
+  for (const recipe of recipes) {
+    for (const stapleId of recipe.stapleIds) {
+      if (state.pantry[stapleId]?.haveIt) continue;
+      counts[stapleId] = (counts[stapleId] ?? 0) + 1;
+      if (!usedIn[stapleId]) usedIn[stapleId] = [];
+      if (!usedIn[stapleId].includes(recipe.title)) {
+        usedIn[stapleId].push(recipe.title);
+      }
+    }
+  }
+
+  const items: GroceryListItem[] = [];
+  const byAisle: Record<Aisle, GroceryListItem[]> = {
+    Produce: [],
+    Meat: [],
+    Dairy: [],
+    'Dry Goods': [],
+    Frozen: [],
+  };
+
+  for (const stapleId of Object.keys(counts)) {
+    const staple = stapleMap[stapleId];
+    if (!staple) continue;
+    const mergedCount = counts[stapleId];
+    const regularPrice = getRegularPriceEstimate(stapleId, activeDeals);
+    const homeStoreDeal = getHomeStoreDeal(
+      stapleId,
+      state.homeStore,
+      activeDeals
+    );
+    const homeStorePrice = homeStoreDeal ? homeStoreDeal.salePrice : regularPrice;
+    const priceMatchDeal = getBestPriceMatchDeal(
+      stapleId,
+      state.homeStore,
+      acceptedBanners,
+      activeDeals
+    );
+    const effectivePrice = priceMatchDeal
+      ? priceMatchDeal.salePrice
+      : homeStorePrice;
+
+    const item: GroceryListItem = {
+      staple,
+      mergedCount,
+      unitDisplay: formatMergedUnit(stapleId, mergedCount),
+      usedInRecipes: usedIn[stapleId] ?? [],
+      regularPrice,
+      homeStoreDeal,
+      homeStorePrice,
+      priceMatchDeal,
+      effectivePrice,
+      savingsVsRegular: Math.max(0, Number((regularPrice - effectivePrice).toFixed(2))),
+      priceMatchSavings: priceMatchDeal
+        ? Math.max(0, Number((homeStorePrice - priceMatchDeal.salePrice).toFixed(2)))
+        : 0,
+      overItemCap: state.itemPriceCapActive && effectivePrice > state.itemPriceCap,
+    };
+
+    items.push(item);
+    byAisle[staple.aisle].push(item);
+  }
+
+  for (const custom of state.customGroceryItems ?? []) {
+    const price = Math.max(0, Number(custom.estimatedPrice.toFixed(2)));
+    const customItem: GroceryListItem = {
+      staple: {
+        id: custom.id,
+        name: custom.name,
+        aisle: custom.aisle,
+        packageSize: custom.packageSize || '1 item',
+        isWholePackageProduce: false,
+        taxableHST: custom.taxableHST,
+        isCustom: true,
+      },
+      mergedCount: 1,
+      unitDisplay: '1 custom item',
+      usedInRecipes: [],
+      regularPrice: price,
+      homeStoreDeal: null,
+      homeStorePrice: price,
+      priceMatchDeal: null,
+      effectivePrice: price,
+      savingsVsRegular: 0,
+      priceMatchSavings: 0,
+      overItemCap: state.itemPriceCapActive && price > state.itemPriceCap,
+      isCustom: true,
+    };
+    items.push(customItem);
+    byAisle[custom.aisle].push(customItem);
+  }
+
+  for (const aisle of AISLE_ORDER) {
+    byAisle[aisle].sort((a, b) => a.staple.name.localeCompare(b.staple.name));
+  }
+
+  const round2 = (n: number) => Number(n.toFixed(2));
+
+  let regularSubtotal = 0;
+  let regularHST = 0;
+  let homeStoreSubtotal = 0;
+  let homeStoreHST = 0;
+  let priceMatchSubtotal = 0;
+  let priceMatchHST = 0;
+  let priceMatchCount = 0;
+  let taxableItemCount = 0;
+  let overItemCapCount = 0;
+
+  for (const item of items) {
+    regularSubtotal += item.regularPrice;
+    homeStoreSubtotal += item.homeStorePrice;
+    priceMatchSubtotal += item.effectivePrice;
+
+    if (item.priceMatchDeal) priceMatchCount++;
+    if (item.overItemCap) overItemCapCount++;
+
+    if (item.staple.taxableHST) {
+      taxableItemCount++;
+      regularHST += item.regularPrice * ONTARIO_HST_RATE;
+      homeStoreHST += item.homeStorePrice * ONTARIO_HST_RATE;
+      priceMatchHST += item.effectivePrice * ONTARIO_HST_RATE;
+    }
+  }
+
+  regularSubtotal = round2(regularSubtotal);
+  regularHST = round2(regularHST);
+  homeStoreSubtotal = round2(homeStoreSubtotal);
+  homeStoreHST = round2(homeStoreHST);
+  priceMatchSubtotal = round2(priceMatchSubtotal);
+  priceMatchHST = round2(priceMatchHST);
+
+  return {
+    items,
+    byAisle,
+    regularSubtotal,
+    regularHST,
+    regularTotal: round2(regularSubtotal + regularHST),
+    homeStoreSubtotal,
+    homeStoreHST,
+    homeStoreTotal: round2(homeStoreSubtotal + homeStoreHST),
+    priceMatchSubtotal,
+    priceMatchHST,
+    priceMatchTotal: round2(priceMatchSubtotal + priceMatchHST),
+    priceMatchCount,
+    taxableItemCount,
+    overItemCapCount,
+  };
+}

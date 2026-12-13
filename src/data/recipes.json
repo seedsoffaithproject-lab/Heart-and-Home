@@ -1,0 +1,234 @@
+[
+  {
+    "id": "sheet-pan-chicken-potatoes",
+    "title": "Sheet-Pan Herb Chicken & Roasted Potatoes",
+    "tags": ["All-Purpose", "Gluten-Free", "Kid-Friendly"],
+    "servings": 4,
+    "prepMinutes": 35,
+    "stapleIds": ["chicken-drumsticks", "russet-potatoes", "carrots", "yellow-onions", "garlic"],
+    "leftoverPartnerStapleId": "russet-potatoes",
+    "steps": [
+      "Heat oven to 425°F (220°C) and line a large baking sheet with foil or parchment.",
+      "Cut 4 russet potatoes and 3 carrots into bite-size chunks; slice 1 yellow onion and smash 3 garlic cloves.",
+      "Toss vegetables and chicken drumsticks with 2 tbsp cooking oil, salt, pepper, and dried herbs.",
+      "Spread evenly on the sheet pan with chicken skin-side up.",
+      "Roast 35 to 40 minutes until potatoes are crisp and chicken juices run clear."
+    ]
+  },
+  {
+    "id": "one-pot-lentil-carrot-soup",
+    "title": "Warming Red Lentil, Carrot & Celery Soup",
+    "tags": ["All-Purpose", "Vegetarian", "Halal", "Gluten-Free", "Kid-Friendly"],
+    "servings": 4,
+    "prepMinutes": 30,
+    "stapleIds": ["red-lentils", "carrots", "celery", "yellow-onions", "vegetable-broth", "diced-tomatoes"],
+    "leftoverPartnerStapleId": "celery",
+    "steps": [
+      "Dice 1 yellow onion, 3 carrots, and 3 stalks of celery.",
+      "Warm 1 tbsp oil or butter in a large pot over medium heat and sauté vegetables for 5 minutes.",
+      "Stir in 1.5 cups rinsed red lentils, 1 can diced tomatoes, and 1 carton vegetable broth.",
+      "Bring to a gentle boil, then cover and simmer 20 minutes until lentils are soft.",
+      "Season with salt, pepper, and a pinch of cumin or garlic powder before serving."
+    ]
+  },
+  {
+    "id": "beef-cabbage-skillet",
+    "title": "Savory Ground Beef & Cabbage Rice Skillet",
+    "tags": ["All-Purpose", "Gluten-Free", "Kid-Friendly"],
+    "servings": 4,
+    "prepMinutes": 25,
+    "stapleIds": ["ground-beef", "green-cabbage", "yellow-onions", "carrots", "long-grain-rice", "garlic"],
+    "leftoverPartnerStapleId": "green-cabbage",
+    "steps": [
+      "Start 1.5 cups long-grain rice cooking in a pot according to package directions.",
+      "Brown ground beef in a deep skillet over medium-high heat with diced onion and minced garlic; drain excess fat.",
+      "Thinly slice half a head of green cabbage and grate or slice 2 carrots.",
+      "Add cabbage and carrots to the skillet with 1/2 cup water, cover, and steam 8 minutes until tender.",
+      "Season well with salt and black pepper and spoon over hot rice."
+    ]
+  },
+  {
+    "id": "black-bean-egg-fried-rice",
+    "title": "Budget Egg & Frozen-Veg Fried Rice",
+    "tags": ["All-Purpose", "Vegetarian", "Halal", "Gluten-Free", "Kid-Friendly"],
+    "servings": 4,
+    "prepMinutes": 20,
+    "stapleIds": ["eggs", "long-grain-rice", "frozen-mixed-veg", "yellow-onions", "garlic"],
+    "leftoverPartnerStapleId": "yellow-onions",
+    "steps": [
+      "Cook 2 cups rice (or use leftover cold rice from the fridge).",
+      "Sauté 1 diced yellow onion and 2 cloves garlic in a wide skillet with 1 tbsp oil until softened.",
+      "Toss in 2 cups frozen mixed vegetables and stir-fry 3 minutes until bright and hot.",
+      "Push vegetables to the side, scramble 6 beaten eggs in the pan, then stir rice in until toasted.",
+      "Season with salt and pepper and serve immediately."
+    ]
+  },
+  {
+    "id": "chickpea-spinach-tomato-stew",
+    "title": "Cozy Chickpea, Tomato & Spinach Skillet",
+    "tags": ["All-Purpose", "Vegetarian", "Halal", "Gluten-Free"],
+    "servings": 4,
+    "prepMinutes": 25,
+    "stapleIds": ["chickpeas", "diced-tomatoes", "spinach", "yellow-onions", "garlic", "long-grain-rice"],
+    "leftoverPartnerStapleId": "yellow-onions",
+    "steps": [
+      "Start 1.5 cups long-grain rice in a covered pot with water and a pinch of salt.",
+      "Sauté 1 diced onion and 3 minced garlic cloves in a skillet for 4 minutes.",
+      "Add 1 drained can of chickpeas and 1 can diced tomatoes; simmer 10 minutes until thick.",
+      "Fold in baby spinach by handfuls until wilted and season with salt and pepper.",
+      "Serve hot spooned over steamed rice."
+    ]
+  },
+  {
+    "id": "black-bean-tortilla-crunch-bowls",
+    "title": "Black Bean, Corn & Tortilla Crunch Bowls",
+    "tags": ["All-Purpose", "Vegetarian", "Halal", "Gluten-Free", "Kid-Friendly"],
+    "servings": 4,
+    "prepMinutes": 20,
+    "stapleIds": ["black-beans", "frozen-corn", "long-grain-rice", "cheddar-cheese", "sour-cream", "tortilla-chips"],
+    "leftoverPartnerStapleId": null,
+    "steps": [
+      "Cook 1.5 cups long-grain rice until tender and fluffy.",
+      "Warm 1 can drained black beans and 1.5 cups frozen corn in a small pot with a pinch of chili powder and salt.",
+      "Grate mild cheddar cheese while rice and beans finish heating.",
+      "Divide rice into 4 bowls, top with warm beans, corn, shredded cheddar, and a dollop of sour cream.",
+      "Finish with crushed salted corn tortilla chips on top for crunch."
+    ]
+  },
+  {
+    "id": "halal-chicken-yogurt-rice",
+    "title": "Garlic-Lemon Halal Chicken & Rice Bake",
+    "tags": ["All-Purpose", "Halal", "Gluten-Free", "Kid-Friendly"],
+    "servings": 4,
+    "prepMinutes": 35,
+    "stapleIds": ["halal-chicken-breast", "plain-yogurt", "lemons", "garlic", "long-grain-rice", "frozen-peas"],
+    "leftoverPartnerStapleId": null,
+    "steps": [
+      "Cut halal chicken breasts into bite-size pieces and coat in 1/2 cup plain yogurt, lemon juice, minced garlic, and salt.",
+      "Cook 1.5 cups long-grain rice, stirring in frozen green peas during the last 5 minutes of steaming.",
+      "Sear marinated chicken in an oiled skillet over medium-high heat for 6 to 8 minutes until cooked through.",
+      "Spoon chicken and pan juices over pea-studded rice and serve with lemon wedges."
+    ]
+  },
+  {
+    "id": "sausage-peppers-spaghetti",
+    "title": "Mild Sausage, Pepper & Tomato Spaghetti",
+    "tags": ["All-Purpose", "Kid-Friendly"],
+    "servings": 4,
+    "prepMinutes": 30,
+    "stapleIds": ["mild-sausages", "spaghetti-pasta", "bell-peppers", "yellow-onions", "diced-tomatoes", "garlic"],
+    "leftoverPartnerStapleId": "yellow-onions",
+    "steps": [
+      "Bring a large pot of salted water to a boil and cook spaghetti until al dente.",
+      "Slice mild Italian sausages into rounds and brown in a large skillet over medium heat.",
+      "Add sliced bell peppers, 1 diced yellow onion, and minced garlic; cook 6 minutes until soft.",
+      "Pour in 1 can diced tomatoes and simmer 8 minutes, then toss with drained spaghetti."
+    ]
+  },
+  {
+    "id": "tofu-broccoli-rice-bowl",
+    "title": "Crispy Sheet-Pan Tofu & Broccoli Bowls",
+    "tags": ["All-Purpose", "Vegetarian", "Halal", "Gluten-Free"],
+    "servings": 4,
+    "prepMinutes": 30,
+    "stapleIds": ["extra-firm-tofu", "frozen-broccoli", "carrots", "long-grain-rice", "garlic"],
+    "leftoverPartnerStapleId": "carrots",
+    "steps": [
+      "Heat oven to 425°F (220°C) and start 1.5 cups long-grain rice on the stovetop.",
+      "Press extra-firm tofu dry with a clean towel, cube it, and toss with 2 tbsp oil, garlic, and salt.",
+      "Spread tofu, frozen broccoli florets, and sliced carrots on a baking sheet.",
+      "Roast 22 to 25 minutes, flipping once halfway, until tofu edges are golden.",
+      "Serve over warm rice with a squeeze of lemon or a drizzle of hot sauce."
+    ]
+  },
+  {
+    "id": "cheesy-potato-egg-frittata",
+    "title": "Skillet Potato, Spinach & Cheddar Frittata",
+    "tags": ["All-Purpose", "Vegetarian", "Halal", "Gluten-Free", "Kid-Friendly"],
+    "servings": 4,
+    "prepMinutes": 30,
+    "stapleIds": ["eggs", "russet-potatoes", "spinach", "cheddar-cheese", "yellow-onions", "milk"],
+    "leftoverPartnerStapleId": "russet-potatoes",
+    "steps": [
+      "Peel and thinly dice 3 russet potatoes and 1 yellow onion.",
+      "Cook potatoes and onion in an oven-safe skillet with 1 tbsp butter or oil for 10 minutes until tender.",
+      "Stir in baby spinach until wilted, then pour over 8 eggs whisked with 1/4 cup milk, salt, and pepper.",
+      "Scatter shredded cheddar cheese on top and bake at 375°F (190°C) for 12 minutes until set."
+    ]
+  },
+  {
+    "id": "chicken-celery-noodle-pot",
+    "title": "Homestyle Chicken, Celery & Carrot Pot",
+    "tags": ["All-Purpose", "Halal", "Kid-Friendly"],
+    "servings": 4,
+    "prepMinutes": 35,
+    "stapleIds": ["chicken-thighs", "celery", "carrots", "yellow-onions", "vegetable-broth", "spaghetti-pasta"],
+    "leftoverPartnerStapleId": "celery",
+    "steps": [
+      "Dice boneless chicken thighs, 3 stalks celery, 2 carrots, and 1 yellow onion.",
+      "Sauté chicken in a large soup pot with 1 tbsp oil for 5 minutes until lightly browned.",
+      "Add chopped vegetables and 1 carton vegetable broth plus 2 cups water; simmer 12 minutes.",
+      "Break spaghetti into 2-inch pieces, stir into the pot, and simmer 9 minutes until pasta is tender."
+    ]
+  },
+  {
+    "id": "cabbage-lentil-potato-soup",
+    "title": "Hearty Cabbage, Potato & Lentil Pot",
+    "tags": ["All-Purpose", "Vegetarian", "Halal", "Gluten-Free"],
+    "servings": 4,
+    "prepMinutes": 35,
+    "stapleIds": ["green-cabbage", "russet-potatoes", "red-lentils", "carrots", "celery", "vegetable-broth"],
+    "leftoverPartnerStapleId": "green-cabbage",
+    "steps": [
+      "Chop half a head of green cabbage, 2 russet potatoes, 2 carrots, and 2 stalks of celery.",
+      "Warm 1 tbsp oil in a large pot and cook carrots and celery for 4 minutes.",
+      "Add cabbage, diced potatoes, 1 cup rinsed red lentils, vegetable broth, and 2 cups water.",
+      "Simmer 22 minutes until potatoes and lentils are tender, then season generously."
+    ]
+  },
+  {
+    "id": "beef-bean-quesadillas",
+    "title": "Skillet Beef & Black Bean Quesadillas",
+    "tags": ["All-Purpose", "Kid-Friendly"],
+    "servings": 4,
+    "prepMinutes": 25,
+    "stapleIds": ["ground-beef", "black-beans", "flour-tortillas", "cheddar-cheese", "bell-peppers", "sour-cream"],
+    "leftoverPartnerStapleId": null,
+    "steps": [
+      "Brown ground beef with diced bell pepper in a large skillet; drain fat.",
+      "Stir in 1 drained can of black beans and season with salt, pepper, and garlic powder.",
+      "Fill flour tortillas with the beef-bean mix and grated cheddar cheese, then fold in half.",
+      "Toast quesadillas in a dry skillet 2 minutes per side until golden and melted; serve with sour cream."
+    ]
+  },
+  {
+    "id": "halal-chicken-corn-tacos",
+    "title": "Quick Halal Chicken & Corn Soft Tacos",
+    "tags": ["All-Purpose", "Halal", "Gluten-Free", "Kid-Friendly"],
+    "servings": 4,
+    "prepMinutes": 25,
+    "stapleIds": ["halal-chicken-breast", "corn-tortillas", "frozen-corn", "green-cabbage", "cheddar-cheese", "lemons"],
+    "leftoverPartnerStapleId": "green-cabbage",
+    "steps": [
+      "Dice halal chicken breasts into small strips and sear in a hot skillet with oil and spices for 7 minutes.",
+      "Toss 1.5 cups frozen corn into the skillet for the last 2 minutes until lightly charred.",
+      "Finely shred 2 cups green cabbage and toss with a squeeze of lemon juice and pinch of salt.",
+      "Warm soft corn tortillas and fill with chicken, corn, crunchy cabbage slaw, and cheddar cheese."
+    ]
+  },
+  {
+    "id": "creamy-butter-pea-pasta",
+    "title": "Butter, Garlic & Sweet Pea Spaghetti",
+    "tags": ["All-Purpose", "Vegetarian", "Halal", "Kid-Friendly"],
+    "servings": 4,
+    "prepMinutes": 20,
+    "stapleIds": ["spaghetti-pasta", "frozen-peas", "butter", "garlic", "cheddar-cheese", "lemons"],
+    "leftoverPartnerStapleId": null,
+    "steps": [
+      "Boil spaghetti in salted water until al dente, adding 2 cups frozen peas in the final 2 minutes.",
+      "Reserve 1/2 cup pasta cooking water, then drain pasta and peas.",
+      "Melt 3 tbsp butter in the warm pot with 2 minced garlic cloves for 1 minute.",
+      "Toss pasta, peas, reserved pasta water, grated cheddar, and a squeeze of lemon until glossy."
+    ]
+  }
+]

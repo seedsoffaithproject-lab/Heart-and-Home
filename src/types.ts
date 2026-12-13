@@ -1,0 +1,156 @@
+export type Aisle = 'Produce' | 'Dairy' | 'Meat' | 'Dry Goods' | 'Frozen';
+
+export type StoreBanner = 'No Frills' | 'FreshCo' | 'Food Basics' | 'Walmart';
+
+export type DietaryTag = 'Vegetarian' | 'Halal' | 'Gluten-Free' | 'Kid-Friendly';
+
+export type TabId = 'pantry' | 'meals' | 'grocery' | 'deals';
+
+export interface Staple {
+  id: string;
+  name: string;
+  aisle: Aisle;
+  packageSize: string;
+  isWholePackageProduce: boolean;
+  taxableHST: boolean;
+  isCustom?: boolean;
+}
+
+export interface CustomGroceryItem {
+  id: string;
+  name: string;
+  aisle: Aisle;
+  packageSize: string;
+  estimatedPrice: number;
+  taxableHST: boolean;
+}
+
+export interface Deal {
+  id: string;
+  stapleId: string;
+  banner: StoreBanner;
+  brandName: string;
+  exactSizeWeight: string;
+  regularPrice: number;
+  salePrice: number;
+  validDates: string;
+  source?: 'live' | 'estimate';
+  flyerTitle?: string;
+  saleStory?: string;
+}
+
+export interface Recipe {
+  id: string;
+  title: string;
+  tags: string[];
+  servings: number;
+  prepMinutes: number;
+  stapleIds: string[];
+  leftoverPartnerStapleId: string | null;
+  steps: string[];
+}
+
+export interface PantryEntry {
+  haveIt: boolean;
+  useSoon: boolean;
+  fromLastWeek: boolean;
+}
+
+export interface CookedLeftover {
+  id: string;
+  dishName: string;
+  portions: 1 | 2 | 3 | 4;
+  madeOn: string; // YYYY-MM-DD
+}
+
+export interface ShoppingHistoryItem {
+  stapleId: string;
+  name: string;
+  aisle: Aisle;
+  packageSize: string;
+  isWholePackageProduce: boolean;
+  estimatedPaid: number;
+}
+
+export interface ShoppingSnapshot {
+  id: string;
+  shoppedAt: string; // ISO date string
+  dateLabel: string;
+  homeStore: StoreBanner;
+  dinnerTitles: string[];
+  regularTotal: number;
+  paidTotal: number;
+  savedAmount: number;
+  items: ShoppingHistoryItem[];
+}
+
+export interface AppState {
+  pantry: Record<string, PantryEntry>;
+  cookedLeftovers: CookedLeftover[];
+  eatSoonThresholdDays: 3 | 4;
+  dietaryFilters: DietaryTag[];
+  useLeftoversNight: boolean;
+  homeStore: StoreBanner;
+  acceptedBannersByStore: Record<StoreBanner, StoreBanner[]>;
+  budgetCap: number;
+  budgetCapActive: boolean;
+  swappedRecipeIds: string[];
+  demoTrialUnlocked: boolean;
+  pausedForTightWeek: boolean;
+  monthlySavingsTotal: number;
+  monthlySavingsMonth: string; // YYYY-MM
+  shoppingHistory: ShoppingSnapshot[];
+  checkedGroceryIds: string[];
+  postalCode: string;
+  liveDealsLastSynced: string | null;
+  liveDealsCount: number;
+  cachedLiveDeals: Deal[];
+  itemPriceCapActive: boolean;
+  itemPriceCap: number;
+  customStaples: Staple[];
+  customGroceryItems: CustomGroceryItem[];
+}
+
+export interface PlannedDinner {
+  recipe: Recipe;
+  slotIndex: number;
+  useSoonCount: number;
+  saleCount: number;
+  haveCount: number;
+  finishesBadge: string | null;
+  isBudgetSwap: boolean;
+  lockedPreview: boolean;
+}
+
+export interface GroceryListItem {
+  staple: Staple;
+  mergedCount: number;
+  unitDisplay: string;
+  usedInRecipes: string[];
+  regularPrice: number;
+  homeStoreDeal: Deal | null;
+  homeStorePrice: number;
+  priceMatchDeal: Deal | null;
+  effectivePrice: number;
+  savingsVsRegular: number;
+  priceMatchSavings: number;
+  overItemCap: boolean;
+  isCustom?: boolean;
+}
+
+export interface BasketSummary {
+  items: GroceryListItem[];
+  byAisle: Record<Aisle, GroceryListItem[]>;
+  regularSubtotal: number;
+  regularHST: number;
+  regularTotal: number;
+  homeStoreSubtotal: number;
+  homeStoreHST: number;
+  homeStoreTotal: number;
+  priceMatchSubtotal: number;
+  priceMatchHST: number;
+  priceMatchTotal: number;
+  priceMatchCount: number;
+  taxableItemCount: number;
+  overItemCapCount: number;
+}
