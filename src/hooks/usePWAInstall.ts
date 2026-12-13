@@ -5,11 +5,22 @@ interface BeforeInstallPromptEvent extends Event {
   userChoice: Promise<{ outcome: 'accepted' | 'dismissed'; platform: string }>;
 }
 
+declare global {
+  interface Window {
+    __hhDeferredInstallPrompt?: BeforeInstallPromptEvent | null;
+  }
+}
+
 export function usePWAInstall() {
   const [deferredPrompt, setDeferredPrompt] =
-    useState<BeforeInstallPromptEvent | null>(null);
+    useState<BeforeInstallPromptEvent | null>(
+      () =>
+        (typeof window !== 'undefined' && window.__hhDeferredInstallPrompt) ||
+        null
+    );
   const [isInstalled, setIsInstalled] = useState(false);
   const [isIOS, setIsIOS] = useState(false);
+  const [isAndroid, setIsAndroid] = useState(false);
 
   useEffect(() => {
     const isStandalone =
@@ -19,16 +30,26 @@ export function usePWAInstall() {
     setIsInstalled(isStandalone);
 
     const userAgent = window.navigator.userAgent.toLowerCase();
-    setIsIOS(/iphone|ipad|ipod/.test(userAgent));
+    const isIPadOS =
+      navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1;
+    setIsIOS(/iphone|ipad|ipod/.test(userAgent) || isIPadOS);
+    setIsAndroid(/android/.test(userAgent));
+
+    if (window.__hhDeferredInstallPrompt) {
+      setDeferredPrompt(window.__hhDeferredInstallPrompt);
+    }
 
     const handleBeforeInstallPrompt = (e: Event) => {
       e.preventDefault();
-      setDeferredPrompt(e as BeforeInstallPromptEvent);
+      const promptEvent = e as BeforeInstallPromptEvent;
+      window.__hhDeferredInstallPrompt = promptEvent;
+      setDeferredPrompt(promptEvent);
     };
 
     const handleAppInstalled = () => {
       setIsInstalled(true);
       setDeferredPrompt(null);
+      window.__hhDeferredInstallPrompt = null;
     };
 
     window.addEventListener('beforeinstallprompt', handleBeforeInstallPrompt);
@@ -43,22 +64,32 @@ export function usePWAInstall() {
     };
   }, []);
 
-  const install = async () => {
-    if (!deferredPrompt) return false;
-    await deferredPrompt.prompt();
-    const { outcome } = await deferredPrompt.userChoice;
-    if (outcome === 'accepted') {
-      setIsInstalled(true);
+  const install = async (): Promise<'accepted' | 'dismissed' | 'unavailable'> => {
+    const promptToUse = deferredPrompt || window.__hhDeferredInstallPrompt;
+    if (!promptToUse) return 'unavailable';
+
+    try {
+      await promptToUse.prompt();
+      const { outcome } = await promptToUse.userChoice;
       setDeferredPrompt(null);
-      return true;
+      window.__hhDeferredInstallPrompt = null;
+      if (outcome === 'accepted') {
+        setIsInstalled(true);
+        return 'accepted';
+      }
+      return 'dismissed';
+    } catch {
+      setDeferredPrompt(null);
+      window.__hhDeferredInstallPrompt = null;
+      return 'unavailable';
     }
-    return false;
   };
 
   return {
     isInstallable: !!deferredPrompt,
     isInstalled,
     isIOS,
+    isAndroid,
     install,
   };
 }

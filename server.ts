@@ -551,6 +551,27 @@ async function createApp() {
     }
   });
 
+  app.get('/manifest.json', (_req: Request, res: Response) => {
+    const manifestPath =
+      process.env.NODE_ENV === 'production'
+        ? path.join(__dirname, 'dist', 'manifest.json')
+        : path.join(__dirname, 'public', 'manifest.json');
+    res.type('application/manifest+json');
+    res.setHeader('Cache-Control', 'no-cache');
+    res.sendFile(manifestPath);
+  });
+
+  app.get('/sw.js', (_req: Request, res: Response) => {
+    const swPath =
+      process.env.NODE_ENV === 'production'
+        ? path.join(__dirname, 'dist', 'sw.js')
+        : path.join(__dirname, 'public', 'sw.js');
+    res.type('application/javascript');
+    res.setHeader('Cache-Control', 'no-cache');
+    res.setHeader('Service-Worker-Allowed', '/');
+    res.sendFile(swPath);
+  });
+
   if (process.env.NODE_ENV !== 'production') {
     const { createServer: createViteServer } = await import('vite');
     const vite = await createViteServer({

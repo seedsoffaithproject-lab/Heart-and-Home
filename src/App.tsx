@@ -526,23 +526,23 @@ export default function App() {
     <div className="min-h-screen bg-[#FAF7F2] text-[#262522]">
       {/* Compact Sticky Top Bar */}
       <header className="sticky top-0 z-30 border-b border-[#E6DFD3] bg-[#FFFFFF]/95 backdrop-blur-sm">
-        <div className="mx-auto flex h-14 max-w-5xl items-center justify-between gap-4 px-4">
-          <div className="flex items-center gap-2.5 min-w-0">
+        <div className="mx-auto flex h-14 max-w-5xl items-center justify-between gap-2 px-3 sm:gap-4 sm:px-4">
+          <div className="flex min-w-0 flex-1 items-center gap-2 sm:gap-2.5">
             <img
               src="/icon.svg"
               alt=""
-              className="h-7 w-7 shrink-0 rounded-lg"
+              className="h-6 w-6 sm:h-7 sm:w-7 shrink-0 rounded-lg"
             />
-            <span className="font-display text-lg font-semibold tracking-tight text-[#262522] whitespace-nowrap shrink-0">
+            <span className="font-display text-[15px] min-[380px]:text-base sm:text-lg font-semibold tracking-tight text-[#262522] truncate">
               Heart and Home
             </span>
           </div>
 
-          <div className="flex items-center gap-2 shrink-0">
+          <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
             <button
               type="button"
               onClick={handleOpenTour}
-              className="inline-flex min-h-[36px] items-center gap-1 rounded-full border border-[#E6DFD3] bg-[#EFE9DF] px-3 py-1.5 text-xs font-semibold text-[#262522] transition-colors hover:bg-[#E6DFD3] whitespace-nowrap shrink-0"
+              className="inline-flex min-h-[36px] items-center gap-1 rounded-full border border-[#E6DFD3] bg-[#EFE9DF] px-2.5 sm:px-3 py-1.5 text-xs font-semibold text-[#262522] transition-colors hover:bg-[#E6DFD3] whitespace-nowrap shrink-0"
             >
               <HelpCircle className="h-3.5 w-3.5 text-[#5E7563]" aria-hidden="true" />
               <span>? Tour</span>
