@@ -1,15 +1,18 @@
 import {
+  ArrowRight,
   Check,
   CheckCircle2,
   PauseCircle,
+  Plus,
   RefreshCw,
   RotateCcw,
   ShoppingBag,
+  ShoppingCart,
   Sparkles,
   Store,
 } from 'lucide-react';
 import React, { useMemo, useState } from 'react';
-import type { AppState, BasketSummary, StoreBanner } from '../types';
+import type { AppState, BasketSummary, Deal, StoreBanner } from '../types';
 import { getActiveDeals, stapleMap } from '../utils/planner';
 import { ALL_BANNERS } from '../utils/storage';
 
@@ -19,6 +22,8 @@ interface DealsScreenProps {
   syncingDeals: boolean;
   syncError: string | null;
   onSyncLiveDeals: (postalCode: string) => void;
+  onToggleShoppingDeal: (deal: Deal) => void;
+  onOpenShoppingList: () => void;
   onUpdateItemPriceCap: (cap: number) => void;
   onToggleItemPriceCapActive: () => void;
   onSelectHomeStore: (store: StoreBanner) => void;
@@ -36,6 +41,8 @@ export const DealsScreen: React.FC<DealsScreenProps> = ({
   syncingDeals,
   syncError,
   onSyncLiveDeals,
+  onToggleShoppingDeal,
+  onOpenShoppingList,
   onUpdateItemPriceCap,
   onToggleItemPriceCapActive,
   onSelectHomeStore,
@@ -62,6 +69,11 @@ export const DealsScreen: React.FC<DealsScreenProps> = ({
   );
 
   const activeDeals = useMemo(() => getActiveDeals(state), [state]);
+
+  const shoppingListIds = useMemo(
+    () => new Set((state.shoppingList ?? []).map((item) => item.id)),
+    [state.shoppingList]
+  );
 
   const filteredFlyerDeals = useMemo(
     () =>
@@ -444,6 +456,27 @@ export const DealsScreen: React.FC<DealsScreenProps> = ({
           </div>
         </div>
 
+        {state.shoppingList.length > 0 && (
+          <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#E6DFD3] bg-[#E6EDE7] px-3.5 py-2.5">
+            <p className="inline-flex items-center gap-2 text-xs font-semibold text-[#2F4234]">
+              <ShoppingCart className="h-4 w-4 shrink-0" aria-hidden="true" />
+              <span>
+                {state.shoppingList.length}{' '}
+                {state.shoppingList.length === 1 ? 'item' : 'items'} in your
+                Shopping List
+              </span>
+            </p>
+            <button
+              type="button"
+              onClick={onOpenShoppingList}
+              className="inline-flex min-h-[34px] items-center gap-1 rounded-xl bg-[#FFFFFF] px-3 text-xs font-semibold text-[#2F4234] transition-colors hover:bg-[#FAF7F2]"
+            >
+              <span>Open Shopping List</span>
+              <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+            </button>
+          </div>
+        )}
+
         {filteredFlyerDeals.length === 0 ? (
           <div className="mt-3 rounded-xl bg-[#FAF7F2] p-4 text-center text-xs text-[#5B574F]">
             No {flyerBannerFilter} deals at ${state.itemPriceCap.toFixed(2)} or
@@ -454,12 +487,13 @@ export const DealsScreen: React.FC<DealsScreenProps> = ({
             {filteredFlyerDeals.map((deal) => {
               const staple = stapleMap[deal.stapleId];
               const isLive = deal.source === 'live';
+              const inList = shoppingListIds.has(`deal:${deal.id}`);
               return (
                 <li
                   key={deal.id}
-                  className="flex items-start justify-between gap-3 py-2.5"
+                  className="flex items-start justify-between gap-3 py-3"
                 >
-                  <div className="min-w-0">
+                  <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-center gap-1.5">
                       <p className="text-sm font-medium text-[#262522]">
                         {staple?.name ?? deal.stapleId}
@@ -484,13 +518,35 @@ export const DealsScreen: React.FC<DealsScreenProps> = ({
                       </p>
                     )}
                   </div>
-                  <div className="shrink-0 text-right tabular-nums">
-                    <span className="inline-block rounded-lg bg-[#E6EDE7] px-2 py-0.5 text-xs font-bold text-[#2F4234]">
-                      ${deal.salePrice.toFixed(2)}
-                    </span>
-                    <p className="mt-0.5 text-[11px] text-[#5B574F] line-through">
-                      Reg. ${deal.regularPrice.toFixed(2)}
-                    </p>
+                  <div className="flex shrink-0 items-center gap-2.5">
+                    <div className="text-right tabular-nums">
+                      <span className="inline-block rounded-lg bg-[#E6EDE7] px-2 py-0.5 text-xs font-bold text-[#2F4234]">
+                        ${deal.salePrice.toFixed(2)}
+                      </span>
+                      <p className="mt-0.5 text-[11px] text-[#5B574F] line-through">
+                        Reg. ${deal.regularPrice.toFixed(2)}
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => onToggleShoppingDeal(deal)}
+                      aria-pressed={inList}
+                      className={`inline-flex min-h-[38px] items-center gap-1 rounded-xl px-2.5 text-xs font-semibold transition-colors whitespace-nowrap ${
+                        inList
+                          ? 'bg-[#5E7563] text-white hover:bg-[#4B5F50]'
+                          : 'border border-[#E6DFD3] bg-[#FAF7F2] text-[#262522] hover:bg-[#EFE9DF]'
+                      }`}
+                    >
+                      {inList ? (
+                        <Check className="h-3.5 w-3.5" aria-hidden="true" />
+                      ) : (
+                        <Plus
+                          className="h-3.5 w-3.5 text-[#5E7563]"
+                          aria-hidden="true"
+                        />
+                      )}
+                      <span>{inList ? 'In list' : 'Add'}</span>
+                    </button>
                   </div>
                 </li>
               );

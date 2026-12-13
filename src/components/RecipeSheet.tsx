@@ -3,9 +3,9 @@ import React from 'react';
 import type { AppState, Recipe } from '../types';
 import {
   getActiveDeals,
+  getAllStaplesMap,
   getHomeStoreDeal,
   getRegularPriceEstimate,
-  stapleMap,
 } from '../utils/planner';
 
 interface RecipeSheetProps {
@@ -22,6 +22,10 @@ export const RecipeSheet: React.FC<RecipeSheetProps> = ({
   onClose,
 }) => {
   if (!recipe) return null;
+
+  const allStaplesMap = getAllStaplesMap(state);
+  const activeDeals = getActiveDeals(state);
+  const customExtras = recipe.customIngredients ?? [];
 
   return (
     <div
@@ -43,11 +47,18 @@ export const RecipeSheet: React.FC<RecipeSheetProps> = ({
         {/* Header */}
         <div className="flex items-start justify-between gap-4 border-b border-[#EFE9DF] px-5 pb-4 pt-3 sm:pt-5">
           <div className="min-w-0">
-            {finishesBadge && (
-              <span className="mb-1.5 inline-block rounded-lg bg-[#E6EDE7] px-2.5 py-1 text-xs font-semibold text-[#2F4234]">
-                {finishesBadge}
-              </span>
-            )}
+            <div className="mb-1.5 flex flex-wrap gap-1.5">
+              {recipe.isCustom && (
+                <span className="inline-block rounded-lg bg-[#EFE9DF] px-2.5 py-1 text-xs font-semibold text-[#262522]">
+                  Custom recipe
+                </span>
+              )}
+              {finishesBadge && (
+                <span className="inline-block rounded-lg bg-[#E6EDE7] px-2.5 py-1 text-xs font-semibold text-[#2F4234]">
+                  {finishesBadge}
+                </span>
+              )}
+            </div>
             <h2
               id="recipe-sheet-title"
               className="font-display text-xl font-semibold leading-snug text-[#262522]"
@@ -94,62 +105,81 @@ export const RecipeSheet: React.FC<RecipeSheetProps> = ({
             <h3 className="text-sm font-semibold text-[#262522]">
               Ingredients
             </h3>
-            <ul className="mt-2.5 divide-y divide-[#EFE9DF] rounded-2xl border border-[#E6DFD3] bg-[#FAF7F2]">
-              {recipe.stapleIds.map((stapleId) => {
-                const staple = stapleMap[stapleId];
-                if (!staple) return null;
-                const activeDeals = getActiveDeals(state);
-                const pantryEntry = state.pantry[stapleId];
-                const haveIt = pantryEntry?.haveIt;
-                const useSoon = pantryEntry?.useSoon;
-                const homeDeal = getHomeStoreDeal(
-                  stapleId,
-                  state.homeStore,
-                  activeDeals
-                );
-                const regPrice = getRegularPriceEstimate(stapleId, activeDeals);
+            {recipe.stapleIds.length === 0 && customExtras.length === 0 ? (
+              <p className="mt-2 text-sm text-[#5B574F]">
+                No ingredients listed for this custom meal.
+              </p>
+            ) : (
+              <ul className="mt-2.5 divide-y divide-[#EFE9DF] rounded-2xl border border-[#E6DFD3] bg-[#FAF7F2]">
+                {recipe.stapleIds.map((stapleId) => {
+                  const staple = allStaplesMap[stapleId];
+                  if (!staple) return null;
+                  const pantryEntry = state.pantry[stapleId];
+                  const haveIt = pantryEntry?.haveIt;
+                  const useSoon = pantryEntry?.useSoon;
+                  const homeDeal = getHomeStoreDeal(
+                    stapleId,
+                    state.homeStore,
+                    activeDeals
+                  );
+                  const regPrice = getRegularPriceEstimate(
+                    stapleId,
+                    activeDeals
+                  );
 
-                return (
+                  return (
+                    <li
+                      key={stapleId}
+                      className="flex flex-wrap items-center justify-between gap-2 px-3.5 py-2.5 text-sm"
+                    >
+                      <div>
+                        <span className="font-medium text-[#262522]">
+                          {staple.name}
+                        </span>
+                        <span className="ml-2 text-xs text-[#5B574F]">
+                          ({staple.packageSize})
+                        </span>
+                      </div>
+
+                      <div className="flex items-center gap-1.5">
+                        {haveIt ? (
+                          <span
+                            className={`inline-flex items-center gap-1 rounded-lg px-2 py-0.5 text-xs font-semibold ${
+                              useSoon
+                                ? 'bg-[#F3E5CF] text-[#5C431E]'
+                                : 'bg-[#E6EDE7] text-[#2F4234]'
+                            }`}
+                          >
+                            <Check className="h-3 w-3" aria-hidden="true" />
+                            {useSoon ? 'In Pantry · Use soon' : 'In Pantry'}
+                          </span>
+                        ) : homeDeal ? (
+                          <span className="inline-flex items-center gap-1 rounded-lg bg-[#E6EDE7] px-2 py-0.5 text-xs font-semibold text-[#2F4234] tabular-nums">
+                            <Tag className="h-3 w-3" aria-hidden="true" />
+                            On sale at {state.homeStore} ($
+                            {homeDeal.salePrice.toFixed(2)})
+                          </span>
+                        ) : (
+                          <span className="text-xs font-medium text-[#5B574F] tabular-nums">
+                            Est. ${regPrice.toFixed(2)}
+                          </span>
+                        )}
+                      </div>
+                    </li>
+                  );
+                })}
+
+                {customExtras.map((ing, idx) => (
                   <li
-                    key={stapleId}
-                    className="flex flex-wrap items-center justify-between gap-2 px-3.5 py-2.5 text-sm"
+                    key={`custom-ing-${idx}`}
+                    className="flex items-center justify-between gap-2 px-3.5 py-2.5 text-sm"
                   >
-                    <div>
-                      <span className="font-medium text-[#262522]">
-                        {staple.name}
-                      </span>
-                      <span className="ml-2 text-xs text-[#5B574F]">
-                        ({staple.packageSize})
-                      </span>
-                    </div>
-
-                    <div className="flex items-center gap-1.5">
-                      {haveIt ? (
-                        <span
-                          className={`inline-flex items-center gap-1 rounded-lg px-2 py-0.5 text-xs font-semibold ${
-                            useSoon
-                              ? 'bg-[#F3E5CF] text-[#5C431E]'
-                              : 'bg-[#E6EDE7] text-[#2F4234]'
-                          }`}
-                        >
-                          <Check className="h-3 w-3" aria-hidden="true" />
-                          {useSoon ? 'In Pantry · Use soon' : 'In Pantry'}
-                        </span>
-                      ) : homeDeal ? (
-                        <span className="inline-flex items-center gap-1 rounded-lg bg-[#E6EDE7] px-2 py-0.5 text-xs font-semibold text-[#2F4234] tabular-nums">
-                          <Tag className="h-3 w-3" aria-hidden="true" />
-                          On sale at {state.homeStore} (${homeDeal.salePrice.toFixed(2)})
-                        </span>
-                      ) : (
-                        <span className="text-xs font-medium text-[#5B574F] tabular-nums">
-                          Est. ${regPrice.toFixed(2)}
-                        </span>
-                      )}
-                    </div>
+                    <span className="font-medium text-[#262522]">{ing}</span>
+                    <span className="text-xs text-[#5B574F]">Extra</span>
                   </li>
-                );
-              })}
-            </ul>
+                ))}
+              </ul>
+            )}
           </div>
 
           {/* Cooking Steps */}
@@ -157,18 +187,24 @@ export const RecipeSheet: React.FC<RecipeSheetProps> = ({
             <h3 className="text-sm font-semibold text-[#262522]">
               Step-by-step instructions
             </h3>
-            <ol className="mt-3 space-y-3">
-              {recipe.steps.map((step, idx) => (
-                <li key={idx} className="flex items-start gap-3">
-                  <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#EFE9DF] text-xs font-semibold text-[#262522] tabular-nums">
-                    {idx + 1}
-                  </span>
-                  <p className="pt-0.5 text-sm leading-relaxed text-[#262522]">
-                    {step}
-                  </p>
-                </li>
-              ))}
-            </ol>
+            {recipe.steps.length === 0 ? (
+              <p className="mt-2 text-sm text-[#5B574F]">
+                No steps added for this recipe.
+              </p>
+            ) : (
+              <ol className="mt-3 space-y-3">
+                {recipe.steps.map((step, idx) => (
+                  <li key={idx} className="flex items-start gap-3">
+                    <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#EFE9DF] text-xs font-semibold text-[#262522] tabular-nums">
+                      {idx + 1}
+                    </span>
+                    <p className="pt-0.5 text-sm leading-relaxed text-[#262522]">
+                      {step}
+                    </p>
+                  </li>
+                ))}
+              </ol>
+            )}
           </div>
         </div>
 

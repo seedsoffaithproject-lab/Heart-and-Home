@@ -2,6 +2,7 @@ import {
   HelpCircle,
   ListChecks,
   Package,
+  ShoppingCart,
   Tag,
   Utensils,
   WifiOff,
@@ -12,6 +13,7 @@ import { GroceryListScreen } from './components/GroceryListScreen';
 import { MealPlanScreen } from './components/MealPlanScreen';
 import { PantryScreen } from './components/PantryScreen';
 import { PWAInstallButton } from './components/PWAInstallButton';
+import { ShoppingListScreen } from './components/ShoppingListScreen';
 import { TourStrip } from './components/TourStrip';
 import { useOnlineStatus } from './hooks/useOnlineStatus';
 import type {
@@ -19,6 +21,8 @@ import type {
   AppState,
   Deal,
   DietaryTag,
+  ManualShoppingItem,
+  Recipe,
   ShoppingSnapshot,
   Staple,
   StoreBanner,
@@ -27,7 +31,11 @@ import type {
 import {
   buildMealPlan,
   computeBasketSummary,
+  getActiveDeals,
+  getCheapestDealForStaple,
   getNextSwapRecipe,
+  getRegularPriceEstimate,
+  stapleMap,
 } from './utils/planner';
 import {
   isTourDismissed,
@@ -41,6 +49,7 @@ const TABS: Array<{ id: TabId; label: string; icon: typeof Package }> = [
   { id: 'meals', label: 'Meal Plan', icon: Utensils },
   { id: 'grocery', label: 'Grocery List', icon: ListChecks },
   { id: 'deals', label: 'Deals', icon: Tag },
+  { id: 'shopping', label: 'Shop List', icon: ShoppingCart },
 ];
 
 export default function App() {
@@ -324,6 +333,50 @@ export default function App() {
     });
   };
 
+  const handleSelectRecipeForSlot = (recipeId: string, slotIndex: number) => {
+    setState((prev) => {
+      const nextSwaps = dinners.map((d) =>
+        d.recipe.id === recipeId ? '' : d.recipe.id
+      );
+      nextSwaps[slotIndex] = recipeId;
+      return {
+        ...prev,
+        swappedRecipeIds: nextSwaps,
+      };
+    });
+  };
+
+  const handleAddCustomRecipe = (
+    recipeInput: Omit<Recipe, 'id' | 'isCustom'>,
+    addToSlotIndex: number | null
+  ) => {
+    const id = `custom-recipe-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
+    const newRecipe: Recipe = {
+      ...recipeInput,
+      id,
+      isCustom: true,
+    };
+    setState((prev) => {
+      const nextSwaps =
+        addToSlotIndex !== null
+          ? dinners.map((d, idx) => (idx === addToSlotIndex ? id : d.recipe.id))
+          : prev.swappedRecipeIds;
+      return {
+        ...prev,
+        customRecipes: [newRecipe, ...prev.customRecipes],
+        swappedRecipeIds: nextSwaps,
+      };
+    });
+  };
+
+  const handleRemoveCustomRecipe = (recipeId: string) => {
+    setState((prev) => ({
+      ...prev,
+      customRecipes: prev.customRecipes.filter((r) => r.id !== recipeId),
+      swappedRecipeIds: prev.swappedRecipeIds.filter((id) => id !== recipeId),
+    }));
+  };
+
   // Grocery List handlers
   const handleToggleCheckedGrocery = (stapleId: string) => {
     setState((prev) => {
@@ -522,6 +575,190 @@ export default function App() {
     }));
   };
 
+  // Shopping List (5th tab) handlers
+  const handleToggleShoppingStaple = (staple: Staple) => {
+    setState((prev) => {
+      const targetId = `pantry:${staple.id}`;
+      const exists = prev.shoppingList.some((item) => item.id === targetId);
+      if (exists) {
+        return {
+          ...prev,
+          shoppingList: prev.shoppingList.filter((item) => item.id !== targetId),
+        };
+      }
+
+      const activeDeals = getActiveDeals(prev);
+      const cheapestDeal = staple.isCustom
+        ? null
+        : getCheapestDealForStaple(staple.id, activeDeals);
+      const regularPrice = staple.isCustom
+        ? undefined
+        : getRegularPriceEstimate(staple.id, activeDeals);
+      const estimatedPrice = staple.isCustom
+        ? 0
+        : cheapestDeal
+        ? cheapestDeal.salePrice
+        : regularPrice ?? 0;
+
+      const nextItem: ManualShoppingItem = {
+        id: targetId,
+        source: 'pantry',
+        stapleId: staple.id,
+        name: staple.name,
+        aisle: staple.aisle,
+        packageSize: cheapestDeal ? cheapestDeal.exactSizeWeight : staple.packageSize,
+        quantity: 1,
+        storeBanner: cheapestDeal ? cheapestDeal.banner : undefined,
+        brandName: cheapestDeal ? cheapestDeal.brandName : undefined,
+        regularPrice,
+        estimatedPrice,
+        taxableHST: staple.taxableHST,
+        checked: false,
+      };
+
+      return {
+        ...prev,
+        shoppingList: [...prev.shoppingList, nextItem],
+      };
+    });
+  };
+
+  const handleToggleShoppingDeal = (deal: Deal) => {
+    setState((prev) => {
+      const targetId = `deal:${deal.id}`;
+      const exists = prev.shoppingList.some((item) => item.id === targetId);
+      if (exists) {
+        return {
+          ...prev,
+          shoppingList: prev.shoppingList.filter((item) => item.id !== targetId),
+        };
+      }
+
+      const staple = stapleMap[deal.stapleId];
+      const nextItem: ManualShoppingItem = {
+        id: targetId,
+        source: 'deal',
+        stapleId: deal.stapleId,
+        dealId: deal.id,
+        name: staple?.name ?? deal.flyerTitle ?? deal.stapleId,
+        aisle: staple?.aisle ?? 'Dry Goods',
+        packageSize: deal.exactSizeWeight,
+        quantity: 1,
+        storeBanner: deal.banner,
+        brandName: deal.brandName,
+        regularPrice: deal.regularPrice,
+        estimatedPrice: deal.salePrice,
+        taxableHST: staple?.taxableHST ?? false,
+        checked: false,
+      };
+
+      return {
+        ...prev,
+        shoppingList: [...prev.shoppingList, nextItem],
+      };
+    });
+  };
+
+  const handleToggleCheckedShoppingItem = (id: string) => {
+    setState((prev) => ({
+      ...prev,
+      shoppingList: prev.shoppingList.map((item) =>
+        item.id === id ? { ...item, checked: !item.checked } : item
+      ),
+    }));
+  };
+
+  const handleUpdateShoppingQuantity = (id: string, delta: number) => {
+    setState((prev) => ({
+      ...prev,
+      shoppingList: prev.shoppingList.map((item) =>
+        item.id === id
+          ? { ...item, quantity: Math.max(1, item.quantity + delta) }
+          : item
+      ),
+    }));
+  };
+
+  const handleUpdateShoppingItemStore = (
+    id: string,
+    storeBanner: StoreBanner | undefined,
+    customStoreName: string | undefined,
+    deal?: Deal | null,
+    fallbackPrice?: number
+  ) => {
+    setState((prev) => ({
+      ...prev,
+      shoppingList: prev.shoppingList.map((item) => {
+        if (item.id !== id) return item;
+        return {
+          ...item,
+          storeBanner,
+          customStoreName,
+          dealId: deal ? deal.id : undefined,
+          brandName: deal ? deal.brandName : undefined,
+          packageSize: deal ? deal.exactSizeWeight : item.packageSize,
+          regularPrice: deal ? deal.regularPrice : item.regularPrice,
+          estimatedPrice: deal
+            ? deal.salePrice
+            : typeof fallbackPrice === 'number'
+            ? fallbackPrice
+            : item.estimatedPrice,
+        };
+      }),
+    }));
+  };
+
+  const handleRemoveShoppingItem = (id: string) => {
+    setState((prev) => ({
+      ...prev,
+      shoppingList: prev.shoppingList.filter((item) => item.id !== id),
+    }));
+  };
+
+  const handleClearCheckedShoppingItems = () => {
+    setState((prev) => ({
+      ...prev,
+      shoppingList: prev.shoppingList.filter((item) => !item.checked),
+    }));
+  };
+
+  const handleClearAllShoppingItems = () => {
+    setState((prev) => ({
+      ...prev,
+      shoppingList: [],
+    }));
+  };
+
+  const handleAddCustomShoppingItem = (
+    name: string,
+    aisle: Aisle,
+    packageSize: string,
+    estimatedPrice: number,
+    taxableHST: boolean
+  ) => {
+    const trimmed = name.trim();
+    if (!trimmed) return;
+    const safePrice =
+      Number.isFinite(estimatedPrice) && estimatedPrice >= 0
+        ? Number(estimatedPrice.toFixed(2))
+        : 0;
+    const newItem: ManualShoppingItem = {
+      id: `custom-shop-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+      source: 'custom',
+      name: trimmed,
+      aisle,
+      packageSize: packageSize.trim() || '1 item',
+      quantity: 1,
+      estimatedPrice: safePrice,
+      taxableHST,
+      checked: false,
+    };
+    setState((prev) => ({
+      ...prev,
+      shoppingList: [...prev.shoppingList, newItem],
+    }));
+  };
+
   return (
     <div className="min-h-screen bg-[#FAF7F2] text-[#262522]">
       {/* Compact Sticky Top Bar */}
@@ -568,6 +805,8 @@ export default function App() {
             lastWeekDishSuggestions={lastWeekDishSuggestions}
             onToggleHaveIt={handleToggleHaveIt}
             onToggleUseSoon={handleToggleUseSoon}
+            onToggleShoppingStaple={handleToggleShoppingStaple}
+            onOpenShoppingList={() => setActiveTab('shopping')}
             onAddCustomStaple={handleAddCustomStaple}
             onRemoveCustomStaple={handleRemoveCustomStaple}
             onAddLeftover={handleAddLeftover}
@@ -585,6 +824,9 @@ export default function App() {
             onToggleDietary={handleToggleDietary}
             onToggleLeftoversNight={handleToggleLeftoversNight}
             onSwapMeal={handleSwapMeal}
+            onSelectRecipeForSlot={handleSelectRecipeForSlot}
+            onAddCustomRecipe={handleAddCustomRecipe}
+            onRemoveCustomRecipe={handleRemoveCustomRecipe}
             onUnlockDemo={handleUnlockDemo}
             onResumeFromPause={handleUnlockDemo}
           />
@@ -615,6 +857,8 @@ export default function App() {
             syncingDeals={syncingDeals}
             syncError={syncError}
             onSyncLiveDeals={(postal) => void syncLiveDeals(postal, true)}
+            onToggleShoppingDeal={handleToggleShoppingDeal}
+            onOpenShoppingList={() => setActiveTab('shopping')}
             onUpdateItemPriceCap={handleUpdateItemPriceCap}
             onToggleItemPriceCapActive={handleToggleItemPriceCapActive}
             onSelectHomeStore={handleSelectHomeStore}
@@ -624,6 +868,20 @@ export default function App() {
             onUnlockDemo={handleUnlockDemo}
             onTogglePauseForTightWeek={handleTogglePauseForTightWeek}
             onResetToFreePreview={handleResetToFreePreview}
+          />
+        )}
+
+        {activeTab === 'shopping' && (
+          <ShoppingListScreen
+            state={state}
+            onToggleCheckedItem={handleToggleCheckedShoppingItem}
+            onUpdateQuantity={handleUpdateShoppingQuantity}
+            onUpdateItemStore={handleUpdateShoppingItemStore}
+            onRemoveItem={handleRemoveShoppingItem}
+            onClearChecked={handleClearCheckedShoppingItems}
+            onClearAll={handleClearAllShoppingItems}
+            onAddCustomShoppingItem={handleAddCustomShoppingItem}
+            onNavigateTab={setActiveTab}
           />
         )}
       </main>
@@ -644,33 +902,45 @@ export default function App() {
         aria-label="Primary navigation"
         className="fixed bottom-0 left-0 right-0 z-40 border-t border-[#E6DFD3] bg-[#FFFFFF]/95 backdrop-blur-sm pb-safe"
       >
-        <div className="mx-auto grid h-16 max-w-5xl grid-cols-4">
+        <div className="mx-auto grid h-16 max-w-5xl grid-cols-5">
           {TABS.map((tab) => {
             const Icon = tab.icon;
             const active = activeTab === tab.id;
+            const badgeCount =
+              tab.id === 'shopping' ? state.shoppingList.length : 0;
             return (
               <button
                 key={tab.id}
                 type="button"
                 onClick={() => setActiveTab(tab.id)}
                 aria-current={active ? 'page' : undefined}
-                className="relative flex min-h-[44px] flex-col items-center justify-center gap-1 px-2 text-center transition-colors focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[#5E7563]"
+                aria-label={
+                  tab.id === 'shopping' ? 'Shopping List' : tab.label
+                }
+                className="relative flex min-h-[44px] flex-col items-center justify-center gap-1 px-1 sm:px-2 text-center transition-colors focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[#5E7563]"
               >
                 {active && (
                   <span
                     aria-hidden="true"
-                    className="absolute top-0 h-[3px] w-12 rounded-b-full bg-[#5E7563]"
+                    className="absolute top-0 h-[3px] w-10 sm:w-12 rounded-b-full bg-[#5E7563]"
                   />
                 )}
-                <Icon
-                  className={`h-5 w-5 transition-colors ${
-                    active ? 'text-[#5E7563]' : 'text-[#5B574F]'
-                  }`}
-                  strokeWidth={active ? 2.25 : 1.75}
-                  aria-hidden="true"
-                />
+                <span className="relative inline-flex">
+                  <Icon
+                    className={`h-5 w-5 transition-colors ${
+                      active ? 'text-[#5E7563]' : 'text-[#5B574F]'
+                    }`}
+                    strokeWidth={active ? 2.25 : 1.75}
+                    aria-hidden="true"
+                  />
+                  {badgeCount > 0 && (
+                    <span className="absolute -right-2.5 -top-1.5 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-[#5E7563] px-1 text-[10px] font-bold leading-none text-white tabular-nums">
+                      {badgeCount > 99 ? '99+' : badgeCount}
+                    </span>
+                  )}
+                </span>
                 <span
-                  className={`text-[11px] leading-none tracking-tight whitespace-nowrap ${
+                  className={`text-[10px] sm:text-[11px] leading-none tracking-tight whitespace-nowrap ${
                     active
                       ? 'font-bold text-[#5E7563]'
                       : 'font-medium text-[#5B574F]'

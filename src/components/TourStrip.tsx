@@ -12,27 +12,33 @@ interface TourStep {
 const TOUR_STEPS: TourStep[] = [
   {
     tab: 'pantry',
-    label: '1 of 4 · Pantry',
+    label: '1 of 5 · Pantry',
     title: 'Check what is already in your kitchen',
-    body: 'Track cooked leftovers with a gentle Eat soon nudge, and tap staples you already have or want to use soon.',
+    body: 'Track cooked leftovers with a gentle Eat soon nudge, mark staples you have or want to use soon, or tap Buy to add items to your Shopping List.',
   },
   {
     tab: 'meals',
-    label: '2 of 4 · Meal Plan',
+    label: '2 of 5 · Meal Plan',
     title: 'Cook from your kitchen and weekly flyers',
     body: 'Dinners using 2+ Use soon items and this week’s deals rank first, and whole-bag produce is paired across meals.',
   },
   {
     tab: 'grocery',
-    label: '3 of 4 · Grocery List',
+    label: '3 of 5 · Grocery List',
     title: 'Shop only what you need & price-match fast',
     body: 'Pantry items are subtracted, Ontario 13% HST is counted only on taxable items, and exact flyer overlaps open in a swipeable checkout deck.',
   },
   {
     tab: 'deals',
-    label: '4 of 4 · Deals',
-    title: 'Compare stores and save your haul',
-    body: 'Pick your home store, check which competitor flyers it matches, and mark your week shopped to carry leftovers forward.',
+    label: '4 of 5 · Deals',
+    title: 'Compare stores and pick weekly flyer deals',
+    body: 'Pick your home store, sync weekly Ontario flyers, save your haul, or tap Add on any flyer deal to send it to your Shopping List.',
+  },
+  {
+    tab: 'shopping',
+    label: '5 of 5 · Shopping List',
+    title: 'Your custom list from Pantry & Deals',
+    body: 'Review everything you picked from Pantry and Weekly Deals, adjust quantities, group by aisle or store, and check items off in the aisle.',
   },
 ];
 

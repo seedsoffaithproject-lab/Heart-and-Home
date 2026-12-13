@@ -116,6 +116,8 @@ export function createDefaultState(): AppState {
     itemPriceCap: 5,
     customStaples: [],
     customGroceryItems: [],
+    customRecipes: [],
+    shoppingList: [],
   };
 }
 
@@ -155,6 +157,8 @@ export function loadAppState(): AppState {
       itemPriceCap: typeof parsed.itemPriceCap === 'number' && parsed.itemPriceCap > 0 ? parsed.itemPriceCap : defaults.itemPriceCap,
       customStaples: Array.isArray(parsed.customStaples) ? parsed.customStaples : [],
       customGroceryItems: Array.isArray(parsed.customGroceryItems) ? parsed.customGroceryItems : [],
+      customRecipes: Array.isArray(parsed.customRecipes) ? parsed.customRecipes : [],
+      shoppingList: Array.isArray(parsed.shoppingList) ? parsed.shoppingList : [],
       monthlySavingsTotal: sameMonth
         ? typeof parsed.monthlySavingsTotal === 'number'
           ? parsed.monthlySavingsTotal

@@ -32,6 +32,24 @@ export const stapleMap: Record<string, Staple> = Object.fromEntries(
   STAPLES.map((s) => [s.id, s])
 );
 
+export function getAllRecipes(
+  state?: Pick<AppState, 'customRecipes'>
+): Recipe[] {
+  return [...(state?.customRecipes ?? []), ...RECIPES];
+}
+
+export function getAllStaplesMap(
+  state?: Pick<AppState, 'customStaples'>
+): Record<string, Staple> {
+  if (!state?.customStaples || state.customStaples.length === 0) {
+    return stapleMap;
+  }
+  return {
+    ...stapleMap,
+    ...Object.fromEntries(state.customStaples.map((s) => [s.id, s])),
+  };
+}
+
 const WHOLE_PRODUCE_FINISH_COPY: Record<string, string> = {
   'yellow-onions': 'Finishes your 3 lb bag of onions',
   carrots: 'Finishes your 2 lb bag of carrots',
@@ -150,6 +168,15 @@ export function getBestPriceMatchDeal(
   return candidates[0];
 }
 
+export function getCheapestDealForStaple(
+  stapleId: string,
+  deals: Deal[] = DEALS
+): Deal | null {
+  const matching = getDealsForStaple(stapleId, deals);
+  if (matching.length === 0) return null;
+  return [...matching].sort((a, b) => a.salePrice - b.salePrice)[0];
+}
+
 export function getStapleEstimatedCost(
   stapleId: string,
   homeStore: StoreBanner,
@@ -265,7 +292,10 @@ export function buildMealPlan(state: AppState): {
 } {
   const isFullUnlocked = state.demoTrialUnlocked && !state.pausedForTightWeek;
   const targetCount = state.useLeftoversNight ? 4 : 5;
-  const eligible = filterRecipesByDiet(RECIPES, state.dietaryFilters);
+  const eligible = filterRecipesByDiet(
+    getAllRecipes(state),
+    state.dietaryFilters
+  );
 
   const scored = eligible
     .map((recipe) => ({
@@ -277,11 +307,13 @@ export function buildMealPlan(state: AppState): {
   const chosen: Recipe[] = [];
   const chosenIds = new Set<string>();
 
-  // Respect swapped overrides first if they match dietary filter
+  const allRecipesList = getAllRecipes(state);
+
+  // Respect swapped overrides first (explicit user picks or custom recipes)
   for (let i = 0; i < targetCount; i++) {
     const overrideId = state.swappedRecipeIds[i];
     if (overrideId) {
-      const found = eligible.find((r) => r.id === overrideId);
+      const found = allRecipesList.find((r) => r.id === overrideId);
       if (found && !chosenIds.has(found.id)) {
         chosen[i] = found;
         chosenIds.add(found.id);
@@ -509,7 +541,10 @@ export function getNextSwapRecipe(
   currentDinners: PlannedDinner[],
   state: AppState
 ): Recipe | null {
-  const eligible = filterRecipesByDiet(RECIPES, state.dietaryFilters);
+  const eligible = filterRecipesByDiet(
+    getAllRecipes(state),
+    state.dietaryFilters
+  );
   const activeIds = new Set(currentDinners.map((d) => d.recipe.id));
   const currentId = currentDinners[currentSlotIndex]?.recipe.id;
 
@@ -557,8 +592,10 @@ export function computeBasketSummary(
     Frozen: [],
   };
 
+  const allStaplesMap = getAllStaplesMap(state);
+
   for (const stapleId of Object.keys(counts)) {
-    const staple = stapleMap[stapleId];
+    const staple = allStaplesMap[stapleId];
     if (!staple) continue;
     const mergedCount = counts[stapleId];
     const regularPrice = getRegularPriceEstimate(stapleId, activeDeals);

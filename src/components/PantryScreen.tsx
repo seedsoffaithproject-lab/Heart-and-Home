@@ -1,6 +1,15 @@
-import { Check, Clock, Plus, Search, Trash2, Utensils } from 'lucide-react';
+import {
+  ArrowRight,
+  Check,
+  Clock,
+  Plus,
+  Search,
+  ShoppingCart,
+  Trash2,
+  Utensils,
+} from 'lucide-react';
 import React, { useMemo, useState } from 'react';
-import type { Aisle, AppState, CookedLeftover } from '../types';
+import type { Aisle, AppState, CookedLeftover, Staple } from '../types';
 import { AISLE_ORDER, RECIPES, STAPLES } from '../utils/planner';
 import { daysSinceDate, getTodayDateInput } from '../utils/storage';
 
@@ -9,6 +18,8 @@ interface PantryScreenProps {
   lastWeekDishSuggestions: string[];
   onToggleHaveIt: (stapleId: string) => void;
   onToggleUseSoon: (stapleId: string) => void;
+  onToggleShoppingStaple: (staple: Staple) => void;
+  onOpenShoppingList: () => void;
   onAddCustomStaple: (
     name: string,
     aisle: Aisle,
@@ -27,6 +38,8 @@ export const PantryScreen: React.FC<PantryScreenProps> = ({
   lastWeekDishSuggestions,
   onToggleHaveIt,
   onToggleUseSoon,
+  onToggleShoppingStaple,
+  onOpenShoppingList,
   onAddCustomStaple,
   onRemoveCustomStaple,
   onAddLeftover,
@@ -97,6 +110,11 @@ export const PantryScreen: React.FC<PantryScreenProps> = ({
         (s) => state.pantry[s.id]?.haveIt && state.pantry[s.id]?.useSoon
       ).length,
     [allStaples, state.pantry]
+  );
+
+  const shoppingListIds = useMemo(
+    () => new Set((state.shoppingList ?? []).map((item) => item.id)),
+    [state.shoppingList]
   );
 
   const filteredByAisle = useMemo(() => {
@@ -363,6 +381,27 @@ export const PantryScreen: React.FC<PantryScreenProps> = ({
           </div>
         </div>
 
+        {state.shoppingList.length > 0 && (
+          <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-[#E6DFD3] bg-[#E6EDE7] px-4 py-2.5">
+            <p className="inline-flex items-center gap-2 text-xs font-semibold text-[#2F4234]">
+              <ShoppingCart className="h-4 w-4 shrink-0" aria-hidden="true" />
+              <span>
+                {state.shoppingList.length}{' '}
+                {state.shoppingList.length === 1 ? 'item' : 'items'} in your
+                Shopping List
+              </span>
+            </p>
+            <button
+              type="button"
+              onClick={onOpenShoppingList}
+              className="inline-flex min-h-[34px] items-center gap-1 rounded-xl bg-[#FFFFFF] px-3 text-xs font-semibold text-[#2F4234] transition-colors hover:bg-[#FAF7F2]"
+            >
+              <span>Open Shopping List</span>
+              <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+            </button>
+          </div>
+        )}
+
         {showCustomForm && (
           <form
             onSubmit={handleAddCustomStapleSubmit}
@@ -472,11 +511,14 @@ export const PantryScreen: React.FC<PantryScreenProps> = ({
                       useSoon: false,
                       fromLastWeek: false,
                     };
+                    const inShoppingList = shoppingListIds.has(
+                      `pantry:${staple.id}`
+                    );
 
                     return (
                       <li
                         key={staple.id}
-                        className="flex items-center justify-between gap-2 px-4 py-2.5"
+                        className="flex flex-col gap-2.5 px-4 py-3 sm:flex-row sm:items-center sm:justify-between"
                       >
                         <div className="min-w-0 flex-1">
                           <div className="flex flex-wrap items-center gap-1.5">
@@ -499,12 +541,12 @@ export const PantryScreen: React.FC<PantryScreenProps> = ({
                           </p>
                         </div>
 
-                        <div className="flex shrink-0 items-center gap-1.5">
+                        <div className="flex flex-wrap shrink-0 items-center gap-1.5">
                           <button
                             type="button"
                             onClick={() => onToggleHaveIt(staple.id)}
                             aria-pressed={entry.haveIt}
-                            className={`inline-flex min-h-[42px] items-center gap-1 rounded-xl px-3 text-xs font-semibold transition-colors whitespace-nowrap ${
+                            className={`inline-flex min-h-[40px] items-center gap-1 rounded-xl px-3 text-xs font-semibold transition-colors whitespace-nowrap ${
                               entry.haveIt
                                 ? 'bg-[#5E7563] text-white hover:bg-[#4B5F50]'
                                 : 'bg-[#EFE9DF] text-[#5B574F] hover:bg-[#E6DFD3] hover:text-[#262522]'
@@ -520,7 +562,7 @@ export const PantryScreen: React.FC<PantryScreenProps> = ({
                             type="button"
                             onClick={() => onToggleUseSoon(staple.id)}
                             aria-pressed={entry.useSoon}
-                            className={`inline-flex min-h-[42px] items-center gap-1 rounded-xl px-2.5 text-xs font-semibold transition-colors whitespace-nowrap ${
+                            className={`inline-flex min-h-[40px] items-center gap-1 rounded-xl px-2.5 text-xs font-semibold transition-colors whitespace-nowrap ${
                               entry.useSoon
                                 ? 'bg-[#F3E5CF] text-[#5C431E]'
                                 : 'bg-[#FAF7F2] border border-[#E6DFD3] text-[#5B574F] hover:bg-[#EFE9DF]'
@@ -530,12 +572,33 @@ export const PantryScreen: React.FC<PantryScreenProps> = ({
                             <span>Use soon</span>
                           </button>
 
+                          <button
+                            type="button"
+                            onClick={() => onToggleShoppingStaple(staple)}
+                            aria-pressed={inShoppingList}
+                            className={`inline-flex min-h-[40px] items-center gap-1 rounded-xl px-2.5 text-xs font-semibold transition-colors whitespace-nowrap ${
+                              inShoppingList
+                                ? 'border border-[#5E7563] bg-[#E6EDE7] text-[#2F4234]'
+                                : 'border border-[#E6DFD3] bg-[#FFFFFF] text-[#262522] hover:bg-[#EFE9DF]'
+                            }`}
+                          >
+                            {inShoppingList ? (
+                              <Check className="h-3.5 w-3.5" aria-hidden="true" />
+                            ) : (
+                              <ShoppingCart
+                                className="h-3.5 w-3.5 text-[#5E7563]"
+                                aria-hidden="true"
+                              />
+                            )}
+                            <span>{inShoppingList ? 'In list' : 'Buy'}</span>
+                          </button>
+
                           {staple.isCustom && (
                             <button
                               type="button"
                               onClick={() => onRemoveCustomStaple(staple.id)}
                               aria-label={`Remove ${staple.name}`}
-                              className="flex h-[42px] w-[42px] items-center justify-center rounded-xl bg-[#EFE9DF] text-[#5B574F] transition-colors hover:bg-[#E6DFD3] hover:text-[#262522]"
+                              className="flex h-[40px] w-[40px] items-center justify-center rounded-xl bg-[#EFE9DF] text-[#5B574F] transition-colors hover:bg-[#E6DFD3] hover:text-[#262522]"
                             >
                               <Trash2 className="h-4 w-4" />
                             </button>
