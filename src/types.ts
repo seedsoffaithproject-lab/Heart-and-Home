@@ -2,7 +2,7 @@ export type Aisle = 'Produce' | 'Dairy' | 'Meat' | 'Dry Goods' | 'Frozen';
 
 export type StoreBanner = 'No Frills' | 'FreshCo' | 'Food Basics' | 'Walmart';
 
-export type DietaryTag = 'Vegetarian' | 'Halal' | 'Gluten-Free' | 'Kid-Friendly';
+export type DietaryTag = 'Vegetarian' | 'Gluten-Free' | 'Kid-Friendly';
 
 export type TabId = 'pantry' | 'meals' | 'favorites' | 'grocery' | 'deals' | 'flyers' | 'shopping';
 
@@ -55,6 +55,8 @@ export interface Deal {
   source?: 'live' | 'estimate';
   flyerTitle?: string;
   saleStory?: string;
+  flyerUrl?: string;
+  clippingImageUrl?: string;
 }
 
 export interface Recipe {

@@ -78,7 +78,7 @@ const RECIPE_UNIT_LABELS: Record<string, [string, string]> = {
   'chicken-thighs': ['1 pack chicken thighs', 'packs chicken thighs'],
   'chicken-drumsticks': ['1 pack drumsticks', 'packs drumsticks'],
   'ground-beef': ['1 pack ground beef', 'packs ground beef'],
-  'halal-chicken-breast': ['1 pack halal chicken', 'packs halal chicken'],
+  'chicken-breasts': ['1 pack chicken breasts', 'packs chicken breasts'],
   'mild-sausages': ['1 pack sausages', 'packs sausages'],
   'long-grain-rice': ['1.5 cups rice', 'rice batches'],
   'spaghetti-pasta': ['1/2 pack spaghetti', 'spaghetti batches'],
@@ -115,6 +115,31 @@ export function getActiveDeals(state?: Pick<AppState, 'cachedLiveDeals'>): Deal[
     return state.cachedLiveDeals;
   }
   return DEALS;
+}
+
+export const STORE_FLYER_URLS: Record<StoreBanner, string> = {
+  'No Frills': 'https://www.nofrills.ca/en/print-flyer',
+  FreshCo: 'https://www.freshco.com/flyer',
+  'Food Basics': 'https://www.foodbasics.ca/flyer',
+  Walmart: 'https://www.walmart.ca/flyer',
+};
+
+export function getFlippBannerSearchUrl(
+  banner: StoreBanner,
+  postalCode?: string
+): string {
+  const params = new URLSearchParams({ q: banner });
+  if (postalCode && postalCode.trim()) {
+    params.set('postal_code', postalCode.trim().replace(/\s+/g, ''));
+  }
+  return `https://flipp.com/en-ca/search?${params.toString()}`;
+}
+
+export function getDealFlyerUrl(deal: Deal): string {
+  if (deal.flyerUrl && /^https?:\/\//i.test(deal.flyerUrl)) {
+    return deal.flyerUrl;
+  }
+  return STORE_FLYER_URLS[deal.banner];
 }
 
 export function getDealsForStaple(
@@ -266,7 +291,7 @@ export const DIETARY_RESTRICTION_OPTIONS: DietaryRestrictionOption[] = [
     excludedStapleIds: [
       'chicken-thighs',
       'chicken-drumsticks',
-      'halal-chicken-breast',
+      'chicken-breasts',
     ],
     excludedKeywords: ['chicken', 'drumstick', 'poultry'],
   },

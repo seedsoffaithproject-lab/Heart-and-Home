@@ -18,7 +18,7 @@
   {
     "id": "one-pot-lentil-carrot-soup",
     "title": "Warming Red Lentil, Carrot & Celery Soup",
-    "tags": ["All-Purpose", "Vegetarian", "Halal", "Gluten-Free", "Kid-Friendly"],
+    "tags": ["All-Purpose", "Vegetarian", "Gluten-Free", "Kid-Friendly"],
     "servings": 4,
     "prepMinutes": 30,
     "stapleIds": ["red-lentils", "carrots", "celery", "yellow-onions", "vegetable-broth", "diced-tomatoes"],
@@ -50,7 +50,7 @@
   {
     "id": "black-bean-egg-fried-rice",
     "title": "Budget Egg & Frozen-Veg Fried Rice",
-    "tags": ["All-Purpose", "Vegetarian", "Halal", "Gluten-Free", "Kid-Friendly"],
+    "tags": ["All-Purpose", "Vegetarian", "Gluten-Free", "Kid-Friendly"],
     "servings": 4,
     "prepMinutes": 20,
     "stapleIds": ["eggs", "long-grain-rice", "frozen-mixed-veg", "yellow-onions", "garlic"],
@@ -66,7 +66,7 @@
   {
     "id": "chickpea-spinach-tomato-stew",
     "title": "Cozy Chickpea, Tomato & Spinach Skillet",
-    "tags": ["All-Purpose", "Vegetarian", "Halal", "Gluten-Free"],
+    "tags": ["All-Purpose", "Vegetarian", "Gluten-Free"],
     "servings": 4,
     "prepMinutes": 25,
     "stapleIds": ["chickpeas", "diced-tomatoes", "spinach", "yellow-onions", "garlic", "long-grain-rice"],
@@ -82,7 +82,7 @@
   {
     "id": "black-bean-tortilla-crunch-bowls",
     "title": "Black Bean, Corn & Tortilla Crunch Bowls",
-    "tags": ["All-Purpose", "Vegetarian", "Halal", "Gluten-Free", "Kid-Friendly"],
+    "tags": ["All-Purpose", "Vegetarian", "Gluten-Free", "Kid-Friendly"],
     "servings": 4,
     "prepMinutes": 20,
     "stapleIds": ["black-beans", "frozen-corn", "long-grain-rice", "cheddar-cheese", "sour-cream", "tortilla-chips"],
@@ -96,15 +96,15 @@
     ]
   },
   {
-    "id": "halal-chicken-yogurt-rice",
-    "title": "Garlic-Lemon Halal Chicken & Rice Bake",
-    "tags": ["All-Purpose", "Halal", "Gluten-Free", "Kid-Friendly"],
+    "id": "lemon-herb-chicken-rice",
+    "title": "Garlic-Lemon Chicken & Rice Bake",
+    "tags": ["All-Purpose", "Gluten-Free", "Kid-Friendly"],
     "servings": 4,
     "prepMinutes": 35,
-    "stapleIds": ["halal-chicken-breast", "plain-yogurt", "lemons", "garlic", "long-grain-rice", "frozen-peas"],
+    "stapleIds": ["chicken-breasts", "plain-yogurt", "lemons", "garlic", "long-grain-rice", "frozen-peas"],
     "leftoverPartnerStapleId": null,
     "steps": [
-      "Cut halal chicken breasts into bite-size pieces and coat in 1/2 cup plain yogurt, lemon juice, minced garlic, and salt.",
+      "Cut boneless chicken breasts into bite-size pieces and coat in 1/2 cup plain yogurt, lemon juice, minced garlic, and salt.",
       "Cook 1.5 cups long-grain rice, stirring in frozen green peas during the last 5 minutes of steaming.",
       "Sear marinated chicken in an oiled skillet over medium-high heat for 6 to 8 minutes until cooked through.",
       "Spoon chicken and pan juices over pea-studded rice and serve with lemon wedges."
@@ -128,7 +128,7 @@
   {
     "id": "tofu-broccoli-rice-bowl",
     "title": "Crispy Sheet-Pan Tofu & Broccoli Bowls",
-    "tags": ["All-Purpose", "Vegetarian", "Halal", "Gluten-Free"],
+    "tags": ["All-Purpose", "Vegetarian", "Gluten-Free"],
     "servings": 4,
     "prepMinutes": 30,
     "stapleIds": ["extra-firm-tofu", "frozen-broccoli", "carrots", "long-grain-rice", "garlic"],
@@ -144,7 +144,7 @@
   {
     "id": "cheesy-potato-egg-frittata",
     "title": "Skillet Potato, Spinach & Cheddar Frittata",
-    "tags": ["All-Purpose", "Vegetarian", "Halal", "Gluten-Free", "Kid-Friendly"],
+    "tags": ["All-Purpose", "Vegetarian", "Gluten-Free", "Kid-Friendly"],
     "servings": 4,
     "prepMinutes": 30,
     "stapleIds": ["eggs", "russet-potatoes", "spinach", "cheddar-cheese", "yellow-onions", "milk"],
@@ -159,7 +159,7 @@
   {
     "id": "chicken-celery-noodle-pot",
     "title": "Homestyle Chicken, Celery & Carrot Pot",
-    "tags": ["All-Purpose", "Halal", "Kid-Friendly"],
+    "tags": ["All-Purpose", "Kid-Friendly"],
     "servings": 4,
     "prepMinutes": 35,
     "stapleIds": ["chicken-thighs", "celery", "carrots", "yellow-onions", "vegetable-broth", "spaghetti-pasta"],
@@ -174,7 +174,7 @@
   {
     "id": "cabbage-lentil-potato-soup",
     "title": "Hearty Cabbage, Potato & Lentil Pot",
-    "tags": ["All-Purpose", "Vegetarian", "Halal", "Gluten-Free"],
+    "tags": ["All-Purpose", "Vegetarian", "Gluten-Free"],
     "servings": 4,
     "prepMinutes": 35,
     "stapleIds": ["green-cabbage", "russet-potatoes", "red-lentils", "carrots", "celery", "vegetable-broth"],
@@ -202,15 +202,15 @@
     ]
   },
   {
-    "id": "halal-chicken-corn-tacos",
-    "title": "Quick Halal Chicken & Corn Soft Tacos",
-    "tags": ["All-Purpose", "Halal", "Gluten-Free", "Kid-Friendly"],
+    "id": "chicken-corn-soft-tacos",
+    "title": "Quick Chicken & Corn Soft Tacos",
+    "tags": ["All-Purpose", "Gluten-Free", "Kid-Friendly"],
     "servings": 4,
     "prepMinutes": 25,
-    "stapleIds": ["halal-chicken-breast", "corn-tortillas", "frozen-corn", "green-cabbage", "cheddar-cheese", "lemons"],
+    "stapleIds": ["chicken-breasts", "corn-tortillas", "frozen-corn", "green-cabbage", "cheddar-cheese", "lemons"],
     "leftoverPartnerStapleId": "green-cabbage",
     "steps": [
-      "Dice halal chicken breasts into small strips and sear in a hot skillet with oil and spices for 7 minutes.",
+      "Dice boneless chicken breasts into small strips and sear in a hot skillet with oil and spices for 7 minutes.",
       "Toss 1.5 cups frozen corn into the skillet for the last 2 minutes until lightly charred.",
       "Finely shred 2 cups green cabbage and toss with a squeeze of lemon juice and pinch of salt.",
       "Warm soft corn tortillas and fill with chicken, corn, crunchy cabbage slaw, and cheddar cheese."
@@ -219,7 +219,7 @@
   {
     "id": "creamy-butter-pea-pasta",
     "title": "Butter, Garlic & Sweet Pea Spaghetti",
-    "tags": ["All-Purpose", "Vegetarian", "Halal", "Kid-Friendly"],
+    "tags": ["All-Purpose", "Vegetarian", "Kid-Friendly"],
     "servings": 4,
     "prepMinutes": 20,
     "stapleIds": ["spaghetti-pasta", "frozen-peas", "butter", "garlic", "cheddar-cheese", "lemons"],

@@ -136,10 +136,26 @@ export function loadAppState(): AppState {
     const currentMonth = getCurrentMonthKey();
     const sameMonth = parsed.monthlySavingsMonth === currentMonth;
 
+    const sanitizedDietaryFilters = Array.isArray(parsed.dietaryFilters)
+      ? parsed.dietaryFilters.filter(
+          (t): t is AppState['dietaryFilters'][number] =>
+            t === 'Vegetarian' || t === 'Gluten-Free' || t === 'Kid-Friendly'
+        )
+      : [];
+
+    const rawPantry = parsed.pantry ?? defaults.pantry;
+    const migratedPantry = { ...rawPantry };
+    if (migratedPantry['halal-chicken-breast']) {
+      if (!migratedPantry['chicken-breasts']) {
+        migratedPantry['chicken-breasts'] = migratedPantry['halal-chicken-breast'];
+      }
+      delete migratedPantry['halal-chicken-breast'];
+    }
+
     return {
       ...defaults,
       ...parsed,
-      pantry: parsed.pantry ?? defaults.pantry,
+      pantry: migratedPantry,
       cookedLeftovers: Array.isArray(parsed.cookedLeftovers)
         ? parsed.cookedLeftovers
         : defaults.cookedLeftovers,
@@ -147,7 +163,7 @@ export function loadAppState(): AppState {
         ...defaults.acceptedBannersByStore,
         ...(parsed.acceptedBannersByStore ?? {}),
       },
-      dietaryFilters: Array.isArray(parsed.dietaryFilters) ? parsed.dietaryFilters : [],
+      dietaryFilters: sanitizedDietaryFilters,
       swappedRecipeIds: Array.isArray(parsed.swappedRecipeIds) ? parsed.swappedRecipeIds : [],
       shoppingHistory: Array.isArray(parsed.shoppingHistory)
         ? parsed.shoppingHistory.slice(0, 8)

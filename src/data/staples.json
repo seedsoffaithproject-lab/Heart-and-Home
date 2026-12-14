@@ -152,8 +152,8 @@
     "taxableHST": false
   },
   {
-    "id": "halal-chicken-breast",
-    "name": "Halal Chicken Breasts",
+    "id": "chicken-breasts",
+    "name": "Boneless Chicken Breasts",
     "aisle": "Meat",
     "packageSize": "800 g pack",
     "isWholePackageProduce": false,

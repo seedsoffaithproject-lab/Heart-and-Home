@@ -29,10 +29,14 @@ interface DealRecord {
   source?: 'live' | 'estimate';
   flyerTitle?: string;
   saleStory?: string;
+  flyerUrl?: string;
+  clippingImageUrl?: string;
 }
 
 interface FlippItem {
   id?: string | number;
+  flyer_id?: string | number;
+  flyer_item_id?: string | number;
   name?: string;
   merchant_name?: string;
   current_price?: number | null;
@@ -41,6 +45,8 @@ interface FlippItem {
   valid_from?: string | null;
   valid_to?: string | null;
   item_type?: string | null;
+  clipping_image_url?: string | null;
+  clean_image_url?: string | null;
 }
 
 interface CacheEntry {
@@ -60,6 +66,13 @@ const ALLOWED_BANNERS = new Set<StoreBanner>([
   'Food Basics',
   'Walmart',
 ]);
+
+const OFFICIAL_STORE_FLYER_URLS: Record<StoreBanner, string> = {
+  'No Frills': 'https://www.nofrills.ca/en/print-flyer',
+  FreshCo: 'https://www.freshco.com/flyer',
+  'Food Basics': 'https://www.foodbasics.ca/flyer',
+  Walmart: 'https://www.walmart.ca/flyer',
+};
 
 const CANADIAN_POSTAL_REGEX =
   /^[ABCEGHJ-NPRSTVXY]\d[ABCEGHJ-NPRSTV-Z]\s?\d[ABCEGHJ-NPRSTV-Z]\d$/i;
@@ -199,9 +212,9 @@ const STAPLE_RULES: StapleMatchRule[] = [
     excludeAny: [/chips|pringles|dip|onion|seasoning/i],
   },
   {
-    stapleId: 'halal-chicken-breast',
-    includeAll: [/\bhalal\b/i, /\bchicken\b/i],
-    excludeAny: [/nugget|strip|wing|burger|sausage|broth/i],
+    stapleId: 'chicken-breasts',
+    includeAll: [/\bchicken breast/i],
+    excludeAny: [/nugget|strip|wing|burger|sausage|broth|deli|sliced/i],
   },
   {
     stapleId: 'chicken-thighs',
@@ -320,7 +333,6 @@ const KNOWN_BRANDS: Array<[RegExp, string]> = [
   [/\bold el paso\b/i, 'Old El Paso'],
   [/\bcasa mendosa\b/i, 'Casa Mendosa'],
   [/\bgreen giant\b/i, 'Green Giant'],
-  [/\bmina\b/i, 'Mina Halal'],
   [/\bmaple leaf\b/i, 'Maple Leaf'],
   [/\bmarc ?angelo\b/i, 'Marc Angelo'],
   [/\bsunrise\b/i, 'Sunrise'],
@@ -462,6 +474,26 @@ async function syncDealsForPostalCode(
         ? Math.max(baseline.regularPrice, salePrice)
         : Number((salePrice * 1.25).toFixed(2));
 
+      const rawFlyerId =
+        raw.flyer_id !== undefined && raw.flyer_id !== null
+          ? String(raw.flyer_id).trim()
+          : '';
+      const rawItemId =
+        raw.flyer_item_id !== undefined && raw.flyer_item_id !== null
+          ? String(raw.flyer_item_id).trim()
+          : '';
+      const flyerUrl = /^\d+$/.test(rawFlyerId)
+        ? `https://flipp.com/en-ca/flyer/${rawFlyerId}${
+            /^\d+$/.test(rawItemId) ? `?flyer_item_id=${rawItemId}` : ''
+          }`
+        : OFFICIAL_STORE_FLYER_URLS[banner];
+
+      const rawImg = raw.clipping_image_url || raw.clean_image_url || '';
+      const clippingImageUrl =
+        typeof rawImg === 'string' && /^https:\/\//i.test(rawImg)
+          ? rawImg
+          : undefined;
+
       liveByKey.set(key, {
         id: `live-${stapleId}-${banner.toLowerCase().replace(/\s+/g, '-')}`,
         stapleId,
@@ -477,6 +509,8 @@ async function syncDealsForPostalCode(
           typeof raw.sale_story === 'string' && raw.sale_story.trim()
             ? raw.sale_story.trim()
             : undefined,
+        flyerUrl,
+        clippingImageUrl,
       });
     }
   }
@@ -493,7 +527,11 @@ async function syncDealsForPostalCode(
   for (const baseDeal of baselineDealsJson) {
     const key = `${baseDeal.stapleId}::${baseDeal.banner}`;
     if (!seenKeys.has(key)) {
-      merged.push({ ...baseDeal, source: 'estimate' });
+      merged.push({
+        ...baseDeal,
+        source: 'estimate',
+        flyerUrl: OFFICIAL_STORE_FLYER_URLS[baseDeal.banner],
+      });
     }
   }
 
@@ -546,7 +584,11 @@ async function createApp() {
         error:
           'Unable to reach the online flyer feed right now. Using saved deals.',
         postalCode: formatPostalDisplay(normalized),
-        deals: baselineDealsJson.map((d) => ({ ...d, source: 'estimate' })),
+        deals: baselineDealsJson.map((d) => ({
+          ...d,
+          source: 'estimate',
+          flyerUrl: OFFICIAL_STORE_FLYER_URLS[d.banner],
+        })),
       });
     }
   });

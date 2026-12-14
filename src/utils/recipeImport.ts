@@ -58,7 +58,7 @@ const STAPLE_MATCH_HINTS: Array<{ stapleId: string; keywords: string[] }> = [
   { stapleId: 'chicken-thighs', keywords: ['chicken thigh'] },
   { stapleId: 'chicken-drumsticks', keywords: ['drumstick'] },
   { stapleId: 'ground-beef', keywords: ['ground beef'] },
-  { stapleId: 'halal-chicken-breast', keywords: ['chicken breast'] },
+  { stapleId: 'chicken-breasts', keywords: ['chicken breast'] },
   { stapleId: 'mild-sausages', keywords: ['sausage'] },
   { stapleId: 'long-grain-rice', keywords: ['white rice', 'long-grain rice', 'rice'] },
   { stapleId: 'spaghetti-pasta', keywords: ['spaghetti', 'pasta'] },

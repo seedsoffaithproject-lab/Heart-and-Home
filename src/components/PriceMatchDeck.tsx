@@ -1,6 +1,7 @@
-import { ChevronLeft, ChevronRight, X } from 'lucide-react';
+import { ChevronLeft, ChevronRight, ExternalLink, X } from 'lucide-react';
 import React, { useRef, useState } from 'react';
 import type { GroceryListItem, StoreBanner } from '../types';
+import { getDealFlyerUrl } from '../utils/planner';
 
 interface PriceMatchDeckProps {
   open: boolean;
@@ -154,11 +155,23 @@ export const PriceMatchDeck: React.FC<PriceMatchDeckProps> = ({
               </div>
             </div>
 
-            <p className="mt-4 text-center text-xs text-[#5B574F]">
-              {current.priceMatchDeal.source === 'live'
-                ? 'Live Ontario flyer price — verify exact item & stock in store.'
-                : 'Sample flyer estimate — verify exact flyer & stock in store.'}
-            </p>
+            <div className="mt-4 flex flex-col gap-2">
+              <a
+                href={getDealFlyerUrl(current.priceMatchDeal)}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex min-h-[42px] w-full items-center justify-center gap-1.5 rounded-xl border border-[#E6DFD3] bg-[#FAF7F2] px-4 text-xs font-semibold text-[#262522] transition-colors hover:bg-[#EFE9DF]"
+              >
+                <span>Open {current.priceMatchDeal.banner} flyer</span>
+                <ExternalLink className="h-3.5 w-3.5 text-[#5E7563]" aria-hidden="true" />
+              </a>
+
+              <p className="text-center text-xs text-[#5B574F]">
+                {current.priceMatchDeal.source === 'live'
+                  ? 'Live Ontario flyer price — tap above to view the full circular for the cashier.'
+                  : 'Sample flyer estimate — open the store flyer above to verify the weekly ad in store.'}
+              </p>
+            </div>
           </div>
         )}
       </div>

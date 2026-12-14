@@ -2,6 +2,7 @@ import {
   ArrowRight,
   Check,
   CreditCard,
+  ExternalLink,
   Plus,
   RefreshCw,
   Search,
@@ -11,7 +12,14 @@ import {
 } from 'lucide-react';
 import React, { useMemo, useState } from 'react';
 import type { Aisle, AppState, Deal, StoreBanner } from '../types';
-import { AISLE_ORDER, getActiveDeals, stapleMap } from '../utils/planner';
+import {
+  AISLE_ORDER,
+  getActiveDeals,
+  getDealFlyerUrl,
+  getFlippBannerSearchUrl,
+  stapleMap,
+  STORE_FLYER_URLS,
+} from '../utils/planner';
 import { ALL_BANNERS } from '../utils/storage';
 
 interface FlyersScreenProps {
@@ -52,6 +60,23 @@ export const FlyersScreen: React.FC<FlyersScreenProps> = ({
     () => new Set((state.shoppingList ?? []).map((item) => item.id)),
     [state.shoppingList]
   );
+
+  const liveFlippFlyerByBanner = useMemo(() => {
+    const map = new Map<StoreBanner, string>();
+    for (const deal of activeDeals) {
+      if (
+        deal.source === 'live' &&
+        deal.flyerUrl &&
+        deal.flyerUrl.includes('flipp.com/en-ca/flyer/') &&
+        !map.has(deal.banner)
+      ) {
+        // Strip item query param to open the store's full weekly flyer on Flipp
+        const baseFlyerUrl = deal.flyerUrl.split('?')[0];
+        map.set(deal.banner, baseFlyerUrl);
+      }
+    }
+    return map;
+  }, [activeDeals]);
 
   const handleSyncSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -365,6 +390,75 @@ export const FlyersScreen: React.FC<FlyersScreenProps> = ({
         </div>
       </section>
 
+      {/* Official Store Flyer Links for Price Matching */}
+      <section className="rounded-2xl border border-[#E6DFD3] bg-[#FFFFFF] p-4 sm:p-5 shadow-[0_1px_2px_rgba(38,37,34,0.04)]">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 className="font-display text-base font-semibold text-[#262522]">
+              Official Weekly Store Flyers (For Price Matching)
+            </h2>
+            <p className="text-xs text-[#5B574F]">
+              Open any store&apos;s actual weekly flyer or local Flipp circular to show the cashier at checkout.
+            </p>
+          </div>
+          <span className="rounded-lg bg-[#E6EDE7] px-2.5 py-1 text-[11px] font-semibold text-[#2F4234]">
+            Postal code: {state.postalCode}
+          </span>
+        </div>
+
+        <div className="mt-3 grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-4">
+          {ALL_BANNERS.map((banner) => {
+            const officialUrl = STORE_FLYER_URLS[banner];
+            const liveCircularUrl =
+              liveFlippFlyerByBanner.get(banner) ??
+              getFlippBannerSearchUrl(banner, state.postalCode);
+            const hasLiveCircular = liveFlippFlyerByBanner.has(banner);
+            const isHome = state.homeStore === banner;
+
+            return (
+              <div
+                key={banner}
+                className="flex flex-col justify-between gap-2.5 rounded-xl border border-[#E6DFD3] bg-[#FAF7F2] p-3"
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <p className="text-sm font-bold text-[#262522]">{banner}</p>
+                  {isHome && (
+                    <span className="rounded-md bg-[#E6EDE7] px-1.5 py-0.5 text-[10px] font-semibold text-[#2F4234]">
+                      Home store
+                    </span>
+                  )}
+                </div>
+
+                <div className="flex flex-col gap-1.5">
+                  <a
+                    href={officialUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex min-h-[36px] items-center justify-between gap-2 rounded-lg bg-[#5E7563] px-3 text-xs font-semibold text-white transition-colors hover:bg-[#4B5F50]"
+                  >
+                    <span>Official {banner} Flyer</span>
+                    <ExternalLink className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                  </a>
+                  <a
+                    href={liveCircularUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex min-h-[34px] items-center justify-between gap-2 rounded-lg border border-[#E6DFD3] bg-[#FFFFFF] px-3 text-[11px] font-semibold text-[#262522] transition-colors hover:bg-[#EFE9DF]"
+                  >
+                    <span>
+                      {hasLiveCircular
+                        ? `Local Flipp Flyer (${state.postalCode})`
+                        : `Search ${banner} on Flipp`}
+                    </span>
+                    <ExternalLink className="h-3 w-3 shrink-0 text-[#5E7563]" aria-hidden="true" />
+                  </a>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </section>
+
       {state.shoppingList.length > 0 && (
         <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-[#E6DFD3] bg-[#E6EDE7] px-4 py-2.5">
           <p className="inline-flex items-center gap-2 text-xs font-semibold text-[#2F4234]">
@@ -482,6 +576,19 @@ export const FlyersScreen: React.FC<FlyersScreenProps> = ({
                         </div>
 
                         <div className="flex flex-wrap items-center justify-end gap-1.5 pt-1">
+                          <a
+                            href={getDealFlyerUrl(deal)}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex min-h-[34px] items-center gap-1 rounded-lg border border-[#E6DFD3] bg-[#FFFFFF] px-2.5 text-[11px] font-semibold text-[#262522] transition-colors hover:bg-[#EFE9DF]"
+                          >
+                            <span>Open flyer</span>
+                            <ExternalLink
+                              className="h-3 w-3 text-[#5E7563]"
+                              aria-hidden="true"
+                            />
+                          </a>
+
                           <button
                             type="button"
                             onClick={() => setCashierDeal(deal)}
@@ -491,7 +598,7 @@ export const FlyersScreen: React.FC<FlyersScreenProps> = ({
                               className="h-3.5 w-3.5 text-[#5E7563]"
                               aria-hidden="true"
                             />
-                            <span>Show for Cashier</span>
+                            <span>Cashier proof</span>
                           </button>
 
                           <button
@@ -587,6 +694,19 @@ export const FlyersScreen: React.FC<FlyersScreenProps> = ({
                         </p>
                       </div>
 
+                      <a
+                        href={getDealFlyerUrl(deal)}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex min-h-[38px] items-center gap-1 rounded-xl border border-[#E6DFD3] bg-[#FFFFFF] px-2.5 text-xs font-semibold text-[#262522] hover:bg-[#EFE9DF]"
+                      >
+                        <span>Open flyer</span>
+                        <ExternalLink
+                          className="h-3.5 w-3.5 text-[#5E7563]"
+                          aria-hidden="true"
+                        />
+                      </a>
+
                       <button
                         type="button"
                         onClick={() => setCashierDeal(deal)}
@@ -661,6 +781,15 @@ export const FlyersScreen: React.FC<FlyersScreenProps> = ({
             </div>
 
             <div className="mt-5 rounded-2xl border border-[#E6DFD3] bg-[#FAF7F2] p-5 text-center">
+              {cashierDeal.clippingImageUrl && (
+                <div className="mb-3 flex justify-center">
+                  <img
+                    src={cashierDeal.clippingImageUrl}
+                    alt={`${cashierDeal.brandName} flyer clipping`}
+                    className="max-h-36 rounded-xl border border-[#E6DFD3] bg-white object-contain p-1.5"
+                  />
+                </div>
+              )}
               <p className="text-sm font-semibold text-[#5B574F]">
                 {cashierDeal.banner} Weekly Flyer
               </p>
@@ -692,17 +821,28 @@ export const FlyersScreen: React.FC<FlyersScreenProps> = ({
 
             <p className="mt-3 text-center text-xs text-[#5B574F]">
               {cashierDeal.source === 'live'
-                ? 'Synced from weekly Ontario flyer feed — verify store limit & stock in aisle.'
-                : 'Sample estimate — sync live flyers or verify current flyer in store.'}
+                ? 'Synced from weekly Ontario flyer feed — open the live flyer below if the cashier wants to inspect the full ad.'
+                : 'Sample estimate — open the store flyer below to verify the current weekly ad in store.'}
             </p>
 
-            <button
-              type="button"
-              onClick={() => setCashierDeal(null)}
-              className="mt-4 min-h-[46px] w-full rounded-xl bg-[#5E7563] text-sm font-semibold text-white transition-colors hover:bg-[#4B5F50]"
-            >
-              Done
-            </button>
+            <div className="mt-4 flex flex-col gap-2 sm:flex-row">
+              <a
+                href={getDealFlyerUrl(cashierDeal)}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex min-h-[46px] flex-1 items-center justify-center gap-1.5 rounded-xl border border-[#E6DFD3] bg-[#FAF7F2] px-4 text-sm font-semibold text-[#262522] transition-colors hover:bg-[#EFE9DF]"
+              >
+                <span>Open {cashierDeal.banner} flyer</span>
+                <ExternalLink className="h-4 w-4 text-[#5E7563]" aria-hidden="true" />
+              </a>
+              <button
+                type="button"
+                onClick={() => setCashierDeal(null)}
+                className="min-h-[46px] flex-1 rounded-xl bg-[#5E7563] text-sm font-semibold text-white transition-colors hover:bg-[#4B5F50]"
+              >
+                Done
+              </button>
+            </div>
           </div>
         </div>
       )}

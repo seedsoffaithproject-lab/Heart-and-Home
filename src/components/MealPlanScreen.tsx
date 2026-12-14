@@ -58,14 +58,12 @@ interface MealPlanScreenProps {
 const DIET_OPTIONS: Array<DietaryTag | 'All'> = [
   'All',
   'Vegetarian',
-  'Halal',
   'Gluten-Free',
   'Kid-Friendly',
 ];
 
 const CUSTOM_DIET_TAGS: DietaryTag[] = [
   'Vegetarian',
-  'Halal',
   'Gluten-Free',
   'Kid-Friendly',
 ];
@@ -556,7 +554,7 @@ export const MealPlanScreen: React.FC<MealPlanScreenProps> = ({
                     className="mb-1.5 block text-xs font-medium text-[#5B574F]"
                   >
                     Special dietary requests &amp; household notes (e.g. low
-                    sodium, mild spice for toddlers, halal meat only)
+                    sodium, mild spice for toddlers, lactose-free)
                   </label>
                   <textarea
                     id="special-dietary-notes"
@@ -565,7 +563,7 @@ export const MealPlanScreen: React.FC<MealPlanScreenProps> = ({
                     onChange={(e) =>
                       onUpdateSpecialDietaryNotes(e.target.value)
                     }
-                    placeholder="Add any special dietary requests..."
+                    placeholder="Add any special dietary requests (e.g., low sodium, mild spice for toddlers, lactose-free)..."
                     className="w-full rounded-xl border border-[#E6DFD3] bg-[#FFFFFF] px-3 py-2 text-sm text-[#262522] placeholder:text-[#5B574F] focus:border-[#5E7563] focus:outline-none"
                   />
                 </div>
