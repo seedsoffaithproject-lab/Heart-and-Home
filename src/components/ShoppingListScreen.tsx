@@ -240,7 +240,7 @@ export const ShoppingListScreen: React.FC<ShoppingListScreenProps> = ({
               Shopping List
             </h1>
             <p className="mt-0.5 text-xs text-[#5B574F]">
-              Products picked from Pantry ({summary.pantryCount}) and Weekly Deals (
+              Products picked from Pantry ({summary.pantryCount}) and Weekly Flyers (
               {summary.dealCount}). Defaults to the lowest flyer deal across the 4
               tracked banners — switch any item&apos;s store below.
             </p>
@@ -262,7 +262,7 @@ export const ShoppingListScreen: React.FC<ShoppingListScreenProps> = ({
           </div>
         </div>
 
-        {/* Quick pick from Pantry / Deals + Add custom */}
+        {/* Quick pick from Pantry / Flyers + Add custom */}
         <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-[#EFE9DF] pt-3">
           <button
             type="button"
@@ -275,11 +275,11 @@ export const ShoppingListScreen: React.FC<ShoppingListScreenProps> = ({
 
           <button
             type="button"
-            onClick={() => onNavigateTab('deals')}
+            onClick={() => onNavigateTab('flyers')}
             className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-[#E6DFD3] bg-[#FAF7F2] px-3 text-xs font-semibold text-[#262522] transition-colors hover:bg-[#EFE9DF]"
           >
             <Tag className="h-3.5 w-3.5 text-[#5E7563]" aria-hidden="true" />
-            <span>Pick from Deals</span>
+            <span>Pick from Flyers</span>
           </button>
 
           <button
@@ -369,7 +369,7 @@ export const ShoppingListScreen: React.FC<ShoppingListScreenProps> = ({
           </h2>
           <p className="mx-auto mt-1 max-w-md text-sm text-[#5B574F]">
             Tap <strong>Buy</strong> next to any item in your Pantry, or tap{' '}
-            <strong>Add</strong> on any flyer deal in Deals to build your trip
+            <strong>Add</strong> on any flyer deal in Flyers to build your trip
             list here.
           </p>
           <div className="mt-4 flex flex-wrap justify-center gap-2">
@@ -383,11 +383,11 @@ export const ShoppingListScreen: React.FC<ShoppingListScreenProps> = ({
             </button>
             <button
               type="button"
-              onClick={() => onNavigateTab('deals')}
+              onClick={() => onNavigateTab('flyers')}
               className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-[#E6DFD3] bg-[#FAF7F2] px-4 text-xs font-semibold text-[#262522] transition-colors hover:bg-[#EFE9DF]"
             >
               <Tag className="h-4 w-4 text-[#5E7563]" aria-hidden="true" />
-              <span>Browse Weekly Deals</span>
+              <span>Browse Weekly Flyers</span>
             </button>
           </div>
         </section>

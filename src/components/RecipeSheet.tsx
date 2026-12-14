@@ -1,4 +1,4 @@
-import { Check, Clock, Tag, Users, X } from 'lucide-react';
+import { Check, Clock, ExternalLink, Heart, Tag, Users, X } from 'lucide-react';
 import React from 'react';
 import type { AppState, Recipe } from '../types';
 import {
@@ -7,11 +7,14 @@ import {
   getHomeStoreDeal,
   getRegularPriceEstimate,
 } from '../utils/planner';
+import { isSafeHttpUrl } from '../utils/recipeImport';
 
 interface RecipeSheetProps {
   recipe: Recipe | null;
   finishesBadge?: string | null;
   state: AppState;
+  isFavorite?: boolean;
+  onToggleFavorite?: (recipeId: string) => void;
   onClose: () => void;
 }
 
@@ -19,9 +22,15 @@ export const RecipeSheet: React.FC<RecipeSheetProps> = ({
   recipe,
   finishesBadge,
   state,
+  isFavorite = false,
+  onToggleFavorite,
   onClose,
 }) => {
   if (!recipe) return null;
+
+  const safeSourceUrl = isSafeHttpUrl(recipe.sourceUrl)
+    ? recipe.sourceUrl
+    : null;
 
   const allStaplesMap = getAllStaplesMap(state);
   const activeDeals = getActiveDeals(state);
@@ -88,18 +97,76 @@ export const RecipeSheet: React.FC<RecipeSheetProps> = ({
             </div>
           </div>
 
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label="Close recipe"
-            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#EFE9DF] text-[#262522] transition-colors hover:bg-[#E6DFD3]"
-          >
-            <X className="h-5 w-5" />
-          </button>
+          <div className="flex shrink-0 items-center gap-2">
+            {onToggleFavorite && (
+              <button
+                type="button"
+                onClick={() => onToggleFavorite(recipe.id)}
+                aria-pressed={isFavorite}
+                aria-label={
+                  isFavorite ? 'Remove from favorites' : 'Save to favorites'
+                }
+                className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-full transition-colors ${
+                  isFavorite
+                    ? 'bg-[#F3E5CF] text-[#5C431E]'
+                    : 'bg-[#EFE9DF] text-[#5B574F] hover:bg-[#E6DFD3] hover:text-[#262522]'
+                }`}
+              >
+                <Heart
+                  className="h-5 w-5"
+                  fill={isFavorite ? 'currentColor' : 'none'}
+                />
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={onClose}
+              aria-label="Close recipe"
+              className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#EFE9DF] text-[#262522] transition-colors hover:bg-[#E6DFD3]"
+            >
+              <X className="h-5 w-5" />
+            </button>
+          </div>
         </div>
 
         {/* Scrollable body */}
         <div className="flex-1 space-y-6 overflow-y-auto px-5 py-5">
+          {safeSourceUrl && (
+            <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#E6DFD3] bg-[#FAF7F2] px-3.5 py-2.5">
+              <div className="min-w-0 flex-1">
+                <p className="text-[11px] font-semibold text-[#5E7563]">
+                  Saved recipe link
+                </p>
+                <p className="truncate text-xs text-[#5B574F]">{safeSourceUrl}</p>
+              </div>
+              <a
+                href={safeSourceUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex min-h-[36px] shrink-0 items-center gap-1.5 rounded-xl bg-[#5E7563] px-3 text-xs font-semibold text-white transition-colors hover:bg-[#4B5F50]"
+              >
+                <span>Open original</span>
+                <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+              </a>
+            </div>
+          )}
+
+          {(state.specialDietaryNotes.trim() ||
+            state.avoidIngredients.length > 0) && (
+            <div className="rounded-xl bg-[#F3E5CF] px-3.5 py-2.5 text-xs text-[#5C431E]">
+              {state.avoidIngredients.length > 0 && (
+                <p className="font-semibold">
+                  Avoiding: {state.avoidIngredients.join(', ')}
+                </p>
+              )}
+              {state.specialDietaryNotes.trim() && (
+                <p className={state.avoidIngredients.length > 0 ? 'mt-0.5' : ''}>
+                  Special request: {state.specialDietaryNotes}
+                </p>
+              )}
+            </div>
+          )}
+
           {/* Ingredients */}
           <div>
             <h3 className="text-sm font-semibold text-[#262522]">

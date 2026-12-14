@@ -2,16 +2,32 @@ import {
   BookOpen,
   ChevronRight,
   Clock,
+  ExternalLink,
+  Heart,
+  Link2,
   Lock,
   Plus,
   RefreshCw,
   Search,
+  ShieldAlert,
   Trash2,
   UtensilsCrossed,
+  X,
 } from 'lucide-react';
 import React, { useMemo, useState } from 'react';
 import type { AppState, DietaryTag, PlannedDinner, Recipe } from '../types';
-import { getAllRecipes, getAllStaplesMap, STAPLES } from '../utils/planner';
+import {
+  DIETARY_RESTRICTION_OPTIONS,
+  getAllRecipes,
+  getAllStaplesMap,
+  isRecipeAllowedByRestrictions,
+  STAPLES,
+} from '../utils/planner';
+import {
+  fetchRecipeMetadataFromUrl,
+  isSafeHttpUrl,
+  normalizeHttpUrl,
+} from '../utils/recipeImport';
 import { RecipeSheet } from './RecipeSheet';
 import { TrialBanner } from './TrialBanner';
 
@@ -20,14 +36,21 @@ interface MealPlanScreenProps {
   dinners: PlannedDinner[];
   budgetSwapsApplied: number;
   onToggleDietary: (tag: DietaryTag | 'All') => void;
+  onToggleRestriction: (restrictionId: string) => void;
+  onAddAvoidIngredient: (term: string) => void;
+  onRemoveAvoidIngredient: (term: string) => void;
+  onUpdateSpecialDietaryNotes: (notes: string) => void;
+  onClearAllRestrictions: () => void;
   onToggleLeftoversNight: () => void;
   onSwapMeal: (slotIndex: number) => void;
   onSelectRecipeForSlot: (recipeId: string, slotIndex: number) => void;
   onAddCustomRecipe: (
     recipe: Omit<Recipe, 'id' | 'isCustom'>,
-    addToSlotIndex: number | null
+    addToSlotIndex: number | null,
+    saveToFavorites?: boolean
   ) => void;
   onRemoveCustomRecipe: (recipeId: string) => void;
+  onToggleFavoriteRecipe: (recipeId: string) => void;
   onUnlockDemo: () => void;
   onResumeFromPause: () => void;
 }
@@ -52,11 +75,17 @@ export const MealPlanScreen: React.FC<MealPlanScreenProps> = ({
   dinners,
   budgetSwapsApplied,
   onToggleDietary,
+  onToggleRestriction,
+  onAddAvoidIngredient,
+  onRemoveAvoidIngredient,
+  onUpdateSpecialDietaryNotes,
+  onClearAllRestrictions,
   onToggleLeftoversNight,
   onSwapMeal,
   onSelectRecipeForSlot,
   onAddCustomRecipe,
   onRemoveCustomRecipe,
+  onToggleFavoriteRecipe,
   onUnlockDemo,
   onResumeFromPause,
 }) => {
@@ -66,14 +95,33 @@ export const MealPlanScreen: React.FC<MealPlanScreenProps> = ({
   const [previewRecipe, setPreviewRecipe] = useState<Recipe | null>(null);
   const [showTrialPrompt, setShowTrialPrompt] = useState(false);
 
+  // Dietary restrictions & allergies drawer
+  const [restrictionsOpen, setRestrictionsOpen] = useState(false);
+  const [avoidInput, setAvoidInput] = useState('');
+
   // Search & browse all recipes
   const [recipeSearch, setRecipeSearch] = useState('');
   const [browseAllOpen, setBrowseAllOpen] = useState(false);
   const [targetSlot, setTargetSlot] = useState<number>(0);
 
+  // Link importer state
+  const [showLinkImporter, setShowLinkImporter] = useState(false);
+  const [linkUrlInput, setLinkUrlInput] = useState('');
+  const [linkImporting, setLinkImporting] = useState(false);
+  const [linkFeedback, setLinkFeedback] = useState<string | null>(null);
+  const [linkTitle, setLinkTitle] = useState('');
+  const [linkPrep, setLinkPrep] = useState('30');
+  const [linkServings, setLinkServings] = useState('4');
+  const [linkMatchedStaples, setLinkMatchedStaples] = useState<string[]>([]);
+  const [linkExtraIngredients, setLinkExtraIngredients] = useState('');
+  const [linkStepsText, setLinkStepsText] = useState('');
+  const [linkFavorite, setLinkFavorite] = useState(true);
+  const [linkAddToPlan, setLinkAddToPlan] = useState(false);
+
   // Custom recipe builder state
   const [showCustomBuilder, setShowCustomBuilder] = useState(false);
   const [customTitle, setCustomTitle] = useState('');
+  const [customSourceUrl, setCustomSourceUrl] = useState('');
   const [customPrep, setCustomPrep] = useState('25');
   const [customServings, setCustomServings] = useState('4');
   const [customTags, setCustomTags] = useState<DietaryTag[]>([]);
@@ -81,6 +129,7 @@ export const MealPlanScreen: React.FC<MealPlanScreenProps> = ({
   const [customExtraIngredients, setCustomExtraIngredients] = useState('');
   const [customStepsText, setCustomStepsText] = useState('');
   const [addToPlanNow, setAddToPlanNow] = useState(true);
+  const [saveCustomToFavorites, setSaveCustomToFavorites] = useState(true);
 
   const isFullUnlocked = state.demoTrialUnlocked && !state.pausedForTightWeek;
   const unlockedDinners = isFullUnlocked ? dinners : dinners.slice(0, 2);
@@ -134,6 +183,85 @@ export const MealPlanScreen: React.FC<MealPlanScreenProps> = ({
     );
   };
 
+  const favoriteSet = useMemo(
+    () => new Set(state.favoriteRecipeIds ?? []),
+    [state.favoriteRecipeIds]
+  );
+
+  const handleFetchRecipeLink = async () => {
+    setLinkFeedback(null);
+    setLinkImporting(true);
+    try {
+      const draft = await fetchRecipeMetadataFromUrl(linkUrlInput);
+      setLinkUrlInput(draft.sourceUrl);
+      if (draft.title) setLinkTitle(draft.title);
+      setLinkPrep(String(draft.prepMinutes));
+      setLinkServings(String(draft.servings));
+      setLinkMatchedStaples(draft.matchedStapleIds);
+      setLinkExtraIngredients(draft.extraIngredients.join(', '));
+      setLinkStepsText(draft.steps.join('\n'));
+      setLinkFeedback(
+        draft.warning ??
+          `Imported "${draft.title}" — review below and tap Save recipe.`
+      );
+    } catch (err) {
+      setLinkFeedback(
+        err instanceof Error
+          ? err.message
+          : 'Please paste a valid web link (https://...).'
+      );
+    } finally {
+      setLinkImporting(false);
+    }
+  };
+
+  const handleSaveLinkRecipe = (e: React.FormEvent) => {
+    e.preventDefault();
+    const safeUrl = normalizeHttpUrl(linkUrlInput);
+    const title = linkTitle.trim();
+    if (!title || !safeUrl) {
+      setLinkFeedback('Please include both a valid recipe link and a title.');
+      return;
+    }
+
+    const prepMinutes = Math.max(5, Math.min(240, Number(linkPrep) || 30));
+    const servings = Math.max(1, Math.min(16, Number(linkServings) || 4));
+    const extras = linkExtraIngredients
+      .split(/[\n,]/)
+      .map((s) => s.trim())
+      .filter(Boolean);
+    const steps = linkStepsText
+      .split('\n')
+      .map((s) => s.trim())
+      .filter(Boolean);
+
+    onAddCustomRecipe(
+      {
+        title,
+        tags: ['All-Purpose'],
+        servings,
+        prepMinutes,
+        stapleIds: linkMatchedStaples,
+        customIngredients: extras,
+        leftoverPartnerStapleId: null,
+        steps,
+        sourceUrl: safeUrl,
+      },
+      linkAddToPlan ? Math.min(targetSlot, availableSlotsCount - 1) : null,
+      linkFavorite
+    );
+
+    setLinkUrlInput('');
+    setLinkTitle('');
+    setLinkPrep('30');
+    setLinkServings('4');
+    setLinkMatchedStaples([]);
+    setLinkExtraIngredients('');
+    setLinkStepsText('');
+    setLinkFeedback(null);
+    setShowLinkImporter(false);
+  };
+
   const handleSaveCustomRecipe = (e: React.FormEvent) => {
     e.preventDefault();
     const title = customTitle.trim();
@@ -149,6 +277,7 @@ export const MealPlanScreen: React.FC<MealPlanScreenProps> = ({
       .split('\n')
       .map((s) => s.trim())
       .filter(Boolean);
+    const safeUrl = normalizeHttpUrl(customSourceUrl) ?? undefined;
 
     onAddCustomRecipe(
       {
@@ -160,11 +289,14 @@ export const MealPlanScreen: React.FC<MealPlanScreenProps> = ({
         customIngredients: extras,
         leftoverPartnerStapleId: null,
         steps,
+        sourceUrl: safeUrl,
       },
-      addToPlanNow ? Math.min(targetSlot, availableSlotsCount - 1) : null
+      addToPlanNow ? Math.min(targetSlot, availableSlotsCount - 1) : null,
+      saveCustomToFavorites
     );
 
     setCustomTitle('');
+    setCustomSourceUrl('');
     setCustomPrep('25');
     setCustomServings('4');
     setCustomTags([]);
@@ -236,7 +368,211 @@ export const MealPlanScreen: React.FC<MealPlanScreenProps> = ({
               </button>
             );
           })}
+          <button
+            type="button"
+            onClick={() => setRestrictionsOpen((prev) => !prev)}
+            aria-expanded={restrictionsOpen}
+            className={`inline-flex min-h-[38px] items-center gap-1.5 rounded-xl border px-3.5 py-1.5 text-xs font-semibold transition-colors whitespace-nowrap ${
+              restrictionsOpen ||
+              state.dietaryRestrictions.length > 0 ||
+              state.avoidIngredients.length > 0 ||
+              state.specialDietaryNotes.trim()
+                ? 'border-[#5E7563] bg-[#E6EDE7] text-[#2F4234]'
+                : 'border-[#E6DFD3] bg-[#FAF7F2] text-[#262522] hover:bg-[#EFE9DF]'
+            }`}
+          >
+            <ShieldAlert className="h-3.5 w-3.5" aria-hidden="true" />
+            <span>
+              Allergies &amp; Restrictions
+              {state.dietaryRestrictions.length + state.avoidIngredients.length >
+                0 &&
+                ` (${
+                  state.dietaryRestrictions.length +
+                  state.avoidIngredients.length
+                })`}
+            </span>
+          </button>
         </div>
+
+        {/* Dedicated Dietary Restrictions, Allergies & Special Requests Section */}
+        {(restrictionsOpen ||
+          state.dietaryRestrictions.length > 0 ||
+          state.avoidIngredients.length > 0 ||
+          state.specialDietaryNotes.trim() !== '') && (
+          <div className="mt-3 rounded-xl border border-[#E6DFD3] bg-[#FAF7F2] p-3.5">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h3 className="text-sm font-semibold text-[#262522]">
+                  Allergies, Dietary Restrictions &amp; Special Requests
+                </h3>
+                <p className="text-xs text-[#5B574F]">
+                  Dinners containing selected allergens or avoided ingredients are
+                  automatically excluded from your weekly plan.
+                </p>
+              </div>
+              <div className="flex items-center gap-2">
+                {(state.dietaryRestrictions.length > 0 ||
+                  state.avoidIngredients.length > 0 ||
+                  state.specialDietaryNotes.trim() !== '') && (
+                  <button
+                    type="button"
+                    onClick={onClearAllRestrictions}
+                    className="text-xs font-semibold text-[#5B574F] hover:text-[#262522]"
+                  >
+                    Clear all
+                  </button>
+                )}
+                <button
+                  type="button"
+                  onClick={() => setRestrictionsOpen((prev) => !prev)}
+                  className="rounded-lg bg-[#EFE9DF] px-2.5 py-1 text-xs font-semibold text-[#262522] hover:bg-[#E6DFD3]"
+                >
+                  {restrictionsOpen ? 'Done' : 'Edit'}
+                </button>
+              </div>
+            </div>
+
+            {!restrictionsOpen ? (
+              <div className="mt-2.5 flex flex-wrap items-center gap-1.5">
+                {state.dietaryRestrictions.map((rId) => {
+                  const opt = DIETARY_RESTRICTION_OPTIONS.find(
+                    (o) => o.id === rId
+                  );
+                  return (
+                    <span
+                      key={rId}
+                      className="rounded-lg bg-[#F3E5CF] px-2.5 py-1 text-xs font-semibold text-[#5C431E]"
+                    >
+                      {opt?.label ?? rId}
+                    </span>
+                  );
+                })}
+                {state.avoidIngredients.map((term) => (
+                  <span
+                    key={term}
+                    className="rounded-lg bg-[#F3E5CF] px-2.5 py-1 text-xs font-semibold text-[#5C431E]"
+                  >
+                    No {term}
+                  </span>
+                ))}
+                {state.specialDietaryNotes.trim() && (
+                  <span className="rounded-lg bg-[#FFFFFF] border border-[#E6DFD3] px-2.5 py-1 text-xs text-[#262522]">
+                    Note: {state.specialDietaryNotes}
+                  </span>
+                )}
+              </div>
+            ) : (
+              <div className="mt-3 space-y-3 border-t border-[#E6DFD3] pt-3">
+                <div>
+                  <p className="mb-1.5 text-xs font-medium text-[#5B574F]">
+                    Common allergies &amp; restrictions
+                  </p>
+                  <div className="flex flex-wrap gap-1.5">
+                    {DIETARY_RESTRICTION_OPTIONS.map((opt) => {
+                      const active = state.dietaryRestrictions.includes(opt.id);
+                      return (
+                        <button
+                          key={opt.id}
+                          type="button"
+                          onClick={() => onToggleRestriction(opt.id)}
+                          aria-pressed={active}
+                          className={`min-h-[34px] rounded-xl px-3 text-xs font-semibold transition-colors ${
+                            active
+                              ? 'bg-[#5E7563] text-white'
+                              : 'border border-[#E6DFD3] bg-[#FFFFFF] text-[#262522] hover:bg-[#EFE9DF]'
+                          }`}
+                        >
+                          {opt.label}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                <div>
+                  <p className="mb-1.5 text-xs font-medium text-[#5B574F]">
+                    Specific ingredients to avoid (e.g. peanuts, mushrooms, garlic)
+                  </p>
+                  <div className="flex gap-2">
+                    <input
+                      type="text"
+                      value={avoidInput}
+                      onChange={(e) => setAvoidInput(e.target.value)}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter') {
+                          e.preventDefault();
+                          const trimmed = avoidInput.trim();
+                          if (trimmed) {
+                            onAddAvoidIngredient(trimmed);
+                            setAvoidInput('');
+                          }
+                        }
+                      }}
+                      placeholder="Type ingredient to avoid..."
+                      aria-label="Ingredient to avoid"
+                      className="min-h-[40px] flex-1 rounded-xl border border-[#E6DFD3] bg-[#FFFFFF] px-3 text-sm text-[#262522] placeholder:text-[#5B574F] focus:border-[#5E7563] focus:outline-none"
+                    />
+                    <button
+                      type="button"
+                      disabled={!avoidInput.trim()}
+                      onClick={() => {
+                        const trimmed = avoidInput.trim();
+                        if (trimmed) {
+                          onAddAvoidIngredient(trimmed);
+                          setAvoidInput('');
+                        }
+                      }}
+                      className="min-h-[40px] rounded-xl bg-[#5E7563] px-3.5 text-xs font-semibold text-white transition-colors hover:bg-[#4B5F50] disabled:opacity-45"
+                    >
+                      Avoid
+                    </button>
+                  </div>
+
+                  {state.avoidIngredients.length > 0 && (
+                    <div className="mt-2 flex flex-wrap gap-1.5">
+                      {state.avoidIngredients.map((term) => (
+                        <span
+                          key={term}
+                          className="inline-flex items-center gap-1 rounded-lg bg-[#F3E5CF] px-2.5 py-1 text-xs font-semibold text-[#5C431E]"
+                        >
+                          <span>No {term}</span>
+                          <button
+                            type="button"
+                            onClick={() => onRemoveAvoidIngredient(term)}
+                            aria-label={`Stop avoiding ${term}`}
+                            className="rounded-full p-0.5 hover:bg-[#E6DFD3]"
+                          >
+                            <X className="h-3 w-3" />
+                          </button>
+                        </span>
+                      ))}
+                    </div>
+                  )}
+                </div>
+
+                <div>
+                  <label
+                    htmlFor="special-dietary-notes"
+                    className="mb-1.5 block text-xs font-medium text-[#5B574F]"
+                  >
+                    Special dietary requests &amp; household notes (e.g. low
+                    sodium, mild spice for toddlers, halal meat only)
+                  </label>
+                  <textarea
+                    id="special-dietary-notes"
+                    rows={2}
+                    value={state.specialDietaryNotes}
+                    onChange={(e) =>
+                      onUpdateSpecialDietaryNotes(e.target.value)
+                    }
+                    placeholder="Add any special dietary requests..."
+                    className="w-full rounded-xl border border-[#E6DFD3] bg-[#FFFFFF] px-3 py-2 text-sm text-[#262522] placeholder:text-[#5B574F] focus:border-[#5E7563] focus:outline-none"
+                  />
+                </div>
+              </div>
+            )}
+          </div>
+        )}
 
         {/* Search recipes & Add custom recipe */}
         <div className="mt-3 flex flex-col gap-2 border-t border-[#EFE9DF] pt-3 sm:flex-row sm:items-center">
@@ -276,7 +612,27 @@ export const MealPlanScreen: React.FC<MealPlanScreenProps> = ({
 
             <button
               type="button"
-              onClick={() => setShowCustomBuilder((prev) => !prev)}
+              onClick={() => {
+                setShowLinkImporter((prev) => !prev);
+                setShowCustomBuilder(false);
+              }}
+              aria-expanded={showLinkImporter}
+              className={`inline-flex min-h-[42px] items-center gap-1.5 rounded-xl border px-3 text-xs font-semibold transition-colors whitespace-nowrap ${
+                showLinkImporter
+                  ? 'border-[#5E7563] bg-[#E6EDE7] text-[#2F4234]'
+                  : 'border-[#E6DFD3] bg-[#FAF7F2] text-[#262522] hover:bg-[#EFE9DF]'
+              }`}
+            >
+              <Link2 className="h-3.5 w-3.5 text-[#5E7563]" aria-hidden="true" />
+              <span>Paste recipe link</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => {
+                setShowCustomBuilder((prev) => !prev);
+                setShowLinkImporter(false);
+              }}
               aria-expanded={showCustomBuilder}
               className="inline-flex min-h-[42px] items-center gap-1.5 rounded-xl bg-[#5E7563] px-3.5 text-xs font-semibold text-white transition-colors hover:bg-[#4B5F50] whitespace-nowrap"
             >
@@ -285,6 +641,167 @@ export const MealPlanScreen: React.FC<MealPlanScreenProps> = ({
             </button>
           </div>
         </div>
+
+        {/* Paste Recipe Link importer */}
+        {showLinkImporter && (
+          <form
+            onSubmit={handleSaveLinkRecipe}
+            className="mt-3 space-y-3 rounded-xl border border-[#E6DFD3] bg-[#FAF7F2] p-4"
+          >
+            <div className="flex items-center justify-between gap-2">
+              <div>
+                <h3 className="text-sm font-semibold text-[#262522]">
+                  Add a Recipe by Link
+                </h3>
+                <p className="text-xs text-[#5B574F]">
+                  Paste the URL to a favorite online recipe to import details and save the link.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setShowLinkImporter(false)}
+                className="text-xs font-medium text-[#5B574F] hover:text-[#262522]"
+              >
+                Cancel
+              </button>
+            </div>
+
+            <div className="flex flex-col gap-2 sm:flex-row">
+              <input
+                type="url"
+                value={linkUrlInput}
+                onChange={(e) => setLinkUrlInput(e.target.value)}
+                placeholder="https://www.budgetbytes.com/..."
+                aria-label="Favorite recipe link URL"
+                className="min-h-[42px] flex-1 rounded-xl border border-[#E6DFD3] bg-[#FFFFFF] px-3 text-sm text-[#262522] placeholder:text-[#5B574F] focus:border-[#5E7563] focus:outline-none"
+              />
+              <button
+                type="button"
+                onClick={() => void handleFetchRecipeLink()}
+                disabled={!linkUrlInput.trim() || linkImporting}
+                className="inline-flex min-h-[42px] shrink-0 items-center justify-center gap-1.5 rounded-xl border border-[#E6DFD3] bg-[#EFE9DF] px-4 text-xs font-semibold text-[#262522] transition-colors hover:bg-[#E6DFD3] disabled:opacity-50"
+              >
+                <RefreshCw
+                  className={`h-3.5 w-3.5 ${linkImporting ? 'animate-spin' : ''}`}
+                  aria-hidden="true"
+                />
+                <span>{linkImporting ? 'Reading link...' : 'Fetch details'}</span>
+              </button>
+            </div>
+
+            {linkFeedback && (
+              <p className="rounded-xl bg-[#FFFFFF] px-3 py-2 text-xs text-[#5B574F] border border-[#E6DFD3]">
+                {linkFeedback}
+              </p>
+            )}
+
+            <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-12">
+              <input
+                type="text"
+                value={linkTitle}
+                onChange={(e) => setLinkTitle(e.target.value)}
+                placeholder="Recipe title (auto-fills on fetch, or type here)"
+                aria-label="Linked recipe title"
+                className="min-h-[42px] rounded-xl border border-[#E6DFD3] bg-[#FFFFFF] px-3 text-sm text-[#262522] placeholder:text-[#5B574F] focus:border-[#5E7563] focus:outline-none sm:col-span-6"
+              />
+              <div className="flex items-center gap-2 sm:col-span-3">
+                <label
+                  htmlFor="link-prep-min"
+                  className="text-xs font-medium text-[#5B574F] whitespace-nowrap"
+                >
+                  Prep (min)
+                </label>
+                <input
+                  id="link-prep-min"
+                  type="number"
+                  min={5}
+                  max={240}
+                  value={linkPrep}
+                  onChange={(e) => setLinkPrep(e.target.value)}
+                  className="min-h-[42px] w-full rounded-xl border border-[#E6DFD3] bg-[#FFFFFF] px-2.5 text-sm text-[#262522] focus:border-[#5E7563] focus:outline-none"
+                />
+              </div>
+              <div className="flex items-center gap-2 sm:col-span-3">
+                <label
+                  htmlFor="link-servings"
+                  className="text-xs font-medium text-[#5B574F] whitespace-nowrap"
+                >
+                  Servings
+                </label>
+                <input
+                  id="link-servings"
+                  type="number"
+                  min={1}
+                  max={16}
+                  value={linkServings}
+                  onChange={(e) => setLinkServings(e.target.value)}
+                  className="min-h-[42px] w-full rounded-xl border border-[#E6DFD3] bg-[#FFFFFF] px-2.5 text-sm text-[#262522] focus:border-[#5E7563] focus:outline-none"
+                />
+              </div>
+            </div>
+
+            {linkMatchedStaples.length > 0 && (
+              <p className="text-xs text-[#2F4234] font-medium">
+                Matched {linkMatchedStaples.length} pantry{' '}
+                {linkMatchedStaples.length === 1 ? 'staple' : 'staples'}:{' '}
+                {linkMatchedStaples
+                  .map((id) => allStaplesMap[id]?.name ?? id)
+                  .join(', ')}
+              </p>
+            )}
+
+            <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+              <input
+                type="text"
+                value={linkExtraIngredients}
+                onChange={(e) => setLinkExtraIngredients(e.target.value)}
+                placeholder="Ingredients / notes (comma-separated, optional)"
+                aria-label="Linked recipe extra ingredients"
+                className="min-h-[42px] rounded-xl border border-[#E6DFD3] bg-[#FFFFFF] px-3 text-sm text-[#262522] placeholder:text-[#5B574F] focus:border-[#5E7563] focus:outline-none"
+              />
+              <textarea
+                rows={2}
+                value={linkStepsText}
+                onChange={(e) => setLinkStepsText(e.target.value)}
+                placeholder="Steps or notes (optional)"
+                aria-label="Linked recipe steps"
+                className="rounded-xl border border-[#E6DFD3] bg-[#FFFFFF] px-3 py-2 text-sm text-[#262522] placeholder:text-[#5B574F] focus:border-[#5E7563] focus:outline-none"
+              />
+            </div>
+
+            <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
+              <div className="flex flex-wrap items-center gap-4">
+                <label className="inline-flex items-center gap-2 text-xs font-medium text-[#262522]">
+                  <input
+                    type="checkbox"
+                    checked={linkFavorite}
+                    onChange={(e) => setLinkFavorite(e.target.checked)}
+                    className="h-4 w-4 accent-[#5E7563]"
+                  />
+                  <span>Save to Favorites</span>
+                </label>
+                <label className="inline-flex items-center gap-2 text-xs font-medium text-[#262522]">
+                  <input
+                    type="checkbox"
+                    checked={linkAddToPlan}
+                    onChange={(e) => setLinkAddToPlan(e.target.checked)}
+                    className="h-4 w-4 accent-[#5E7563]"
+                  />
+                  <span>
+                    Put into Dinner {Math.min(targetSlot + 1, availableSlotsCount)}
+                  </span>
+                </label>
+              </div>
+              <button
+                type="submit"
+                disabled={!linkTitle.trim() || !normalizeHttpUrl(linkUrlInput)}
+                className="min-h-[42px] rounded-xl bg-[#5E7563] px-4 text-xs font-semibold text-white transition-colors hover:bg-[#4B5F50] disabled:opacity-45"
+              >
+                Save recipe &amp; link
+              </button>
+            </div>
+          </form>
+        )}
 
         {/* Custom recipe builder */}
         {showCustomBuilder && (
@@ -411,26 +928,46 @@ export const MealPlanScreen: React.FC<MealPlanScreenProps> = ({
                 aria-label="Extra ingredients"
                 className="min-h-[42px] rounded-xl border border-[#E6DFD3] bg-[#FFFFFF] px-3 text-sm text-[#262522] placeholder:text-[#5B574F] focus:border-[#5E7563] focus:outline-none"
               />
-              <textarea
-                rows={2}
-                value={customStepsText}
-                onChange={(e) => setCustomStepsText(e.target.value)}
-                placeholder="Cooking steps (one step per line, optional)"
-                aria-label="Cooking steps"
-                className="rounded-xl border border-[#E6DFD3] bg-[#FFFFFF] px-3 py-2 text-sm text-[#262522] placeholder:text-[#5B574F] focus:border-[#5E7563] focus:outline-none"
+              <input
+                type="url"
+                value={customSourceUrl}
+                onChange={(e) => setCustomSourceUrl(e.target.value)}
+                placeholder="Recipe link URL (optional, https://...)"
+                aria-label="Optional recipe source URL"
+                className="min-h-[42px] rounded-xl border border-[#E6DFD3] bg-[#FFFFFF] px-3 text-sm text-[#262522] placeholder:text-[#5B574F] focus:border-[#5E7563] focus:outline-none"
               />
             </div>
 
-            <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
-              <label className="inline-flex items-center gap-2 text-xs font-medium text-[#262522]">
-                <input
-                  type="checkbox"
-                  checked={addToPlanNow}
-                  onChange={(e) => setAddToPlanNow(e.target.checked)}
-                  className="h-4 w-4 accent-[#5E7563]"
-                />
-                <span>Put right into Dinner {Math.min(targetSlot + 1, availableSlotsCount)}</span>
-              </label>
+            <textarea
+              rows={2}
+              value={customStepsText}
+              onChange={(e) => setCustomStepsText(e.target.value)}
+              placeholder="Cooking steps (one step per line, optional)"
+              aria-label="Cooking steps"
+              className="w-full rounded-xl border border-[#E6DFD3] bg-[#FFFFFF] px-3 py-2 text-sm text-[#262522] placeholder:text-[#5B574F] focus:border-[#5E7563] focus:outline-none"
+            />
+
+            <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
+              <div className="flex flex-wrap items-center gap-4">
+                <label className="inline-flex items-center gap-2 text-xs font-medium text-[#262522]">
+                  <input
+                    type="checkbox"
+                    checked={saveCustomToFavorites}
+                    onChange={(e) => setSaveCustomToFavorites(e.target.checked)}
+                    className="h-4 w-4 accent-[#5E7563]"
+                  />
+                  <span>Save to Favorites</span>
+                </label>
+                <label className="inline-flex items-center gap-2 text-xs font-medium text-[#262522]">
+                  <input
+                    type="checkbox"
+                    checked={addToPlanNow}
+                    onChange={(e) => setAddToPlanNow(e.target.checked)}
+                    className="h-4 w-4 accent-[#5E7563]"
+                  />
+                  <span>Put right into Dinner {Math.min(targetSlot + 1, availableSlotsCount)}</span>
+                </label>
+              </div>
               <button
                 type="submit"
                 disabled={!customTitle.trim()}
@@ -481,6 +1018,7 @@ export const MealPlanScreen: React.FC<MealPlanScreenProps> = ({
               <ul className="mt-2.5 max-h-72 divide-y divide-[#E6DFD3] overflow-y-auto rounded-xl border border-[#E6DFD3] bg-[#FFFFFF]">
                 {searchResults.map((recipe) => {
                   const inPlan = plannedIds.has(recipe.id);
+                  const allowed = isRecipeAllowedByRestrictions(recipe, state);
                   return (
                     <li
                       key={recipe.id}
@@ -503,9 +1041,25 @@ export const MealPlanScreen: React.FC<MealPlanScreenProps> = ({
                               Custom
                             </span>
                           )}
+                          {isSafeHttpUrl(recipe.sourceUrl) && (
+                            <a
+                              href={recipe.sourceUrl}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="inline-flex items-center gap-0.5 rounded-md bg-[#E6EDE7] px-1.5 py-0.5 text-[10px] font-semibold text-[#2F4234] hover:underline"
+                            >
+                              <span>Link</span>
+                              <ExternalLink className="h-2.5 w-2.5" aria-hidden="true" />
+                            </a>
+                          )}
                           {inPlan && (
                             <span className="rounded-md bg-[#E6EDE7] px-1.5 py-0.5 text-[10px] font-semibold text-[#2F4234]">
                               In this week
+                            </span>
+                          )}
+                          {!allowed && (
+                            <span className="rounded-md bg-[#F3E5CF] px-1.5 py-0.5 text-[10px] font-semibold text-[#5C431E]">
+                              Matches restriction
                             </span>
                           )}
                         </div>
@@ -521,6 +1075,26 @@ export const MealPlanScreen: React.FC<MealPlanScreenProps> = ({
                       </div>
 
                       <div className="flex shrink-0 items-center gap-1.5">
+                        <button
+                          type="button"
+                          onClick={() => onToggleFavoriteRecipe(recipe.id)}
+                          aria-pressed={favoriteSet.has(recipe.id)}
+                          aria-label={
+                            favoriteSet.has(recipe.id)
+                              ? `Remove ${recipe.title} from favorites`
+                              : `Save ${recipe.title} to favorites`
+                          }
+                          className={`flex h-[36px] w-[36px] items-center justify-center rounded-xl transition-colors ${
+                            favoriteSet.has(recipe.id)
+                              ? 'bg-[#F3E5CF] text-[#5C431E]'
+                              : 'border border-[#E6DFD3] bg-[#FAF7F2] text-[#5B574F] hover:text-[#262522]'
+                          }`}
+                        >
+                          <Heart
+                            className="h-3.5 w-3.5"
+                            fill={favoriteSet.has(recipe.id) ? 'currentColor' : 'none'}
+                          />
+                        </button>
                         <button
                           type="button"
                           onClick={() => {
@@ -571,6 +1145,35 @@ export const MealPlanScreen: React.FC<MealPlanScreenProps> = ({
         )}
       </section>
 
+      {unlockedDinners.length === 0 && (
+        <section className="rounded-2xl border border-[#E6DFD3] bg-[#FFFFFF] p-6 text-center shadow-[0_1px_2px_rgba(38,37,34,0.04)]">
+          <p className="font-display text-base font-semibold text-[#262522]">
+            No built-in dinners match all active dietary filters &amp;
+            restrictions
+          </p>
+          <p className="mt-1 text-xs text-[#5B574F]">
+            Loosen a restriction above or tap <strong>Add custom recipe</strong>{' '}
+            to create your own meal.
+          </p>
+          <div className="mt-3 flex flex-wrap justify-center gap-2">
+            <button
+              type="button"
+              onClick={onClearAllRestrictions}
+              className="min-h-[40px] rounded-xl bg-[#EFE9DF] px-4 text-xs font-semibold text-[#262522] hover:bg-[#E6DFD3]"
+            >
+              Clear restrictions
+            </button>
+            <button
+              type="button"
+              onClick={() => setShowCustomBuilder(true)}
+              className="min-h-[40px] rounded-xl bg-[#5E7563] px-4 text-xs font-semibold text-white hover:bg-[#4B5F50]"
+            >
+              Add custom recipe
+            </button>
+          </div>
+        </section>
+      )}
+
       {/* Unlocked Dinner Cards */}
       <div className="grid grid-cols-1 gap-3.5 md:grid-cols-2">
         {unlockedDinners.map((dinner) => (
@@ -594,6 +1197,11 @@ export const MealPlanScreen: React.FC<MealPlanScreenProps> = ({
                   {dinner.recipe.isCustom && (
                     <span className="rounded-md bg-[#EFE9DF] px-1.5 py-0.5 text-[10px] font-semibold text-[#5B574F]">
                       Custom
+                    </span>
+                  )}
+                  {isSafeHttpUrl(dinner.recipe.sourceUrl) && (
+                    <span className="rounded-md bg-[#E6EDE7] px-1.5 py-0.5 text-[10px] font-semibold text-[#2F4234]">
+                      Saved link
                     </span>
                   )}
                 </div>
@@ -651,16 +1259,38 @@ export const MealPlanScreen: React.FC<MealPlanScreenProps> = ({
             </button>
 
             <div className="mt-4 flex items-center justify-between gap-2 border-t border-[#EFE9DF] pt-3">
-              <button
-                type="button"
-                onClick={() => {
-                  setPreviewRecipe(null);
-                  setSelectedDinner(dinner);
-                }}
-                className="min-h-[40px] rounded-xl px-2.5 text-xs font-semibold text-[#5E7563] hover:bg-[#E6EDE7]"
-              >
-                View recipe &amp; steps
-              </button>
+              <div className="flex items-center gap-1.5">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setPreviewRecipe(null);
+                    setSelectedDinner(dinner);
+                  }}
+                  className="min-h-[40px] rounded-xl px-2.5 text-xs font-semibold text-[#5E7563] hover:bg-[#E6EDE7]"
+                >
+                  View recipe &amp; steps
+                </button>
+                <button
+                  type="button"
+                  onClick={() => onToggleFavoriteRecipe(dinner.recipe.id)}
+                  aria-pressed={favoriteSet.has(dinner.recipe.id)}
+                  aria-label={
+                    favoriteSet.has(dinner.recipe.id)
+                      ? `Remove ${dinner.recipe.title} from favorites`
+                      : `Save ${dinner.recipe.title} to favorites`
+                  }
+                  className={`flex h-[38px] w-[38px] items-center justify-center rounded-xl transition-colors ${
+                    favoriteSet.has(dinner.recipe.id)
+                      ? 'bg-[#F3E5CF] text-[#5C431E]'
+                      : 'bg-[#FAF7F2] text-[#5B574F] hover:bg-[#EFE9DF] hover:text-[#262522]'
+                  }`}
+                >
+                  <Heart
+                    className="h-4 w-4"
+                    fill={favoriteSet.has(dinner.recipe.id) ? 'currentColor' : 'none'}
+                  />
+                </button>
+              </div>
 
               <button
                 type="button"
@@ -725,6 +1355,10 @@ export const MealPlanScreen: React.FC<MealPlanScreenProps> = ({
         recipe={activeSheetRecipe}
         finishesBadge={selectedDinner?.finishesBadge}
         state={state}
+        isFavorite={
+          activeSheetRecipe ? favoriteSet.has(activeSheetRecipe.id) : false
+        }
+        onToggleFavorite={onToggleFavoriteRecipe}
         onClose={() => {
           setSelectedDinner(null);
           setPreviewRecipe(null);

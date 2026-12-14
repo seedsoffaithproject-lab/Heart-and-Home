@@ -4,7 +4,7 @@ export type StoreBanner = 'No Frills' | 'FreshCo' | 'Food Basics' | 'Walmart';
 
 export type DietaryTag = 'Vegetarian' | 'Halal' | 'Gluten-Free' | 'Kid-Friendly';
 
-export type TabId = 'pantry' | 'meals' | 'grocery' | 'deals' | 'shopping';
+export type TabId = 'pantry' | 'meals' | 'favorites' | 'grocery' | 'deals' | 'flyers' | 'shopping';
 
 export interface Staple {
   id: string;
@@ -67,6 +67,7 @@ export interface Recipe {
   customIngredients?: string[];
   leftoverPartnerStapleId: string | null;
   steps: string[];
+  sourceUrl?: string;
   isCustom?: boolean;
 }
 
@@ -130,7 +131,11 @@ export interface AppState {
   customStaples: Staple[];
   customGroceryItems: CustomGroceryItem[];
   customRecipes: Recipe[];
+  favoriteRecipeIds: string[];
   shoppingList: ManualShoppingItem[];
+  dietaryRestrictions: string[];
+  avoidIngredients: string[];
+  specialDietaryNotes: string;
 }
 
 export interface PlannedDinner {

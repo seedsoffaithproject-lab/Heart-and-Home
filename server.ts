@@ -551,6 +551,220 @@ async function createApp() {
     }
   });
 
+  app.get('/api/recipe-from-url', async (req: Request, res: Response) => {
+    const rawUrl = typeof req.query.url === 'string' ? req.query.url.trim() : '';
+    let parsedUrl: URL;
+    try {
+      parsedUrl = new URL(rawUrl);
+    } catch {
+      res.status(400).json({ error: 'Please paste a valid recipe web link starting with https:// or http://.' });
+      return;
+    }
+
+    if (parsedUrl.protocol !== 'https:' && parsedUrl.protocol !== 'http:') {
+      res.status(400).json({ error: 'Only http:// and https:// recipe links are supported.' });
+      return;
+    }
+
+    const host = parsedUrl.hostname.toLowerCase();
+    const isBlockedHost =
+      host === 'localhost' ||
+      host === '0.0.0.0' ||
+      host === '::1' ||
+      host === '[::1]' ||
+      host.endsWith('.local') ||
+      host.endsWith('.internal') ||
+      /^127\./.test(host) ||
+      /^10\./.test(host) ||
+      /^192\.168\./.test(host) ||
+      /^169\.254\./.test(host) ||
+      /^172\.(1[6-9]|2\d|3[0-1])\./.test(host);
+
+    if (isBlockedHost) {
+      res.status(400).json({ error: 'That link cannot be fetched.' });
+      return;
+    }
+
+    const parseIsoDurationMinutes = (val: unknown): number | null => {
+      if (typeof val !== 'string') return null;
+      const m = val.match(/PT(?:(\d+)H)?(?:(\d+)M)?/i);
+      if (!m) return null;
+      const hours = Number(m[1] ?? 0);
+      const mins = Number(m[2] ?? 0);
+      const total = hours * 60 + mins;
+      return total > 0 ? Math.min(240, total) : null;
+    };
+
+    const parseServings = (val: unknown): number | null => {
+      if (typeof val === 'number' && Number.isFinite(val) && val > 0) {
+        return Math.min(16, Math.round(val));
+      }
+      const str = Array.isArray(val) ? String(val[0] ?? '') : typeof val === 'string' ? val : '';
+      const m = str.match(/\d+/);
+      if (!m) return null;
+      const n = Number(m[0]);
+      return n > 0 ? Math.min(16, n) : null;
+    };
+
+    const decodeEntities = (str: string): string =>
+      str
+        .replace(/&amp;/g, '&')
+        .replace(/&quot;/g, '"')
+        .replace(/&#39;|&apos;/g, "'")
+        .replace(/&lt;/g, '<')
+        .replace(/&gt;/g, '>')
+        .replace(/&nbsp;/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim();
+
+    const extractInstructions = (raw: unknown): string[] => {
+      const out: string[] = [];
+      const visit = (node: unknown) => {
+        if (!node) return;
+        if (typeof node === 'string') {
+          const cleaned = decodeEntities(node.replace(/<[^>]+>/g, ''));
+          if (cleaned) out.push(cleaned);
+          return;
+        }
+        if (Array.isArray(node)) {
+          node.forEach(visit);
+          return;
+        }
+        if (typeof node === 'object') {
+          const obj = node as Record<string, unknown>;
+          if (typeof obj.text === 'string') {
+            visit(obj.text);
+          } else if (Array.isArray(obj.itemListElement)) {
+            visit(obj.itemListElement);
+          }
+        }
+      };
+      visit(raw);
+      return out.slice(0, 20);
+    };
+
+    const findRecipeNode = (node: unknown): Record<string, unknown> | null => {
+      if (!node || typeof node !== 'object') return null;
+      if (Array.isArray(node)) {
+        for (const item of node) {
+          const hit = findRecipeNode(item);
+          if (hit) return hit;
+        }
+        return null;
+      }
+      const obj = node as Record<string, unknown>;
+      const t = obj['@type'];
+      const types = Array.isArray(t) ? t : [t];
+      if (types.some((x) => typeof x === 'string' && x.toLowerCase() === 'recipe')) {
+        return obj;
+      }
+      if (Array.isArray(obj['@graph'])) {
+        return findRecipeNode(obj['@graph']);
+      }
+      return null;
+    };
+
+    try {
+      const response = await fetch(parsedUrl.toString(), {
+        headers: {
+          Accept: 'text/html,application/xhtml+xml',
+          'User-Agent':
+            'Mozilla/5.0 (compatible; HeartAndHomeRecipeImporter/1.0)',
+        },
+        signal: AbortSignal.timeout(7000),
+      });
+
+      if (!response.ok) {
+        res.status(422).json({
+          error:
+            'Could not auto-read that page (some sites block automated readers). You can still enter the recipe name below and save the link!',
+          sourceUrl: parsedUrl.toString(),
+        });
+        return;
+      }
+
+      const html = (await response.text()).slice(0, 1024 * 1024);
+
+      let recipeObj: Record<string, unknown> | null = null;
+      const jsonLdMatches = html.matchAll(
+        /<script[^>]*type=["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi
+      );
+      for (const match of jsonLdMatches) {
+        try {
+          const parsed = JSON.parse(match[1].trim());
+          const found = findRecipeNode(parsed);
+          if (found) {
+            recipeObj = found;
+            break;
+          }
+        } catch {
+          // Skip malformed JSON-LD blocks
+        }
+      }
+
+      const ogTitleMatch =
+        html.match(/<meta[^>]*property=["']og:title["'][^>]*content=["']([^"']+)["']/i) ??
+        html.match(/<meta[^>]*content=["']([^"']+)["'][^>]*property=["']og:title["']/i);
+      const htmlTitleMatch = html.match(/<title[^>]*>([\s\S]*?)<\/title>/i);
+      const fallbackTitle = decodeEntities(
+        (ogTitleMatch?.[1] ?? htmlTitleMatch?.[1] ?? '').replace(/<[^>]+>/g, '')
+      );
+
+      if (!recipeObj) {
+        res.json({
+          imported: Boolean(fallbackTitle),
+          sourceUrl: parsedUrl.toString(),
+          title: fallbackTitle || parsedUrl.hostname.replace(/^www\./, ''),
+          prepMinutes: 30,
+          servings: 4,
+          ingredients: [],
+          steps: [],
+        });
+        return;
+      }
+
+      const title =
+        typeof recipeObj.name === 'string' && recipeObj.name.trim()
+          ? decodeEntities(recipeObj.name)
+          : fallbackTitle || 'Saved Web Recipe';
+
+      const prepMinutes =
+        parseIsoDurationMinutes(recipeObj.totalTime) ??
+        parseIsoDurationMinutes(recipeObj.cookTime) ??
+        parseIsoDurationMinutes(recipeObj.prepTime) ??
+        30;
+
+      const servings = parseServings(recipeObj.recipeYield) ?? 4;
+
+      const rawIngredients = Array.isArray(recipeObj.recipeIngredient)
+        ? recipeObj.recipeIngredient
+        : [];
+      const ingredients = rawIngredients
+        .filter((x): x is string => typeof x === 'string')
+        .map((x) => decodeEntities(x.replace(/<[^>]+>/g, '')))
+        .filter(Boolean)
+        .slice(0, 35);
+
+      const steps = extractInstructions(recipeObj.recipeInstructions);
+
+      res.json({
+        imported: true,
+        sourceUrl: parsedUrl.toString(),
+        title,
+        prepMinutes,
+        servings,
+        ingredients,
+        steps,
+      });
+    } catch {
+      res.status(422).json({
+        error:
+          'Could not reach that recipe link right now. You can still type a recipe name and save the link!',
+        sourceUrl: parsedUrl.toString(),
+      });
+    }
+  });
+
   app.get('/manifest.json', (_req: Request, res: Response) => {
     const manifestPath =
       process.env.NODE_ENV === 'production'

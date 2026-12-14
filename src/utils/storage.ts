@@ -117,7 +117,11 @@ export function createDefaultState(): AppState {
     customStaples: [],
     customGroceryItems: [],
     customRecipes: [],
+    favoriteRecipeIds: [],
     shoppingList: [],
+    dietaryRestrictions: [],
+    avoidIngredients: [],
+    specialDietaryNotes: '',
   };
 }
 
@@ -158,7 +162,18 @@ export function loadAppState(): AppState {
       customStaples: Array.isArray(parsed.customStaples) ? parsed.customStaples : [],
       customGroceryItems: Array.isArray(parsed.customGroceryItems) ? parsed.customGroceryItems : [],
       customRecipes: Array.isArray(parsed.customRecipes) ? parsed.customRecipes : [],
+      favoriteRecipeIds: Array.isArray(parsed.favoriteRecipeIds) ? parsed.favoriteRecipeIds : [],
       shoppingList: Array.isArray(parsed.shoppingList) ? parsed.shoppingList : [],
+      dietaryRestrictions: Array.isArray(parsed.dietaryRestrictions)
+        ? parsed.dietaryRestrictions
+        : [],
+      avoidIngredients: Array.isArray(parsed.avoidIngredients)
+        ? parsed.avoidIngredients
+        : [],
+      specialDietaryNotes:
+        typeof parsed.specialDietaryNotes === 'string'
+          ? parsed.specialDietaryNotes
+          : '',
       monthlySavingsTotal: sameMonth
         ? typeof parsed.monthlySavingsTotal === 'number'
           ? parsed.monthlySavingsTotal

@@ -195,6 +195,193 @@ export function getStapleEstimatedCost(
   return getRegularPriceEstimate(stapleId, deals);
 }
 
+export interface DietaryRestrictionOption {
+  id: string;
+  label: string;
+  excludedStapleIds: string[];
+  excludedKeywords: string[];
+}
+
+export const DIETARY_RESTRICTION_OPTIONS: DietaryRestrictionOption[] = [
+  {
+    id: 'dairy-free',
+    label: 'Dairy-Free',
+    excludedStapleIds: [
+      'milk',
+      'butter',
+      'cheddar-cheese',
+      'plain-yogurt',
+      'sour-cream',
+    ],
+    excludedKeywords: [
+      'dairy',
+      'milk',
+      'butter',
+      'cheese',
+      'cheddar',
+      'yogurt',
+      'sour cream',
+      'cream',
+      'mozzarella',
+      'parmesan',
+    ],
+  },
+  {
+    id: 'egg-free',
+    label: 'Egg-Free',
+    excludedStapleIds: ['eggs'],
+    excludedKeywords: ['egg', 'eggs', 'frittata', 'mayo', 'mayonnaise'],
+  },
+  {
+    id: 'soy-free',
+    label: 'Soy-Free',
+    excludedStapleIds: ['extra-firm-tofu'],
+    excludedKeywords: ['soy', 'tofu', 'edamame', 'tempeh', 'soy sauce'],
+  },
+  {
+    id: 'pork-free',
+    label: 'Pork-Free',
+    excludedStapleIds: ['mild-sausages'],
+    excludedKeywords: [
+      'pork',
+      'bacon',
+      'ham',
+      'sausage',
+      'sausages',
+      'prosciutto',
+      'pancetta',
+      'pepperoni',
+      'chorizo',
+    ],
+  },
+  {
+    id: 'beef-free',
+    label: 'Beef-Free',
+    excludedStapleIds: ['ground-beef'],
+    excludedKeywords: ['beef', 'steak', 'brisket'],
+  },
+  {
+    id: 'chicken-free',
+    label: 'Chicken-Free',
+    excludedStapleIds: [
+      'chicken-thighs',
+      'chicken-drumsticks',
+      'halal-chicken-breast',
+    ],
+    excludedKeywords: ['chicken', 'drumstick', 'poultry'],
+  },
+  {
+    id: 'wheat-gluten-free',
+    label: 'Wheat / Gluten-Free',
+    excludedStapleIds: ['spaghetti-pasta', 'flour-tortillas', 'mild-sausages'],
+    excludedKeywords: [
+      'wheat',
+      'gluten',
+      'flour',
+      'pasta',
+      'spaghetti',
+      'noodle',
+      'bread',
+      'bun',
+      'breadcrumbs',
+    ],
+  },
+  {
+    id: 'legume-free',
+    label: 'Bean & Lentil-Free',
+    excludedStapleIds: ['black-beans', 'chickpeas', 'red-lentils'],
+    excludedKeywords: ['bean', 'beans', 'chickpea', 'chickpeas', 'lentil', 'lentils'],
+  },
+  {
+    id: 'nightshade-free',
+    label: 'Nightshade-Free',
+    excludedStapleIds: ['diced-tomatoes', 'bell-peppers', 'russet-potatoes'],
+    excludedKeywords: ['tomato', 'tomatoes', 'pepper', 'peppers', 'potato', 'potatoes', 'eggplant'],
+  },
+];
+
+function containsKeyword(texts: string[], keyword: string): boolean {
+  const escaped = keyword.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const wordRegex = new RegExp(`\\b${escaped}s?\\b`, 'i');
+  return texts.some((text) => wordRegex.test(text));
+}
+
+export function isRecipeAllowedByRestrictions(
+  recipe: Recipe,
+  state: Pick<
+    AppState,
+    'dietaryRestrictions' | 'avoidIngredients' | 'customStaples'
+  >
+): boolean {
+  const restrictions = state.dietaryRestrictions ?? [];
+  const avoided = (state.avoidIngredients ?? [])
+    .map((s) => s.trim().toLowerCase())
+    .filter(Boolean);
+
+  if (restrictions.length === 0 && avoided.length === 0) {
+    return true;
+  }
+
+  const allStaplesMap = getAllStaplesMap(state);
+  const searchable = [
+    recipe.title.toLowerCase(),
+    ...recipe.stapleIds.map((id) =>
+      (allStaplesMap[id]?.name ?? id).toLowerCase()
+    ),
+    ...(recipe.customIngredients ?? []).map((ing) => ing.toLowerCase()),
+  ];
+
+  if (restrictions.length > 0) {
+    const blockedStapleIds = new Set<string>();
+    const blockedKeywords: string[] = [];
+
+    for (const rId of restrictions) {
+      const opt = DIETARY_RESTRICTION_OPTIONS.find((o) => o.id === rId);
+      if (opt) {
+        for (const sId of opt.excludedStapleIds) {
+          blockedStapleIds.add(sId);
+        }
+        blockedKeywords.push(...opt.excludedKeywords);
+      }
+    }
+
+    if (recipe.stapleIds.some((id) => blockedStapleIds.has(id))) {
+      return false;
+    }
+    if (blockedKeywords.some((kw) => containsKeyword(searchable, kw))) {
+      return false;
+    }
+    if (
+      restrictions.includes('wheat-gluten-free') &&
+      !recipe.isCustom &&
+      !recipe.tags.includes('Gluten-Free')
+    ) {
+      return false;
+    }
+  }
+
+  if (avoided.length > 0) {
+    for (const term of avoided) {
+      if (searchable.some((text) => text.includes(term))) {
+        return false;
+      }
+      // Also match restriction category synonyms if user typed e.g. "pork", "dairy", "gluten"
+      for (const opt of DIETARY_RESTRICTION_OPTIONS) {
+        if (opt.excludedKeywords.includes(term)) {
+          if (recipe.stapleIds.some((id) => opt.excludedStapleIds.includes(id))) {
+            return false;
+          }
+          if (opt.excludedKeywords.some((kw) => containsKeyword(searchable, kw))) {
+            return false;
+          }
+        }
+      }
+    }
+  }
+
+  return true;
+}
+
 export function filterRecipesByDiet(
   recipes: Recipe[],
   dietaryFilters: DietaryTag[]
@@ -295,7 +482,7 @@ export function buildMealPlan(state: AppState): {
   const eligible = filterRecipesByDiet(
     getAllRecipes(state),
     state.dietaryFilters
-  );
+  ).filter((r) => isRecipeAllowedByRestrictions(r, state));
 
   const scored = eligible
     .map((recipe) => ({
@@ -544,7 +731,7 @@ export function getNextSwapRecipe(
   const eligible = filterRecipesByDiet(
     getAllRecipes(state),
     state.dietaryFilters
-  );
+  ).filter((r) => isRecipeAllowedByRestrictions(r, state));
   const activeIds = new Set(currentDinners.map((d) => d.recipe.id));
   const currentId = currentDinners[currentSlotIndex]?.recipe.id;
 

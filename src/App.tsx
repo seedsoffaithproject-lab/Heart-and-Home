@@ -1,6 +1,8 @@
 import {
+  Heart,
   HelpCircle,
   ListChecks,
+  Newspaper,
   Package,
   ShoppingCart,
   Tag,
@@ -9,6 +11,8 @@ import {
 } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { DealsScreen } from './components/DealsScreen';
+import { FavoritesScreen } from './components/FavoritesScreen';
+import { FlyersScreen } from './components/FlyersScreen';
 import { GroceryListScreen } from './components/GroceryListScreen';
 import { MealPlanScreen } from './components/MealPlanScreen';
 import { PantryScreen } from './components/PantryScreen';
@@ -44,12 +48,19 @@ import {
   setTourDismissed,
 } from './utils/storage';
 
-const TABS: Array<{ id: TabId; label: string; icon: typeof Package }> = [
-  { id: 'pantry', label: 'Pantry', icon: Package },
-  { id: 'meals', label: 'Meal Plan', icon: Utensils },
-  { id: 'grocery', label: 'Grocery List', icon: ListChecks },
-  { id: 'deals', label: 'Deals', icon: Tag },
-  { id: 'shopping', label: 'Shop List', icon: ShoppingCart },
+const TABS: Array<{
+  id: TabId;
+  label: string;
+  shortLabel: string;
+  icon: typeof Package;
+}> = [
+  { id: 'pantry', label: 'Pantry', shortLabel: 'Pantry', icon: Package },
+  { id: 'meals', label: 'Meal Plan', shortLabel: 'Meals', icon: Utensils },
+  { id: 'favorites', label: 'Favorites', shortLabel: 'Favs', icon: Heart },
+  { id: 'grocery', label: 'Grocery List', shortLabel: 'Grocery', icon: ListChecks },
+  { id: 'deals', label: 'Deals', shortLabel: 'Deals', icon: Tag },
+  { id: 'flyers', label: 'Flyers', shortLabel: 'Flyers', icon: Newspaper },
+  { id: 'shopping', label: 'Shop List', shortLabel: 'Shop', icon: ShoppingCart },
 ];
 
 export default function App() {
@@ -313,6 +324,60 @@ export default function App() {
     });
   };
 
+  const handleToggleRestriction = (restrictionId: string) => {
+    setState((prev) => {
+      const exists = prev.dietaryRestrictions.includes(restrictionId);
+      return {
+        ...prev,
+        dietaryRestrictions: exists
+          ? prev.dietaryRestrictions.filter((id) => id !== restrictionId)
+          : [...prev.dietaryRestrictions, restrictionId],
+        swappedRecipeIds: [],
+      };
+    });
+  };
+
+  const handleAddAvoidIngredient = (term: string) => {
+    const cleaned = term.trim();
+    if (!cleaned) return;
+    setState((prev) => {
+      const lower = cleaned.toLowerCase();
+      if (prev.avoidIngredients.some((item) => item.toLowerCase() === lower)) {
+        return prev;
+      }
+      return {
+        ...prev,
+        avoidIngredients: [...prev.avoidIngredients, cleaned],
+        swappedRecipeIds: [],
+      };
+    });
+  };
+
+  const handleRemoveAvoidIngredient = (term: string) => {
+    setState((prev) => ({
+      ...prev,
+      avoidIngredients: prev.avoidIngredients.filter((item) => item !== term),
+      swappedRecipeIds: [],
+    }));
+  };
+
+  const handleUpdateSpecialDietaryNotes = (notes: string) => {
+    setState((prev) => ({
+      ...prev,
+      specialDietaryNotes: notes,
+    }));
+  };
+
+  const handleClearAllRestrictions = () => {
+    setState((prev) => ({
+      ...prev,
+      dietaryRestrictions: [],
+      avoidIngredients: [],
+      specialDietaryNotes: '',
+      swappedRecipeIds: [],
+    }));
+  };
+
   const handleToggleLeftoversNight = () => {
     setState((prev) => ({
       ...prev,
@@ -348,7 +413,8 @@ export default function App() {
 
   const handleAddCustomRecipe = (
     recipeInput: Omit<Recipe, 'id' | 'isCustom'>,
-    addToSlotIndex: number | null
+    addToSlotIndex: number | null,
+    saveToFavorites = false
   ) => {
     const id = `custom-recipe-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
     const newRecipe: Recipe = {
@@ -361,9 +427,14 @@ export default function App() {
         addToSlotIndex !== null
           ? dinners.map((d, idx) => (idx === addToSlotIndex ? id : d.recipe.id))
           : prev.swappedRecipeIds;
+      const nextFavorites =
+        saveToFavorites && !prev.favoriteRecipeIds.includes(id)
+          ? [id, ...prev.favoriteRecipeIds]
+          : prev.favoriteRecipeIds;
       return {
         ...prev,
         customRecipes: [newRecipe, ...prev.customRecipes],
+        favoriteRecipeIds: nextFavorites,
         swappedRecipeIds: nextSwaps,
       };
     });
@@ -373,8 +444,21 @@ export default function App() {
     setState((prev) => ({
       ...prev,
       customRecipes: prev.customRecipes.filter((r) => r.id !== recipeId),
+      favoriteRecipeIds: prev.favoriteRecipeIds.filter((id) => id !== recipeId),
       swappedRecipeIds: prev.swappedRecipeIds.filter((id) => id !== recipeId),
     }));
+  };
+
+  const handleToggleFavoriteRecipe = (recipeId: string) => {
+    setState((prev) => {
+      const exists = prev.favoriteRecipeIds.includes(recipeId);
+      return {
+        ...prev,
+        favoriteRecipeIds: exists
+          ? prev.favoriteRecipeIds.filter((id) => id !== recipeId)
+          : [recipeId, ...prev.favoriteRecipeIds],
+      };
+    });
   };
 
   // Grocery List handlers
@@ -794,12 +878,16 @@ export default function App() {
           aria-label="Primary navigation"
           className="mx-auto max-w-5xl px-1 sm:px-4"
         >
-          <div className="grid h-14 sm:h-12 grid-cols-5">
+          <div className="grid h-14 sm:h-12 grid-cols-7">
             {TABS.map((tab) => {
               const Icon = tab.icon;
               const active = activeTab === tab.id;
               const badgeCount =
-                tab.id === 'shopping' ? state.shoppingList.length : 0;
+                tab.id === 'shopping'
+                  ? state.shoppingList.length
+                  : tab.id === 'favorites'
+                  ? state.favoriteRecipeIds.length
+                  : 0;
               return (
                 <button
                   key={tab.id}
@@ -809,7 +897,7 @@ export default function App() {
                   aria-label={
                     tab.id === 'shopping' ? 'Shopping List' : tab.label
                   }
-                  className="relative flex min-h-[44px] flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2 px-1 sm:px-2 text-center transition-colors hover:bg-[#FAF7F2]/70 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[#5E7563]"
+                  className="relative flex min-h-[44px] flex-col sm:flex-row items-center justify-center gap-1 sm:gap-1.5 px-0 sm:px-2 text-center transition-colors hover:bg-[#FAF7F2]/70 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[#5E7563]"
                 >
                   <span className="relative inline-flex shrink-0">
                     <Icon
@@ -832,7 +920,8 @@ export default function App() {
                         : 'font-medium text-[#5B574F]'
                     }`}
                   >
-                    {tab.label}
+                    <span className="sm:hidden">{tab.shortLabel}</span>
+                    <span className="hidden sm:inline">{tab.label}</span>
                   </span>
                   {badgeCount > 0 && (
                     <span className="hidden sm:inline-flex h-4 min-w-[18px] items-center justify-center rounded-full bg-[#5E7563] px-1.5 text-[10px] font-bold leading-none text-white tabular-nums">
@@ -842,7 +931,7 @@ export default function App() {
                   {active && (
                     <span
                       aria-hidden="true"
-                      className="absolute bottom-0 h-[3px] w-10 sm:w-14 rounded-t-full bg-[#5E7563]"
+                      className="absolute bottom-0 h-[3px] w-7 sm:w-12 rounded-t-full bg-[#5E7563]"
                     />
                   )}
                 </button>
@@ -885,13 +974,31 @@ export default function App() {
             dinners={dinners}
             budgetSwapsApplied={budgetSwapsApplied}
             onToggleDietary={handleToggleDietary}
+            onToggleRestriction={handleToggleRestriction}
+            onAddAvoidIngredient={handleAddAvoidIngredient}
+            onRemoveAvoidIngredient={handleRemoveAvoidIngredient}
+            onUpdateSpecialDietaryNotes={handleUpdateSpecialDietaryNotes}
+            onClearAllRestrictions={handleClearAllRestrictions}
             onToggleLeftoversNight={handleToggleLeftoversNight}
             onSwapMeal={handleSwapMeal}
             onSelectRecipeForSlot={handleSelectRecipeForSlot}
             onAddCustomRecipe={handleAddCustomRecipe}
             onRemoveCustomRecipe={handleRemoveCustomRecipe}
+            onToggleFavoriteRecipe={handleToggleFavoriteRecipe}
             onUnlockDemo={handleUnlockDemo}
             onResumeFromPause={handleUnlockDemo}
+          />
+        )}
+
+        {activeTab === 'favorites' && (
+          <FavoritesScreen
+            state={state}
+            dinners={dinners}
+            onToggleFavoriteRecipe={handleToggleFavoriteRecipe}
+            onSelectRecipeForSlot={handleSelectRecipeForSlot}
+            onAddCustomRecipe={handleAddCustomRecipe}
+            onRemoveCustomRecipe={handleRemoveCustomRecipe}
+            onOpenMealPlan={() => setActiveTab('meals')}
           />
         )}
 
@@ -917,13 +1024,7 @@ export default function App() {
           <DealsScreen
             state={state}
             basket={basket}
-            syncingDeals={syncingDeals}
-            syncError={syncError}
-            onSyncLiveDeals={(postal) => void syncLiveDeals(postal, true)}
-            onToggleShoppingDeal={handleToggleShoppingDeal}
-            onOpenShoppingList={() => setActiveTab('shopping')}
-            onUpdateItemPriceCap={handleUpdateItemPriceCap}
-            onToggleItemPriceCapActive={handleToggleItemPriceCapActive}
+            onOpenFlyers={() => setActiveTab('flyers')}
             onSelectHomeStore={handleSelectHomeStore}
             onToggleAcceptedBanner={handleToggleAcceptedBanner}
             onMarkWeekShopped={handleMarkWeekShopped}
@@ -931,6 +1032,19 @@ export default function App() {
             onUnlockDemo={handleUnlockDemo}
             onTogglePauseForTightWeek={handleTogglePauseForTightWeek}
             onResetToFreePreview={handleResetToFreePreview}
+          />
+        )}
+
+        {activeTab === 'flyers' && (
+          <FlyersScreen
+            state={state}
+            syncingDeals={syncingDeals}
+            syncError={syncError}
+            onSyncLiveDeals={(postal) => void syncLiveDeals(postal, true)}
+            onToggleShoppingDeal={handleToggleShoppingDeal}
+            onOpenShoppingList={() => setActiveTab('shopping')}
+            onUpdateItemPriceCap={handleUpdateItemPriceCap}
+            onToggleItemPriceCapActive={handleToggleItemPriceCapActive}
           />
         )}
 

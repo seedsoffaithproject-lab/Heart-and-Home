@@ -12,33 +12,45 @@ interface TourStep {
 const TOUR_STEPS: TourStep[] = [
   {
     tab: 'pantry',
-    label: '1 of 5 · Pantry',
+    label: '1 of 7 · Pantry',
     title: 'Check what is already in your kitchen',
     body: 'Track cooked leftovers with a gentle Eat soon nudge, mark staples you have or want to use soon, or tap Buy to add items to your Shopping List.',
   },
   {
     tab: 'meals',
-    label: '2 of 5 · Meal Plan',
-    title: 'Cook from your kitchen and weekly flyers',
-    body: 'Dinners using 2+ Use soon items and this week’s deals rank first, and whole-bag produce is paired across meals.',
+    label: '2 of 7 · Meal Plan',
+    title: 'Cook around your allergies, pantry & recipe links',
+    body: 'Set allergies and restrictions, search or paste links to your favorite online recipes, and rank dinners using 2+ Use soon items.',
+  },
+  {
+    tab: 'favorites',
+    label: '3 of 7 · Favorites',
+    title: 'Keep your favorite recipes & links in one place',
+    body: 'Heart any dinner or paste recipe links to store them here, open the original webpage anytime, and drop any favorite into a dinner slot.',
   },
   {
     tab: 'grocery',
-    label: '3 of 5 · Grocery List',
+    label: '4 of 7 · Grocery List',
     title: 'Shop only what you need & price-match fast',
     body: 'Pantry items are subtracted, Ontario 13% HST is counted only on taxable items, and exact flyer overlaps open in a swipeable checkout deck.',
   },
   {
     tab: 'deals',
-    label: '4 of 5 · Deals',
-    title: 'Compare stores and pick weekly flyer deals',
-    body: 'Pick your home store, sync weekly Ontario flyers, save your haul, or tap Add on any flyer deal to send it to your Shopping List.',
+    label: '5 of 7 · Deals',
+    title: 'Set your home store & track monthly savings',
+    body: 'Pick your home store and price-match banners, review weekly basket savings, and log bought items each week.',
+  },
+  {
+    tab: 'flyers',
+    label: '6 of 7 · Flyers',
+    title: 'Browse weekly flyers & price-match proof',
+    body: 'Sync weekly Ontario flyers by postal code, compare prices side-by-side across all 4 stores, and pull up large cashier proof cards for price matching.',
   },
   {
     tab: 'shopping',
-    label: '5 of 5 · Shopping List',
-    title: 'Your custom list from Pantry & Deals',
-    body: 'Review everything you picked from Pantry and Weekly Deals, adjust quantities, group by aisle or store, and check items off in the aisle.',
+    label: '7 of 7 · Shop List',
+    title: 'Your custom list from Pantry & Flyers',
+    body: 'Review everything you picked from Pantry and Flyers, pick which store to buy each item from, adjust quantities, and check items off in the aisle.',
   },
 ];
 
