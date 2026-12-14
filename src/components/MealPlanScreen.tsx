@@ -28,6 +28,7 @@ import {
   isSafeHttpUrl,
   normalizeHttpUrl,
 } from '../utils/recipeImport';
+import { KitchenMealBuilder } from './KitchenMealBuilder';
 import { RecipeSheet } from './RecipeSheet';
 import { TrialBanner } from './TrialBanner';
 
@@ -308,6 +309,13 @@ export const MealPlanScreen: React.FC<MealPlanScreenProps> = ({
 
   return (
     <div className="space-y-5">
+      <KitchenMealBuilder
+        state={state}
+        unlockedDinners={unlockedDinners}
+        onAddCustomRecipe={onAddCustomRecipe}
+        onSelectRecipeForSlot={onSelectRecipeForSlot}
+      />
+
       {/* Controls Bar */}
       <section className="rounded-2xl border border-[#E6DFD3] bg-[#FFFFFF] p-4 shadow-[0_1px_2px_rgba(38,37,34,0.04)]">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
