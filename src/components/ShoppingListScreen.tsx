@@ -22,6 +22,7 @@ import {
   getActiveDeals,
   getDealsForStaple,
   getRegularPriceEstimate,
+  isHouseholdAisle,
   ONTARIO_HST_RATE,
 } from '../utils/planner';
 import { ALL_BANNERS } from '../utils/storage';
@@ -241,8 +242,8 @@ export const ShoppingListScreen: React.FC<ShoppingListScreenProps> = ({
             </h1>
             <p className="mt-0.5 text-xs text-[#5B574F]">
               Products picked from Pantry ({summary.pantryCount}) and Weekly Flyers (
-              {summary.dealCount}). Defaults to the lowest flyer deal across the 4
-              tracked banners — switch any item&apos;s store below.
+              {summary.dealCount}). Defaults to the lowest flyer deal across the 6
+              tracked retailers — switch any item&apos;s store below.
             </p>
           </div>
 
@@ -308,7 +309,11 @@ export const ShoppingListScreen: React.FC<ShoppingListScreenProps> = ({
             />
             <select
               value={customAisle}
-              onChange={(e) => setCustomAisle(e.target.value as Aisle)}
+              onChange={(e) => {
+                const nextAisle = e.target.value as Aisle;
+                setCustomAisle(nextAisle);
+                if (isHouseholdAisle(nextAisle)) setCustomHST(true);
+              }}
               aria-label="Extra shopping list item aisle"
               className="min-h-[42px] rounded-xl border border-[#E6DFD3] bg-[#FFFFFF] px-2.5 text-sm font-medium text-[#262522] focus:border-[#5E7563] focus:outline-none sm:col-span-2"
             >

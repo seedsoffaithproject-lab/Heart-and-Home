@@ -9,7 +9,7 @@ import {
   Utensils,
   WifiOff,
 } from 'lucide-react';
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { DealsScreen } from './components/DealsScreen';
 import { FavoritesScreen } from './components/FavoritesScreen';
 import { FlyersScreen } from './components/FlyersScreen';
@@ -27,6 +27,7 @@ import type {
   DietaryTag,
   ManualShoppingItem,
   Recipe,
+  RestockCycle,
   ShoppingSnapshot,
   Staple,
   StoreBanner,
@@ -36,12 +37,15 @@ import {
   buildMealPlan,
   computeBasketSummary,
   getActiveDeals,
+  getAllStaplesMap,
   getCheapestDealForStaple,
   getNextSwapRecipe,
   getRegularPriceEstimate,
-  stapleMap,
+  isHouseholdAisle,
+  isRestockDueWithinDays,
 } from './utils/planner';
 import {
+  getTodayDateInput,
   isTourDismissed,
   loadAppState,
   saveAppState,
@@ -70,73 +74,18 @@ export default function App() {
     () => !isTourDismissed()
   );
   const [tourStep, setTourStep] = useState<number>(0);
-  const [syncingDeals, setSyncingDeals] = useState<boolean>(false);
-  const [syncError, setSyncError] = useState<string | null>(null);
   const isOnline = useOnlineStatus();
 
   useEffect(() => {
     saveAppState(state);
   }, [state]);
 
-  const syncLiveDeals = useCallback(
-    async (postalCode: string, forceRefresh = true) => {
-      if (!navigator.onLine) {
-        setSyncError('You are offline — showing your last saved deals.');
-        return;
-      }
-      setSyncingDeals(true);
-      setSyncError(null);
-      try {
-        const params = new URLSearchParams({
-          postalCode: postalCode.trim() || 'M5V 2T6',
-        });
-        if (forceRefresh) params.set('refresh', '1');
-        const res = await fetch(`/api/deals?${params.toString()}`);
-        const data = (await res.json()) as {
-          error?: string;
-          postalCode?: string;
-          syncedAt?: string;
-          liveCount?: number;
-          deals?: Deal[];
-        };
-
-        if (!res.ok) {
-          setSyncError(data.error ?? 'Could not sync weekly flyers.');
-          return;
-        }
-
-        if (Array.isArray(data.deals) && data.deals.length > 0) {
-          setState((prev) => ({
-            ...prev,
-            postalCode: data.postalCode ?? prev.postalCode,
-            liveDealsLastSynced: data.syncedAt ?? new Date().toISOString(),
-            liveDealsCount:
-              typeof data.liveCount === 'number' ? data.liveCount : 0,
-            cachedLiveDeals: data.deals ?? prev.cachedLiveDeals,
-          }));
-        }
-      } catch {
-        setSyncError(
-          'Unable to reach the flyer server right now — showing saved deals.'
-        );
-      } finally {
-        setSyncingDeals(false);
-      }
-    },
-    []
-  );
-
-  useEffect(() => {
-    const lastMs = state.liveDealsLastSynced
-      ? new Date(state.liveDealsLastSynced).getTime()
-      : 0;
-    const isStale = Date.now() - lastMs > 60 * 60 * 1000;
-    if (isOnline && (state.cachedLiveDeals.length === 0 || isStale)) {
-      void syncLiveDeals(state.postalCode, false);
-    }
-    // Run once on initial mount
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  const handleUpdatePostalCode = (postalCode: string) => {
+    setState((prev) => ({
+      ...prev,
+      postalCode: postalCode.toUpperCase(),
+    }));
+  };
 
   const { dinners, budgetSwapsApplied, lowestPossibleReached } = useMemo(
     () => buildMealPlan(state),
@@ -192,8 +141,13 @@ export default function App() {
             haveIt: nextHave,
             useSoon: nextHave ? current.useSoon : false,
             fromLastWeek: nextHave ? current.fromLastWeek : false,
+            restockCycle: current.restockCycle,
+            lastPurchasedDate: nextHave ? getTodayDateInput() : undefined,
           },
         },
+        dismissedAutoQueueIds: nextHave
+          ? prev.dismissedAutoQueueIds.filter((id) => id !== stapleId)
+          : prev.dismissedAutoQueueIds,
       };
     });
   };
@@ -214,8 +168,44 @@ export default function App() {
             haveIt: nextUseSoon ? true : current.haveIt,
             useSoon: nextUseSoon,
             fromLastWeek: current.fromLastWeek,
+            restockCycle: current.restockCycle,
+            lastPurchasedDate: current.lastPurchasedDate,
           },
         },
+      };
+    });
+  };
+
+  const handleChangeRestockCycle = (stapleId: string, cycle: RestockCycle) => {
+    setState((prev) => {
+      const current = prev.pantry[stapleId] ?? {
+        haveIt: false,
+        useSoon: false,
+        fromLastWeek: false,
+      };
+      return {
+        ...prev,
+        pantry: {
+          ...prev.pantry,
+          [stapleId]: {
+            ...current,
+            restockCycle: cycle,
+          },
+        },
+        dismissedAutoQueueIds: prev.dismissedAutoQueueIds.filter(
+          (id) => id !== stapleId
+        ),
+      };
+    });
+  };
+
+  const handleToggleAutoQueueDueRestocks = () => {
+    setState((prev) => {
+      const nextAutoQueue = !prev.autoQueueDueRestocks;
+      return {
+        ...prev,
+        autoQueueDueRestocks: nextAutoQueue,
+        dismissedAutoQueueIds: nextAutoQueue ? [] : prev.dismissedAutoQueueIds,
       };
     });
   };
@@ -271,13 +261,16 @@ export default function App() {
     const trimmedName = name.trim();
     if (!trimmedName) return;
     const id = `custom-staple-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
+    const household = isHouseholdAisle(aisle);
+    const defaultCycle: RestockCycle = household ? 'monthly' : 'as_needed';
     const newStaple: Staple = {
       id,
       name: trimmedName,
       aisle,
       packageSize: packageSize.trim() || '1 unit',
       isWholePackageProduce: false,
-      taxableHST: false,
+      taxableHST: household,
+      restockCycle: defaultCycle,
       isCustom: true,
     };
     setState((prev) => ({
@@ -287,8 +280,10 @@ export default function App() {
         ...prev.pantry,
         [id]: {
           haveIt: true,
-          useSoon,
+          useSoon: household ? false : useSoon,
           fromLastWeek: false,
+          restockCycle: defaultCycle,
+          lastPurchasedDate: getTodayDateInput(),
         },
       },
     }));
@@ -595,14 +590,31 @@ export default function App() {
       })),
     };
 
+    const todayDateInput = getTodayDateInput();
+
     setState((prev) => {
       const nextPantry = { ...prev.pantry };
+      const boughtStapleIds = new Set<string>();
+
       for (const item of basket.items) {
+        if (item.isCustom) continue;
+        boughtStapleIds.add(item.staple.id);
+        const existing = nextPantry[item.staple.id];
         if (item.staple.isWholePackageProduce) {
           nextPantry[item.staple.id] = {
             haveIt: true,
             useSoon: true,
             fromLastWeek: true,
+            restockCycle: existing?.restockCycle,
+            lastPurchasedDate: todayDateInput,
+          };
+        } else if (item.isRestock) {
+          nextPantry[item.staple.id] = {
+            haveIt: true,
+            useSoon: false,
+            fromLastWeek: true,
+            restockCycle: existing?.restockCycle,
+            lastPurchasedDate: todayDateInput,
           };
         }
       }
@@ -615,6 +627,12 @@ export default function App() {
         ),
         shoppingHistory: [snapshot, ...prev.shoppingHistory].slice(0, 8),
         checkedGroceryIds: [],
+        dismissedAutoQueueIds: prev.dismissedAutoQueueIds.filter(
+          (id) => !boughtStapleIds.has(id)
+        ),
+        shoppingList: prev.shoppingList.filter(
+          (item) => !(item.stapleId && boughtStapleIds.has(item.stapleId))
+        ),
       };
     });
   };
@@ -659,15 +677,28 @@ export default function App() {
     }));
   };
 
-  // Shopping List (5th tab) handlers
+  // Shopping List handlers
   const handleToggleShoppingStaple = (staple: Staple) => {
     setState((prev) => {
       const targetId = `pantry:${staple.id}`;
-      const exists = prev.shoppingList.some((item) => item.id === targetId);
-      if (exists) {
+      const isManuallyQueued = prev.shoppingList.some(
+        (item) => item.id === targetId || item.stapleId === staple.id
+      );
+      const isAutoQueued =
+        prev.autoQueueDueRestocks &&
+        !prev.dismissedAutoQueueIds.includes(staple.id) &&
+        isRestockDueWithinDays(staple, prev.pantry[staple.id], 3);
+
+      if (isManuallyQueued || isAutoQueued) {
         return {
           ...prev,
-          shoppingList: prev.shoppingList.filter((item) => item.id !== targetId),
+          shoppingList: prev.shoppingList.filter(
+            (item) => item.id !== targetId && item.stapleId !== staple.id
+          ),
+          dismissedAutoQueueIds:
+            isAutoQueued && !prev.dismissedAutoQueueIds.includes(staple.id)
+              ? [...prev.dismissedAutoQueueIds, staple.id]
+              : prev.dismissedAutoQueueIds,
         };
       }
 
@@ -703,6 +734,9 @@ export default function App() {
       return {
         ...prev,
         shoppingList: [...prev.shoppingList, nextItem],
+        dismissedAutoQueueIds: prev.dismissedAutoQueueIds.filter(
+          (id) => id !== staple.id
+        ),
       };
     });
   };
@@ -718,7 +752,8 @@ export default function App() {
         };
       }
 
-      const staple = stapleMap[deal.stapleId];
+      const allStaples = getAllStaplesMap(prev);
+      const staple = allStaples[deal.stapleId];
       const nextItem: ManualShoppingItem = {
         id: targetId,
         source: 'deal',
@@ -739,6 +774,9 @@ export default function App() {
       return {
         ...prev,
         shoppingList: [...prev.shoppingList, nextItem],
+        dismissedAutoQueueIds: prev.dismissedAutoQueueIds.filter(
+          (id) => id !== deal.stapleId
+        ),
       };
     });
   };
@@ -957,6 +995,8 @@ export default function App() {
             lastWeekDishSuggestions={lastWeekDishSuggestions}
             onToggleHaveIt={handleToggleHaveIt}
             onToggleUseSoon={handleToggleUseSoon}
+            onChangeRestockCycle={handleChangeRestockCycle}
+            onToggleAutoQueueDueRestocks={handleToggleAutoQueueDueRestocks}
             onToggleShoppingStaple={handleToggleShoppingStaple}
             onOpenShoppingList={() => setActiveTab('shopping')}
             onAddCustomStaple={handleAddCustomStaple}
@@ -1038,9 +1078,7 @@ export default function App() {
         {activeTab === 'flyers' && (
           <FlyersScreen
             state={state}
-            syncingDeals={syncingDeals}
-            syncError={syncError}
-            onSyncLiveDeals={(postal) => void syncLiveDeals(postal, true)}
+            onUpdatePostalCode={handleUpdatePostalCode}
             onToggleShoppingDeal={handleToggleShoppingDeal}
             onOpenShoppingList={() => setActiveTab('shopping')}
             onUpdateItemPriceCap={handleUpdateItemPriceCap}

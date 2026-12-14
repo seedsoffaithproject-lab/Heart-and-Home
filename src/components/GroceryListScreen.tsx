@@ -1,14 +1,18 @@
 import {
   Check,
+  ChevronDown,
+  ChevronUp,
   CreditCard,
   Lock,
   Plus,
   SlidersHorizontal,
+  Store,
   Trash2,
 } from 'lucide-react';
 import React, { useState } from 'react';
 import type { Aisle, AppState, BasketSummary } from '../types';
-import { AISLE_ORDER } from '../utils/planner';
+import { AISLE_ORDER, isHouseholdAisle } from '../utils/planner';
+import { NextRunBanner } from './NextRunBanner';
 import { PriceMatchDeck } from './PriceMatchDeck';
 import { TrialBanner } from './TrialBanner';
 
@@ -57,6 +61,13 @@ export const GroceryListScreen: React.FC<GroceryListScreenProps> = ({
   const [customSize, setCustomSize] = useState('');
   const [customPrice, setCustomPrice] = useState('');
   const [customHST, setCustomHST] = useState(false);
+  const [expandedCompareIds, setExpandedCompareIds] = useState<string[]>([]);
+
+  const toggleCompareRow = (id: string) => {
+    setExpandedCompareIds((prev) =>
+      prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]
+    );
+  };
 
   const handleAddCustomSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -91,6 +102,9 @@ export const GroceryListScreen: React.FC<GroceryListScreenProps> = ({
 
   return (
     <div className="space-y-5">
+      {/* Persistent Next Run Estimate Banner */}
+      <NextRunBanner basket={basket} homeStore={state.homeStore} />
+
       {/* Top Action: Checkout Price-Match Deck */}
       <section className="space-y-3">
         <div className="flex flex-col gap-3 rounded-2xl border border-[#E6DFD3] bg-[#FFFFFF] p-4 shadow-[0_1px_2px_rgba(38,37,34,0.04)] sm:flex-row sm:items-center sm:justify-between">
@@ -297,7 +311,7 @@ export const GroceryListScreen: React.FC<GroceryListScreenProps> = ({
 
         <p className="text-xs text-[#5B574F]">
           {basket.taxableItemCount > 0
-            ? `13% Ontario HST applied only to ${basket.taxableItemCount} taxable snack/prepared ${
+            ? `13% Ontario HST applied only to ${basket.taxableItemCount} taxable household/toiletry or snack ${
                 basket.taxableItemCount === 1 ? 'item' : 'items'
               }; basic groceries are zero-rated.`
             : 'All items in this basket are zero-rated basic groceries ($0.00 HST).'}
@@ -338,7 +352,7 @@ export const GroceryListScreen: React.FC<GroceryListScreenProps> = ({
         )}
       </section>
 
-      {/* Itemized Grocery List by Aisle */}
+      {/* Itemized Grocery & Household Run List by Aisle */}
       <section aria-labelledby="grocery-items-heading" className="space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
@@ -349,7 +363,8 @@ export const GroceryListScreen: React.FC<GroceryListScreenProps> = ({
               Items to Buy
             </h3>
             <span className="text-xs font-medium text-[#5B574F] tabular-nums">
-              {basket.items.length} {basket.items.length === 1 ? 'item' : 'items'} · Pantry subtracted
+              {basket.groceryItemCount} groceries · {basket.householdItemCount}{' '}
+              household essentials · Pantry subtracted
             </span>
           </div>
 
@@ -379,7 +394,11 @@ export const GroceryListScreen: React.FC<GroceryListScreenProps> = ({
             />
             <select
               value={customAisle}
-              onChange={(e) => setCustomAisle(e.target.value as Aisle)}
+              onChange={(e) => {
+                const nextAisle = e.target.value as Aisle;
+                setCustomAisle(nextAisle);
+                if (isHouseholdAisle(nextAisle)) setCustomHST(true);
+              }}
               aria-label="Custom grocery item aisle"
               className="min-h-[44px] rounded-xl border border-[#E6DFD3] bg-[#EFE9DF] px-3 text-sm font-medium text-[#262522] focus:border-[#5E7563] focus:bg-[#FFFFFF] focus:outline-none sm:col-span-2"
             >
@@ -435,7 +454,7 @@ export const GroceryListScreen: React.FC<GroceryListScreenProps> = ({
               Everything is already in your Pantry
             </p>
             <p className="mt-1 text-sm text-[#5B574F]">
-              All ingredients for your active dinners are marked Have it.
+              All ingredients for your active dinners and restock items are stocked.
             </p>
           </div>
         ) : (
@@ -450,9 +469,16 @@ export const GroceryListScreen: React.FC<GroceryListScreenProps> = ({
                   className="overflow-hidden rounded-2xl border border-[#E6DFD3] bg-[#FFFFFF] shadow-[0_1px_2px_rgba(38,37,34,0.04)]"
                 >
                   <div className="flex items-center justify-between border-b border-[#E6DFD3] bg-[#EFE9DF] px-4 py-2.5">
-                    <h4 className="text-sm font-semibold text-[#262522]">
-                      {aisle}
-                    </h4>
+                    <div className="flex items-center gap-2">
+                      <h4 className="text-sm font-semibold text-[#262522]">
+                        {aisle}
+                      </h4>
+                      {isHouseholdAisle(aisle) && (
+                        <span className="rounded-md bg-[#FFFFFF] px-1.5 py-0.5 text-[10px] font-semibold text-[#5B574F]">
+                          Household · +13% HST
+                        </span>
+                      )}
+                    </div>
                     <span className="text-xs font-medium text-[#5B574F] tabular-nums">
                       {aisleItems.length}{' '}
                       {aisleItems.length === 1 ? 'item' : 'items'}
@@ -464,46 +490,63 @@ export const GroceryListScreen: React.FC<GroceryListScreenProps> = ({
                       const isChecked = state.checkedGroceryIds.includes(
                         item.staple.id
                       );
+                      const compare = item.storeComparison;
+                      const isCompareExpanded = expandedCompareIds.includes(
+                        item.staple.id
+                      );
+
                       return (
-                        <li key={item.staple.id} className="flex items-center">
-                          <button
-                            type="button"
-                            onClick={() =>
-                              onToggleCheckedGrocery(item.staple.id)
-                            }
-                            aria-pressed={isChecked}
-                            className="flex flex-1 min-h-[58px] items-start justify-between gap-3 px-4 py-3 text-left transition-colors hover:bg-[#FAF7F2]"
-                          >
-                            <div className="flex items-start gap-3">
-                              <span
+                        <li
+                          key={item.staple.id}
+                          className="flex flex-col gap-2 px-4 py-3"
+                        >
+                          <div className="flex items-start justify-between gap-3">
+                            <div className="flex min-w-0 flex-1 items-start gap-3">
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  onToggleCheckedGrocery(item.staple.id)
+                                }
+                                aria-pressed={isChecked}
+                                aria-label={`Mark ${item.staple.name} as ${
+                                  isChecked ? 'needed' : 'checked'
+                                }`}
                                 className={`mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-lg border transition-colors ${
                                   isChecked
                                     ? 'border-[#5E7563] bg-[#5E7563] text-white'
-                                    : 'border-[#E6DFD3] bg-[#FAF7F2]'
+                                    : 'border-[#E6DFD3] bg-[#FAF7F2] hover:border-[#5E7563]'
                                 }`}
                               >
                                 {isChecked && (
                                   <Check className="h-4 w-4" aria-hidden="true" />
                                 )}
-                              </span>
+                              </button>
 
-                              <div>
-                                <p
-                                  className={`text-sm font-semibold ${
-                                    isChecked
-                                      ? 'text-[#5B574F] line-through'
-                                      : 'text-[#262522]'
-                                  }`}
-                                >
-                                  {item.staple.name}
-                                </p>
+                              <div className="min-w-0 flex-1">
+                                <div className="flex flex-wrap items-center gap-1.5">
+                                  <p
+                                    className={`text-sm font-semibold ${
+                                      isChecked
+                                        ? 'text-[#5B574F] line-through'
+                                        : 'text-[#262522]'
+                                    }`}
+                                  >
+                                    {item.staple.name}
+                                  </p>
+                                  {item.isRestock && (
+                                    <span className="rounded-md bg-[#EFE9DF] px-1.5 py-0.5 text-[10px] font-semibold text-[#5B574F]">
+                                      Restock
+                                    </span>
+                                  )}
+                                </div>
                                 <p className="mt-0.5 text-xs text-[#5B574F]">
                                   {item.isCustom
                                     ? `Extra item · ${item.staple.packageSize}`
                                     : `Need ${item.unitDisplay} · Buy ${item.staple.packageSize}`}
                                   {item.staple.taxableHST && ' · +13% HST'}
                                 </p>
-                                <div className="mt-1 flex flex-wrap gap-1.5">
+
+                                <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
                                   {item.priceMatchDeal && (
                                     <span className="inline-block rounded-md bg-[#E6EDE7] px-2 py-0.5 text-[11px] font-semibold text-[#2F4234] tabular-nums">
                                       Match {item.priceMatchDeal.banner} $
@@ -515,32 +558,84 @@ export const GroceryListScreen: React.FC<GroceryListScreenProps> = ({
                                       Over ${state.itemPriceCap.toFixed(2)} cap
                                     </span>
                                   )}
+                                  {compare && (
+                                    <button
+                                      type="button"
+                                      onClick={() =>
+                                        toggleCompareRow(item.staple.id)
+                                      }
+                                      aria-expanded={isCompareExpanded}
+                                      className="inline-flex items-center gap-1 rounded-md border border-[#E6DFD3] bg-[#FAF7F2] px-2 py-0.5 text-[11px] font-semibold text-[#262522] transition-colors hover:bg-[#EFE9DF] tabular-nums"
+                                    >
+                                      <Store
+                                        className="h-3 w-3 text-[#5E7563]"
+                                        aria-hidden="true"
+                                      />
+                                      <span>
+                                        Compare Stores: {compare.cheapestBanner} $
+                                        {compare.cheapestPrice.toFixed(2)}
+                                      </span>
+                                      {compare.offers.length > 1 &&
+                                        (isCompareExpanded ? (
+                                          <ChevronUp
+                                            className="h-3 w-3 text-[#5B574F]"
+                                            aria-hidden="true"
+                                          />
+                                        ) : (
+                                          <ChevronDown
+                                            className="h-3 w-3 text-[#5B574F]"
+                                            aria-hidden="true"
+                                          />
+                                        ))}
+                                    </button>
+                                  )}
                                 </div>
                               </div>
                             </div>
 
-                            <div className="shrink-0 text-right tabular-nums">
-                              <p className="text-sm font-bold text-[#262522]">
-                                ${item.effectivePrice.toFixed(2)}
-                              </p>
-                              {item.savingsVsRegular > 0 && (
-                                <p className="text-[11px] text-[#5B574F] line-through">
-                                  ${item.regularPrice.toFixed(2)}
+                            <div className="flex shrink-0 items-center gap-2">
+                              <div className="text-right tabular-nums">
+                                <p className="text-sm font-bold text-[#262522]">
+                                  ${item.effectivePrice.toFixed(2)}
                                 </p>
+                                {item.savingsVsRegular > 0 && (
+                                  <p className="text-[11px] text-[#5B574F] line-through">
+                                    ${item.regularPrice.toFixed(2)}
+                                  </p>
+                                )}
+                              </div>
+
+                              {item.isCustom && (
+                                <button
+                                  type="button"
+                                  onClick={() =>
+                                    onRemoveCustomGroceryItem(item.staple.id)
+                                  }
+                                  aria-label={`Remove ${item.staple.name}`}
+                                  className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#EFE9DF] text-[#5B574F] transition-colors hover:bg-[#E6DFD3] hover:text-[#262522]"
+                                >
+                                  <Trash2 className="h-4 w-4" />
+                                </button>
                               )}
                             </div>
-                          </button>
-                          {item.isCustom && (
-                            <button
-                              type="button"
-                              onClick={() =>
-                                onRemoveCustomGroceryItem(item.staple.id)
-                              }
-                              aria-label={`Remove ${item.staple.name}`}
-                              className="mr-3 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#EFE9DF] text-[#5B574F] transition-colors hover:bg-[#E6DFD3] hover:text-[#262522]"
-                            >
-                              <Trash2 className="h-4 w-4" />
-                            </button>
+                          </div>
+
+                          {compare && isCompareExpanded && (
+                            <div className="ml-9 flex flex-wrap gap-1.5 rounded-xl border border-[#EFE9DF] bg-[#FAF7F2] p-2 text-[11px] tabular-nums">
+                              {compare.offers.map((offer, idx) => (
+                                <span
+                                  key={`${offer.banner}-${offer.brandName}`}
+                                  className={`rounded-md px-2 py-0.5 font-semibold ${
+                                    idx === 0
+                                      ? 'bg-[#E6EDE7] text-[#2F4234]'
+                                      : 'bg-[#FFFFFF] text-[#5B574F] border border-[#E6DFD3]'
+                                  }`}
+                                >
+                                  {offer.banner}: ${offer.salePrice.toFixed(2)} (
+                                  {offer.exactSizeWeight})
+                                </span>
+                              ))}
+                            </div>
                           )}
                         </li>
                       );

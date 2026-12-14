@@ -1128,5 +1128,775 @@
     "regularPrice": 3.49,
     "salePrice": 1.99,
     "validDates": "Thu Dec 10 – Wed Dec 16, 2026"
+  },
+  {
+    "id": "deal-onions-gt",
+    "stapleId": "yellow-onions",
+    "banner": "Giant Tiger",
+    "brandName": "Ontario Grown",
+    "exactSizeWeight": "3 lb bag",
+    "regularPrice": 3.49,
+    "salePrice": 1.77,
+    "validDates": "Thu Dec 10 – Wed Dec 16, 2026"
+  },
+  {
+    "id": "deal-potatoes-gt",
+    "stapleId": "russet-potatoes",
+    "banner": "Giant Tiger",
+    "brandName": "Ontario Grown",
+    "exactSizeWeight": "5 lb bag",
+    "regularPrice": 4.99,
+    "salePrice": 2.47,
+    "validDates": "Thu Dec 10 – Wed Dec 16, 2026"
+  },
+  {
+    "id": "deal-eggs-sdm",
+    "stapleId": "eggs",
+    "banner": "Shoppers Drug Mart",
+    "brandName": "Burnbrae Farms",
+    "exactSizeWeight": "1 dozen",
+    "regularPrice": 4.49,
+    "salePrice": 3.29,
+    "validDates": "Thu Dec 10 – Wed Dec 16, 2026"
+  },
+  {
+    "id": "deal-butter-sdm",
+    "stapleId": "butter",
+    "banner": "Shoppers Drug Mart",
+    "brandName": "Lactantia",
+    "exactSizeWeight": "454 g block",
+    "regularPrice": 7.69,
+    "salePrice": 4.99,
+    "validDates": "Thu Dec 10 – Wed Dec 16, 2026"
+  },
+  {
+    "id": "deal-butter-gt",
+    "stapleId": "butter",
+    "banner": "Giant Tiger",
+    "brandName": "Lactantia",
+    "exactSizeWeight": "454 g block",
+    "regularPrice": 7.49,
+    "salePrice": 4.67,
+    "validDates": "Thu Dec 10 – Wed Dec 16, 2026"
+  },
+  {
+    "id": "deal-cheese-gt",
+    "stapleId": "cheddar-cheese",
+    "banner": "Giant Tiger",
+    "brandName": "Armstrong",
+    "exactSizeWeight": "400 g bar",
+    "regularPrice": 6.99,
+    "salePrice": 4.27,
+    "validDates": "Thu Dec 10 – Wed Dec 16, 2026"
+  },
+  {
+    "id": "deal-pasta-gt",
+    "stapleId": "spaghetti-pasta",
+    "banner": "Giant Tiger",
+    "brandName": "Barilla",
+    "exactSizeWeight": "900 g pack",
+    "regularPrice": 3.79,
+    "salePrice": 1.97,
+    "validDates": "Thu Dec 10 – Wed Dec 16, 2026"
+  },
+  {
+    "id": "deal-chips-sdm",
+    "stapleId": "tortilla-chips",
+    "banner": "Shoppers Drug Mart",
+    "brandName": "Tostitos",
+    "exactSizeWeight": "275 g bag",
+    "regularPrice": 4.99,
+    "salePrice": 2.99,
+    "validDates": "Thu Dec 10 – Wed Dec 16, 2026"
+  },
+  {
+    "id": "deal-chips-gt",
+    "stapleId": "tortilla-chips",
+    "banner": "Giant Tiger",
+    "brandName": "Tostitos",
+    "exactSizeWeight": "275 g bag",
+    "regularPrice": 4.77,
+    "salePrice": 2.87,
+    "validDates": "Thu Dec 10 – Wed Dec 16, 2026"
+  },
+  {
+    "id": "deal-tp-nf",
+    "stapleId": "toilet-paper",
+    "banner": "No Frills",
+    "brandName": "Royale",
+    "exactSizeWeight": "12-roll pack",
+    "regularPrice": 12.99,
+    "salePrice": 7.99,
+    "validDates": "Thu Dec 10 – Wed Dec 16, 2026"
+  },
+  {
+    "id": "deal-tp-fc",
+    "stapleId": "toilet-paper",
+    "banner": "FreshCo",
+    "brandName": "Royale",
+    "exactSizeWeight": "12-roll pack",
+    "regularPrice": 12.99,
+    "salePrice": 7.49,
+    "validDates": "Thu Dec 10 – Wed Dec 16, 2026"
+  },
+  {
+    "id": "deal-tp-fb",
+    "stapleId": "toilet-paper",
+    "banner": "Food Basics",
+    "brandName": "Royale",
+    "exactSizeWeight": "12-roll pack",
+    "regularPrice": 12.79,
+    "salePrice": 7.77,
+    "validDates": "Thu Dec 10 – Wed Dec 16, 2026"
+  },
+  {
+    "id": "deal-tp-wm",
+    "stapleId": "toilet-paper",
+    "banner": "Walmart",
+    "brandName": "Royale",
+    "exactSizeWeight": "12-roll pack",
+    "regularPrice": 12.97,
+    "salePrice": 6.97,
+    "validDates": "Thu Dec 10 – Wed Dec 16, 2026"
+  },
+  {
+    "id": "deal-tp-gt",
+    "stapleId": "toilet-paper",
+    "banner": "Giant Tiger",
+    "brandName": "Royale",
+    "exactSizeWeight": "12-roll pack",
+    "regularPrice": 12.99,
+    "salePrice": 6.47,
+    "validDates": "Thu Dec 10 – Wed Dec 16, 2026"
+  },
+  {
+    "id": "deal-tp-sdm",
+    "stapleId": "toilet-paper",
+    "banner": "Shoppers Drug Mart",
+    "brandName": "Royale",
+    "exactSizeWeight": "12-roll pack",
+    "regularPrice": 13.49,
+    "salePrice": 6.99,
+    "validDates": "Thu Dec 10 – Wed Dec 16, 2026"
+  },
+  {
+    "id": "deal-pt-nf",
+    "stapleId": "paper-towels",
+    "banner": "No Frills",
+    "brandName": "SpongeTowels",
+    "exactSizeWeight": "6-roll pack",
+    "regularPrice": 10.99,
+    "salePrice": 6.99,
+    "validDates": "Thu Dec 10 – Wed Dec 16, 2026"
+  },
+  {
+    "id": "deal-pt-fc",
+    "stapleId": "paper-towels",
+    "banner": "FreshCo",
+    "brandName": "SpongeTowels",
+    "exactSizeWeight": "6-roll pack",
+    "regularPrice": 10.99,
+    "salePrice": 6.49,
+    "validDates": "Thu Dec 10 – Wed Dec 16, 2026"
+  },
+  {
+    "id": "deal-pt-wm",
+    "stapleId": "paper-towels",
+    "banner": "Walmart",
+    "brandName": "SpongeTowels",
+    "exactSizeWeight": "6-roll pack",
+    "regularPrice": 10.97,
+    "salePrice": 5.97,
+    "validDates": "Thu Dec 10 – Wed Dec 16, 2026"
+  },
+  {
+    "id": "deal-pt-gt",
+    "stapleId": "paper-towels",
+    "banner": "Giant Tiger",
+    "brandName": "SpongeTowels",
+    "exactSizeWeight": "6-roll pack",
+    "regularPrice": 10.99,
+    "salePrice": 5.77,
+    "validDates": "Thu Dec 10 – Wed Dec 16, 2026"
+  },
+  {
+    "id": "deal-pt-sdm",
+    "stapleId": "paper-towels",
+    "banner": "Shoppers Drug Mart",
+    "brandName": "SpongeTowels",
+    "exactSizeWeight": "6-roll pack",
+    "regularPrice": 11.49,
+    "salePrice": 6.49,
+    "validDates": "Thu Dec 10 – Wed Dec 16, 2026"
+  },
+  {
+    "id": "deal-tissue-nf",
+    "stapleId": "facial-tissue",
+    "banner": "No Frills",
+    "brandName": "Scotties",
+    "exactSizeWeight": "6-box bundle",
+    "regularPrice": 9.49,
+    "salePrice": 5.99,
+    "validDates": "Thu Dec 10 – Wed Dec 16, 2026"
+  },
+  {
+    "id": "deal-tissue-wm",
+    "stapleId": "facial-tissue",
+    "banner": "Walmart",
+    "brandName": "Scotties",
+    "exactSizeWeight": "6-box bundle",
+    "regularPrice": 9.47,
+    "salePrice": 5.47,
+    "validDates": "Thu Dec 10 – Wed Dec 16, 2026"
+  },
+  {
+    "id": "deal-tissue-sdm",
+    "stapleId": "facial-tissue",
+    "banner": "Shoppers Drug Mart",
+    "brandName": "Scotties",
+    "exactSizeWeight": "6-box bundle",
+    "regularPrice": 9.99,
+    "salePrice": 4.99,
+    "validDates": "Thu Dec 10 – Wed Dec 16, 2026"
+  },
+  {
+    "id": "deal-tissue-gt",
+    "stapleId": "facial-tissue",
+    "banner": "Giant Tiger",
+    "brandName": "Scotties",
+    "exactSizeWeight": "6-box bundle",
+    "regularPrice": 9.49,
+    "salePrice": 5.27,
+    "validDates": "Thu Dec 10 – Wed Dec 16, 2026"
+  },
+  {
+    "id": "deal-toothpaste-nf",
+    "stapleId": "toothpaste",
+    "banner": "No Frills",
+    "brandName": "Colgate",
+    "exactSizeWeight": "120 mL tube",
+    "regularPrice": 3.49,
+    "salePrice": 1.99,
+    "validDates": "Thu Dec 10 – Wed Dec 16, 2026"
+  },
+  {
+    "id": "deal-toothpaste-wm",
+    "stapleId": "toothpaste",
+    "banner": "Walmart",
+    "brandName": "Colgate",
+    "exactSizeWeight": "120 mL tube",
+    "regularPrice": 3.47,
+    "salePrice": 1.47,
+    "validDates": "Thu Dec 10 – Wed Dec 16, 2026"
+  },
+  {
+    "id": "deal-toothpaste-sdm",
+    "stapleId": "toothpaste",
+    "banner": "Shoppers Drug Mart",
+    "brandName": "Colgate",
+    "exactSizeWeight": "120 mL tube",
+    "regularPrice": 3.79,
+    "salePrice": 1.29,
+    "validDates": "Thu Dec 10 – Wed Dec 16, 2026"
+  },
+  {
+    "id": "deal-toothpaste-gt",
+    "stapleId": "toothpaste",
+    "banner": "Giant Tiger",
+    "brandName": "Colgate",
+    "exactSizeWeight": "120 mL tube",
+    "regularPrice": 3.49,
+    "salePrice": 1.49,
+    "validDates": "Thu Dec 10 – Wed Dec 16, 2026"
+  },
+  {
+    "id": "deal-shampoo-nf",
+    "stapleId": "shampoo",
+    "banner": "No Frills",
+    "brandName": "Dove",
+    "exactSizeWeight": "400 mL bottle",
+    "regularPrice": 6.49,
+    "salePrice": 4.49,
+    "validDates": "Thu Dec 10 – Wed Dec 16, 2026"
+  },
+  {
+    "id": "deal-shampoo-wm",
+    "stapleId": "shampoo",
+    "banner": "Walmart",
+    "brandName": "Dove",
+    "exactSizeWeight": "400 mL bottle",
+    "regularPrice": 6.47,
+    "salePrice": 3.97,
+    "validDates": "Thu Dec 10 – Wed Dec 16, 2026"
+  },
+  {
+    "id": "deal-shampoo-sdm",
+    "stapleId": "shampoo",
+    "banner": "Shoppers Drug Mart",
+    "brandName": "Dove",
+    "exactSizeWeight": "400 mL bottle",
+    "regularPrice": 6.99,
+    "salePrice": 3.99,
+    "validDates": "Thu Dec 10 – Wed Dec 16, 2026"
+  },
+  {
+    "id": "deal-soap-nf",
+    "stapleId": "bar-soap",
+    "banner": "No Frills",
+    "brandName": "Dove",
+    "exactSizeWeight": "4-bar pack",
+    "regularPrice": 6.99,
+    "salePrice": 4.99,
+    "validDates": "Thu Dec 10 – Wed Dec 16, 2026"
+  },
+  {
+    "id": "deal-soap-fc",
+    "stapleId": "bar-soap",
+    "banner": "FreshCo",
+    "brandName": "Dove",
+    "exactSizeWeight": "4-bar pack",
+    "regularPrice": 6.99,
+    "salePrice": 4.49,
+    "validDates": "Thu Dec 10 – Wed Dec 16, 2026"
+  },
+  {
+    "id": "deal-soap-gt",
+    "stapleId": "bar-soap",
+    "banner": "Giant Tiger",
+    "brandName": "Dove",
+    "exactSizeWeight": "4-bar pack",
+    "regularPrice": 6.99,
+    "salePrice": 4.27,
+    "validDates": "Thu Dec 10 – Wed Dec 16, 2026"
+  },
+  {
+    "id": "deal-soap-sdm",
+    "stapleId": "bar-soap",
+    "banner": "Shoppers Drug Mart",
+    "brandName": "Dove",
+    "exactSizeWeight": "4-bar pack",
+    "regularPrice": 7.29,
+    "salePrice": 3.99,
+    "validDates": "Thu Dec 10 – Wed Dec 16, 2026"
+  },
+  {
+    "id": "deal-deo-wm",
+    "stapleId": "deodorant",
+    "banner": "Walmart",
+    "brandName": "Degree",
+    "exactSizeWeight": "74 g stick",
+    "regularPrice": 5.47,
+    "salePrice": 3.47,
+    "validDates": "Thu Dec 10 – Wed Dec 16, 2026"
+  },
+  {
+    "id": "deal-deo-sdm",
+    "stapleId": "deodorant",
+    "banner": "Shoppers Drug Mart",
+    "brandName": "Degree",
+    "exactSizeWeight": "74 g stick",
+    "regularPrice": 5.99,
+    "salePrice": 3.29,
+    "validDates": "Thu Dec 10 – Wed Dec 16, 2026"
+  },
+  {
+    "id": "deal-dishsoap-nf",
+    "stapleId": "dish-soap",
+    "banner": "No Frills",
+    "brandName": "Dawn",
+    "exactSizeWeight": "740 mL bottle",
+    "regularPrice": 4.29,
+    "salePrice": 2.99,
+    "validDates": "Thu Dec 10 – Wed Dec 16, 2026"
+  },
+  {
+    "id": "deal-dishsoap-fc",
+    "stapleId": "dish-soap",
+    "banner": "FreshCo",
+    "brandName": "Dawn",
+    "exactSizeWeight": "740 mL bottle",
+    "regularPrice": 4.29,
+    "salePrice": 2.79,
+    "validDates": "Thu Dec 10 – Wed Dec 16, 2026"
+  },
+  {
+    "id": "deal-dishsoap-fb",
+    "stapleId": "dish-soap",
+    "banner": "Food Basics",
+    "brandName": "Dawn",
+    "exactSizeWeight": "740 mL bottle",
+    "regularPrice": 4.19,
+    "salePrice": 2.49,
+    "validDates": "Thu Dec 10 – Wed Dec 16, 2026"
+  },
+  {
+    "id": "deal-dishsoap-wm",
+    "stapleId": "dish-soap",
+    "banner": "Walmart",
+    "brandName": "Dawn",
+    "exactSizeWeight": "740 mL bottle",
+    "regularPrice": 4.27,
+    "salePrice": 2.47,
+    "validDates": "Thu Dec 10 – Wed Dec 16, 2026"
+  },
+  {
+    "id": "deal-dishsoap-gt",
+    "stapleId": "dish-soap",
+    "banner": "Giant Tiger",
+    "brandName": "Dawn",
+    "exactSizeWeight": "740 mL bottle",
+    "regularPrice": 4.29,
+    "salePrice": 2.27,
+    "validDates": "Thu Dec 10 – Wed Dec 16, 2026"
+  },
+  {
+    "id": "deal-dishsoap-sdm",
+    "stapleId": "dish-soap",
+    "banner": "Shoppers Drug Mart",
+    "brandName": "Dawn",
+    "exactSizeWeight": "740 mL bottle",
+    "regularPrice": 4.49,
+    "salePrice": 2.99,
+    "validDates": "Thu Dec 10 – Wed Dec 16, 2026"
+  },
+  {
+    "id": "deal-laundry-nf",
+    "stapleId": "laundry-detergent",
+    "banner": "No Frills",
+    "brandName": "Tide",
+    "exactSizeWeight": "2.7 L jug",
+    "regularPrice": 16.99,
+    "salePrice": 10.99,
+    "validDates": "Thu Dec 10 – Wed Dec 16, 2026"
+  },
+  {
+    "id": "deal-laundry-fc",
+    "stapleId": "laundry-detergent",
+    "banner": "FreshCo",
+    "brandName": "Tide",
+    "exactSizeWeight": "2.7 L jug",
+    "regularPrice": 16.99,
+    "salePrice": 9.99,
+    "validDates": "Thu Dec 10 – Wed Dec 16, 2026"
+  },
+  {
+    "id": "deal-laundry-fb",
+    "stapleId": "laundry-detergent",
+    "banner": "Food Basics",
+    "brandName": "Tide",
+    "exactSizeWeight": "2.7 L jug",
+    "regularPrice": 16.49,
+    "salePrice": 10.49,
+    "validDates": "Thu Dec 10 – Wed Dec 16, 2026"
+  },
+  {
+    "id": "deal-laundry-wm",
+    "stapleId": "laundry-detergent",
+    "banner": "Walmart",
+    "brandName": "Tide",
+    "exactSizeWeight": "2.7 L jug",
+    "regularPrice": 16.97,
+    "salePrice": 9.47,
+    "validDates": "Thu Dec 10 – Wed Dec 16, 2026"
+  },
+  {
+    "id": "deal-laundry-gt",
+    "stapleId": "laundry-detergent",
+    "banner": "Giant Tiger",
+    "brandName": "Tide",
+    "exactSizeWeight": "2.7 L jug",
+    "regularPrice": 16.99,
+    "salePrice": 8.97,
+    "validDates": "Thu Dec 10 – Wed Dec 16, 2026"
+  },
+  {
+    "id": "deal-laundry-sdm",
+    "stapleId": "laundry-detergent",
+    "banner": "Shoppers Drug Mart",
+    "brandName": "Tide",
+    "exactSizeWeight": "2.7 L jug",
+    "regularPrice": 17.99,
+    "salePrice": 9.99,
+    "validDates": "Thu Dec 10 – Wed Dec 16, 2026"
+  },
+  {
+    "id": "deal-dishtabs-nf",
+    "stapleId": "dishwasher-tabs",
+    "banner": "No Frills",
+    "brandName": "Cascade",
+    "exactSizeWeight": "32-count tub",
+    "regularPrice": 13.99,
+    "salePrice": 8.99,
+    "validDates": "Thu Dec 10 – Wed Dec 16, 2026"
+  },
+  {
+    "id": "deal-dishtabs-wm",
+    "stapleId": "dishwasher-tabs",
+    "banner": "Walmart",
+    "brandName": "Cascade",
+    "exactSizeWeight": "32-count tub",
+    "regularPrice": 13.97,
+    "salePrice": 7.97,
+    "validDates": "Thu Dec 10 – Wed Dec 16, 2026"
+  },
+  {
+    "id": "deal-dishtabs-gt",
+    "stapleId": "dishwasher-tabs",
+    "banner": "Giant Tiger",
+    "brandName": "Cascade",
+    "exactSizeWeight": "32-count tub",
+    "regularPrice": 13.99,
+    "salePrice": 8.47,
+    "validDates": "Thu Dec 10 – Wed Dec 16, 2026"
+  },
+  {
+    "id": "deal-cleaner-nf",
+    "stapleId": "all-purpose-cleaner",
+    "banner": "No Frills",
+    "brandName": "Lysol",
+    "exactSizeWeight": "946 mL spray",
+    "regularPrice": 5.49,
+    "salePrice": 3.99,
+    "validDates": "Thu Dec 10 – Wed Dec 16, 2026"
+  },
+  {
+    "id": "deal-cleaner-fc",
+    "stapleId": "all-purpose-cleaner",
+    "banner": "FreshCo",
+    "brandName": "Lysol",
+    "exactSizeWeight": "946 mL spray",
+    "regularPrice": 5.49,
+    "salePrice": 3.49,
+    "validDates": "Thu Dec 10 – Wed Dec 16, 2026"
+  },
+  {
+    "id": "deal-cleaner-gt",
+    "stapleId": "all-purpose-cleaner",
+    "banner": "Giant Tiger",
+    "brandName": "Lysol",
+    "exactSizeWeight": "946 mL spray",
+    "regularPrice": 5.49,
+    "salePrice": 3.27,
+    "validDates": "Thu Dec 10 – Wed Dec 16, 2026"
+  },
+  {
+    "id": "deal-sponges-wm",
+    "stapleId": "kitchen-sponges",
+    "banner": "Walmart",
+    "brandName": "Scotch-Brite",
+    "exactSizeWeight": "4-pack",
+    "regularPrice": 4.97,
+    "salePrice": 3.47,
+    "validDates": "Thu Dec 10 – Wed Dec 16, 2026"
+  },
+  {
+    "id": "deal-sponges-gt",
+    "stapleId": "kitchen-sponges",
+    "banner": "Giant Tiger",
+    "brandName": "Scotch-Brite",
+    "exactSizeWeight": "4-pack",
+    "regularPrice": 4.99,
+    "salePrice": 3.27,
+    "validDates": "Thu Dec 10 – Wed Dec 16, 2026"
+  },
+  {
+    "id": "deal-dryer-nf",
+    "stapleId": "dryer-sheets",
+    "banner": "No Frills",
+    "brandName": "Bounce",
+    "exactSizeWeight": "80-count box",
+    "regularPrice": 6.49,
+    "salePrice": 4.49,
+    "validDates": "Thu Dec 10 – Wed Dec 16, 2026"
+  },
+  {
+    "id": "deal-dryer-wm",
+    "stapleId": "dryer-sheets",
+    "banner": "Walmart",
+    "brandName": "Bounce",
+    "exactSizeWeight": "80-count box",
+    "regularPrice": 6.47,
+    "salePrice": 3.97,
+    "validDates": "Thu Dec 10 – Wed Dec 16, 2026"
+  },
+  {
+    "id": "deal-wipes-nf",
+    "stapleId": "disinfecting-wipes",
+    "banner": "No Frills",
+    "brandName": "Lysol",
+    "exactSizeWeight": "75-count canister",
+    "regularPrice": 6.49,
+    "salePrice": 4.49,
+    "validDates": "Thu Dec 10 – Wed Dec 16, 2026"
+  },
+  {
+    "id": "deal-wipes-sdm",
+    "stapleId": "disinfecting-wipes",
+    "banner": "Shoppers Drug Mart",
+    "brandName": "Lysol",
+    "exactSizeWeight": "75-count canister",
+    "regularPrice": 6.99,
+    "salePrice": 3.99,
+    "validDates": "Thu Dec 10 – Wed Dec 16, 2026"
+  },
+  {
+    "id": "deal-garbage-nf",
+    "stapleId": "garbage-bags",
+    "banner": "No Frills",
+    "brandName": "Glad",
+    "exactSizeWeight": "40-count box",
+    "regularPrice": 11.49,
+    "salePrice": 7.99,
+    "validDates": "Thu Dec 10 – Wed Dec 16, 2026"
+  },
+  {
+    "id": "deal-garbage-fb",
+    "stapleId": "garbage-bags",
+    "banner": "Food Basics",
+    "brandName": "Glad",
+    "exactSizeWeight": "40-count box",
+    "regularPrice": 11.29,
+    "salePrice": 7.49,
+    "validDates": "Thu Dec 10 – Wed Dec 16, 2026"
+  },
+  {
+    "id": "deal-garbage-wm",
+    "stapleId": "garbage-bags",
+    "banner": "Walmart",
+    "brandName": "Glad",
+    "exactSizeWeight": "40-count box",
+    "regularPrice": 11.47,
+    "salePrice": 6.97,
+    "validDates": "Thu Dec 10 – Wed Dec 16, 2026"
+  },
+  {
+    "id": "deal-garbage-gt",
+    "stapleId": "garbage-bags",
+    "banner": "Giant Tiger",
+    "brandName": "Glad",
+    "exactSizeWeight": "40-count box",
+    "regularPrice": 11.49,
+    "salePrice": 6.88,
+    "validDates": "Thu Dec 10 – Wed Dec 16, 2026"
+  },
+  {
+    "id": "deal-freezerbags-nf",
+    "stapleId": "freezer-bags",
+    "banner": "No Frills",
+    "brandName": "Ziploc",
+    "exactSizeWeight": "40-count box",
+    "regularPrice": 6.99,
+    "salePrice": 4.99,
+    "validDates": "Thu Dec 10 – Wed Dec 16, 2026"
+  },
+  {
+    "id": "deal-freezerbags-wm",
+    "stapleId": "freezer-bags",
+    "banner": "Walmart",
+    "brandName": "Ziploc",
+    "exactSizeWeight": "40-count box",
+    "regularPrice": 6.97,
+    "salePrice": 4.47,
+    "validDates": "Thu Dec 10 – Wed Dec 16, 2026"
+  },
+  {
+    "id": "deal-foil-fc",
+    "stapleId": "aluminum-foil",
+    "banner": "FreshCo",
+    "brandName": "Alcan",
+    "exactSizeWeight": "37.5 sq ft roll",
+    "regularPrice": 5.49,
+    "salePrice": 3.49,
+    "validDates": "Thu Dec 10 – Wed Dec 16, 2026"
+  },
+  {
+    "id": "deal-foil-gt",
+    "stapleId": "aluminum-foil",
+    "banner": "Giant Tiger",
+    "brandName": "Alcan",
+    "exactSizeWeight": "37.5 sq ft roll",
+    "regularPrice": 5.49,
+    "salePrice": 3.27,
+    "validDates": "Thu Dec 10 – Wed Dec 16, 2026"
+  },
+  {
+    "id": "deal-petfood-nf",
+    "stapleId": "dry-pet-food",
+    "banner": "No Frills",
+    "brandName": "Purina",
+    "exactSizeWeight": "3.5 kg bag",
+    "regularPrice": 18.99,
+    "salePrice": 13.99,
+    "validDates": "Thu Dec 10 – Wed Dec 16, 2026"
+  },
+  {
+    "id": "deal-petfood-wm",
+    "stapleId": "dry-pet-food",
+    "banner": "Walmart",
+    "brandName": "Purina",
+    "exactSizeWeight": "3.5 kg bag",
+    "regularPrice": 18.97,
+    "salePrice": 12.97,
+    "validDates": "Thu Dec 10 – Wed Dec 16, 2026"
+  },
+  {
+    "id": "deal-petfood-gt",
+    "stapleId": "dry-pet-food",
+    "banner": "Giant Tiger",
+    "brandName": "Purina",
+    "exactSizeWeight": "3.5 kg bag",
+    "regularPrice": 18.99,
+    "salePrice": 12.47,
+    "validDates": "Thu Dec 10 – Wed Dec 16, 2026"
+  },
+  {
+    "id": "deal-litter-wm",
+    "stapleId": "cat-litter",
+    "banner": "Walmart",
+    "brandName": "Arm & Hammer",
+    "exactSizeWeight": "7 kg jug",
+    "regularPrice": 15.97,
+    "salePrice": 11.47,
+    "validDates": "Thu Dec 10 – Wed Dec 16, 2026"
+  },
+  {
+    "id": "deal-litter-gt",
+    "stapleId": "cat-litter",
+    "banner": "Giant Tiger",
+    "brandName": "Arm & Hammer",
+    "exactSizeWeight": "7 kg jug",
+    "regularPrice": 15.99,
+    "salePrice": 10.97,
+    "validDates": "Thu Dec 10 – Wed Dec 16, 2026"
+  },
+  {
+    "id": "deal-litter-sdm",
+    "stapleId": "cat-litter",
+    "banner": "Shoppers Drug Mart",
+    "brandName": "Arm & Hammer",
+    "exactSizeWeight": "7 kg jug",
+    "regularPrice": 16.49,
+    "salePrice": 11.99,
+    "validDates": "Thu Dec 10 – Wed Dec 16, 2026"
+  },
+  {
+    "id": "deal-batteries-wm",
+    "stapleId": "aa-batteries",
+    "banner": "Walmart",
+    "brandName": "Energizer",
+    "exactSizeWeight": "8-pack",
+    "regularPrice": 11.97,
+    "salePrice": 7.97,
+    "validDates": "Thu Dec 10 – Wed Dec 16, 2026"
+  },
+  {
+    "id": "deal-batteries-sdm",
+    "stapleId": "aa-batteries",
+    "banner": "Shoppers Drug Mart",
+    "brandName": "Energizer",
+    "exactSizeWeight": "8-pack",
+    "regularPrice": 12.49,
+    "salePrice": 7.49,
+    "validDates": "Thu Dec 10 – Wed Dec 16, 2026"
   }
 ]

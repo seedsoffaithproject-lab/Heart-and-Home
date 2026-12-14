@@ -1,6 +1,6 @@
 {
   "name": "Heart and Home",
-  "description": "Save money on Ontario groceries using what is already in your kitchen and weekly Thursday–Wednesday flyer deals across No Frills, FreshCo, Food Basics, and Walmart.",
+  "description": "Save money on Ontario groceries and household essentials using what is in your home, restock timers, and weekly flyer deals across No Frills, FreshCo, Food Basics, Walmart, Giant Tiger, and Shoppers Drug Mart.",
   "requestFramePermissions": [],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
 }

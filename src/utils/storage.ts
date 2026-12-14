@@ -8,6 +8,8 @@ export const ALL_BANNERS: StoreBanner[] = [
   'FreshCo',
   'Food Basics',
   'Walmart',
+  'Giant Tiger',
+  'Shoppers Drug Mart',
 ];
 
 function getTodayISO(): string {
@@ -35,11 +37,78 @@ export function getCurrentMonthKey(): string {
 export function createDefaultState(): AppState {
   return {
     pantry: {
-      'yellow-onions': { haveIt: true, useSoon: true, fromLastWeek: true },
-      carrots: { haveIt: true, useSoon: true, fromLastWeek: true },
-      garlic: { haveIt: true, useSoon: false, fromLastWeek: false },
-      'long-grain-rice': { haveIt: true, useSoon: false, fromLastWeek: false },
-      butter: { haveIt: true, useSoon: false, fromLastWeek: false },
+      'yellow-onions': {
+        haveIt: true,
+        useSoon: true,
+        fromLastWeek: true,
+        lastPurchasedDate: getDaysAgoISO(7),
+      },
+      carrots: {
+        haveIt: true,
+        useSoon: true,
+        fromLastWeek: true,
+        lastPurchasedDate: getDaysAgoISO(7),
+      },
+      garlic: {
+        haveIt: true,
+        useSoon: false,
+        fromLastWeek: false,
+        lastPurchasedDate: getDaysAgoISO(12),
+      },
+      'long-grain-rice': {
+        haveIt: true,
+        useSoon: false,
+        fromLastWeek: false,
+        lastPurchasedDate: getDaysAgoISO(14),
+      },
+      butter: {
+        haveIt: true,
+        useSoon: false,
+        fromLastWeek: false,
+        lastPurchasedDate: getDaysAgoISO(10),
+      },
+      'toilet-paper': {
+        haveIt: true,
+        useSoon: false,
+        fromLastWeek: false,
+        restockCycle: 'monthly',
+        lastPurchasedDate: getDaysAgoISO(28),
+      },
+      'dish-soap': {
+        haveIt: true,
+        useSoon: false,
+        fromLastWeek: false,
+        restockCycle: 'monthly',
+        lastPurchasedDate: getDaysAgoISO(29),
+      },
+      'laundry-detergent': {
+        haveIt: true,
+        useSoon: false,
+        fromLastWeek: false,
+        restockCycle: 'six_weeks',
+        lastPurchasedDate: getDaysAgoISO(40),
+      },
+      'paper-towels': {
+        haveIt: true,
+        useSoon: false,
+        fromLastWeek: false,
+        restockCycle: 'monthly',
+        lastPurchasedDate: getDaysAgoISO(27),
+      },
+      'dry-pet-food': {
+        haveIt: true,
+        useSoon: false,
+        fromLastWeek: false,
+        restockCycle: 'monthly',
+        lastPurchasedDate: getDaysAgoISO(12),
+      },
+      toothpaste: {
+        haveIt: true,
+        useSoon: false,
+        fromLastWeek: false,
+        restockCycle: 'six_weeks',
+        lastPurchasedDate: getDaysAgoISO(18),
+      },
     },
     cookedLeftovers: [
       {
@@ -54,10 +123,12 @@ export function createDefaultState(): AppState {
     useLeftoversNight: false,
     homeStore: 'No Frills',
     acceptedBannersByStore: {
-      'No Frills': ['FreshCo', 'Food Basics', 'Walmart'],
-      FreshCo: ['No Frills', 'Food Basics', 'Walmart'],
-      'Food Basics': ['No Frills', 'FreshCo', 'Walmart'],
-      Walmart: ['No Frills', 'FreshCo', 'Food Basics'],
+      'No Frills': ['FreshCo', 'Food Basics', 'Walmart', 'Giant Tiger', 'Shoppers Drug Mart'],
+      FreshCo: ['No Frills', 'Food Basics', 'Walmart', 'Giant Tiger', 'Shoppers Drug Mart'],
+      'Food Basics': ['No Frills', 'FreshCo', 'Walmart', 'Giant Tiger', 'Shoppers Drug Mart'],
+      Walmart: ['No Frills', 'FreshCo', 'Food Basics', 'Giant Tiger', 'Shoppers Drug Mart'],
+      'Giant Tiger': ['No Frills', 'FreshCo', 'Food Basics', 'Walmart', 'Shoppers Drug Mart'],
+      'Shoppers Drug Mart': ['No Frills', 'FreshCo', 'Food Basics', 'Walmart', 'Giant Tiger'],
     },
     budgetCap: 60,
     budgetCapActive: false,
@@ -119,6 +190,8 @@ export function createDefaultState(): AppState {
     customRecipes: [],
     favoriteRecipeIds: [],
     shoppingList: [],
+    autoQueueDueRestocks: true,
+    dismissedAutoQueueIds: [],
     dietaryRestrictions: [],
     avoidIngredients: [],
     specialDietaryNotes: '',
@@ -152,6 +225,13 @@ export function loadAppState(): AppState {
       delete migratedPantry['halal-chicken-breast'];
     }
 
+    // Seed baseline household restock cycles if migrating from a pre-household version
+    for (const seedKey of ['toilet-paper', 'dish-soap', 'laundry-detergent', 'paper-towels', 'dry-pet-food', 'toothpaste'] as const) {
+      if (!migratedPantry[seedKey] && defaults.pantry[seedKey]) {
+        migratedPantry[seedKey] = defaults.pantry[seedKey];
+      }
+    }
+
     return {
       ...defaults,
       ...parsed,
@@ -180,6 +260,13 @@ export function loadAppState(): AppState {
       customRecipes: Array.isArray(parsed.customRecipes) ? parsed.customRecipes : [],
       favoriteRecipeIds: Array.isArray(parsed.favoriteRecipeIds) ? parsed.favoriteRecipeIds : [],
       shoppingList: Array.isArray(parsed.shoppingList) ? parsed.shoppingList : [],
+      autoQueueDueRestocks:
+        typeof parsed.autoQueueDueRestocks === 'boolean'
+          ? parsed.autoQueueDueRestocks
+          : defaults.autoQueueDueRestocks,
+      dismissedAutoQueueIds: Array.isArray(parsed.dismissedAutoQueueIds)
+        ? parsed.dismissedAutoQueueIds
+        : [],
       dietaryRestrictions: Array.isArray(parsed.dietaryRestrictions)
         ? parsed.dietaryRestrictions
         : [],

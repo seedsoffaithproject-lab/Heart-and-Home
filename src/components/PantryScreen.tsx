@@ -1,23 +1,48 @@
 import {
   ArrowRight,
+  BellRing,
   Check,
   Clock,
   Plus,
   Search,
   ShoppingCart,
+  Tag,
   Trash2,
   Utensils,
 } from 'lucide-react';
 import React, { useMemo, useState } from 'react';
-import type { Aisle, AppState, CookedLeftover, Staple } from '../types';
-import { AISLE_ORDER, RECIPES, STAPLES } from '../utils/planner';
+import type {
+  Aisle,
+  AppState,
+  CookedLeftover,
+  RestockCycle,
+  Staple,
+} from '../types';
+import {
+  AISLE_ORDER,
+  FOOD_AISLES,
+  getActiveDeals,
+  getDaysUntilRestock,
+  getEffectiveRestockCycle,
+  getStockUpDeal,
+  HOUSEHOLD_AISLES,
+  isHouseholdAisle,
+  isRestockDueWithinDays,
+  RECIPES,
+  RESTOCK_CYCLE_OPTIONS,
+  STAPLES,
+} from '../utils/planner';
 import { daysSinceDate, getTodayDateInput } from '../utils/storage';
+
+type CategoryFilter = 'All' | 'Food' | 'Household Essentials';
 
 interface PantryScreenProps {
   state: AppState;
   lastWeekDishSuggestions: string[];
   onToggleHaveIt: (stapleId: string) => void;
   onToggleUseSoon: (stapleId: string) => void;
+  onChangeRestockCycle: (stapleId: string, cycle: RestockCycle) => void;
+  onToggleAutoQueueDueRestocks: () => void;
   onToggleShoppingStaple: (staple: Staple) => void;
   onOpenShoppingList: () => void;
   onAddCustomStaple: (
@@ -38,6 +63,8 @@ export const PantryScreen: React.FC<PantryScreenProps> = ({
   lastWeekDishSuggestions,
   onToggleHaveIt,
   onToggleUseSoon,
+  onChangeRestockCycle,
+  onToggleAutoQueueDueRestocks,
   onToggleShoppingStaple,
   onOpenShoppingList,
   onAddCustomStaple,
@@ -51,12 +78,15 @@ export const PantryScreen: React.FC<PantryScreenProps> = ({
   const [portionsInput, setPortionsInput] = useState<1 | 2 | 3 | 4>(2);
   const [madeOnInput, setMadeOnInput] = useState(getTodayDateInput);
   const [searchQuery, setSearchQuery] = useState('');
+  const [categoryFilter, setCategoryFilter] = useState<CategoryFilter>('All');
   const [selectedAisle, setSelectedAisle] = useState<Aisle | 'All'>('All');
   const [showCustomForm, setShowCustomForm] = useState(false);
   const [customName, setCustomName] = useState('');
   const [customAisle, setCustomAisle] = useState<Aisle>('Dry Goods');
   const [customSize, setCustomSize] = useState('');
   const [customUseSoon, setCustomUseSoon] = useState(false);
+
+  const activeDeals = useMemo(() => getActiveDeals(state), [state]);
 
   const quickAddChips = useMemo(() => {
     const base =
@@ -82,6 +112,29 @@ export const PantryScreen: React.FC<PantryScreenProps> = ({
     () => [...(state.customStaples ?? []), ...STAPLES],
     [state.customStaples]
   );
+
+  const handleCategoryChange = (next: CategoryFilter) => {
+    setCategoryFilter(next);
+    if (
+      next === 'Food' &&
+      selectedAisle !== 'All' &&
+      isHouseholdAisle(selectedAisle)
+    ) {
+      setSelectedAisle('All');
+    } else if (
+      next === 'Household Essentials' &&
+      selectedAisle !== 'All' &&
+      !isHouseholdAisle(selectedAisle)
+    ) {
+      setSelectedAisle('All');
+    }
+  };
+
+  const visibleAislesForCategory = useMemo(() => {
+    if (categoryFilter === 'Food') return FOOD_AISLES;
+    if (categoryFilter === 'Household Essentials') return HOUSEHOLD_AISLES;
+    return AISLE_ORDER;
+  }, [categoryFilter]);
 
   const handleAddCustomStapleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -112,9 +165,25 @@ export const PantryScreen: React.FC<PantryScreenProps> = ({
     [allStaples, state.pantry]
   );
 
-  const shoppingListIds = useMemo(
-    () => new Set((state.shoppingList ?? []).map((item) => item.id)),
-    [state.shoppingList]
+  const dueRestockCount = useMemo(
+    () =>
+      allStaples.filter((s) =>
+        isRestockDueWithinDays(s, state.pantry[s.id], 3)
+      ).length,
+    [allStaples, state.pantry]
+  );
+
+  const shoppingListStapleIds = useMemo(() => {
+    const ids = new Set<string>();
+    for (const item of state.shoppingList ?? []) {
+      if (item.stapleId) ids.add(item.stapleId);
+    }
+    return ids;
+  }, [state.shoppingList]);
+
+  const dismissedAutoQueueSet = useMemo(
+    () => new Set(state.dismissedAutoQueueIds ?? []),
+    [state.dismissedAutoQueueIds]
   );
 
   const filteredByAisle = useMemo(() => {
@@ -125,8 +194,14 @@ export const PantryScreen: React.FC<PantryScreenProps> = ({
       Dairy: [],
       'Dry Goods': [],
       Frozen: [],
+      'Cleaning & Laundry': [],
+      'Toiletries & Paper': [],
+      'Household & Pet': [],
     };
     for (const staple of allStaples) {
+      const household = isHouseholdAisle(staple.aisle);
+      if (categoryFilter === 'Food' && household) continue;
+      if (categoryFilter === 'Household Essentials' && !household) continue;
       if (selectedAisle !== 'All' && staple.aisle !== selectedAisle) continue;
       if (
         q &&
@@ -138,7 +213,7 @@ export const PantryScreen: React.FC<PantryScreenProps> = ({
       groups[staple.aisle].push(staple);
     }
     return groups;
-  }, [allStaples, searchQuery, selectedAisle]);
+  }, [allStaples, categoryFilter, searchQuery, selectedAisle]);
 
   const renderLeftoverAge = (item: CookedLeftover) => {
     const days = daysSinceDate(item.madeOn);
@@ -339,7 +414,7 @@ export const PantryScreen: React.FC<PantryScreenProps> = ({
         )}
       </section>
 
-      {/* Pantry Staples Checklist */}
+      {/* Pantry & Household Staples Checklist */}
       <section aria-labelledby="staples-heading" className="space-y-4">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
           <div>
@@ -347,10 +422,11 @@ export const PantryScreen: React.FC<PantryScreenProps> = ({
               id="staples-heading"
               className="font-display text-lg font-semibold text-[#262522]"
             >
-              Kitchen Staples Checklist
+              Pantry &amp; Household Essentials
             </h2>
             <p className="text-xs text-[#5B574F] tabular-nums">
-              {haveCount} of {allStaples.length} in kitchen · {useSoonCount} flagged Use soon
+              {haveCount} of {allStaples.length} stocked · {useSoonCount} Use soon ·{' '}
+              {dueRestockCount} due within 3 days
             </p>
           </div>
 
@@ -364,8 +440,8 @@ export const PantryScreen: React.FC<PantryScreenProps> = ({
                 type="search"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Find a staple..."
-                aria-label="Filter kitchen staples"
+                placeholder="Find food or household item..."
+                aria-label="Filter pantry and household staples"
                 className="min-h-[44px] w-full rounded-xl border border-[#E6DFD3] bg-[#FFFFFF] pl-9 pr-3 text-sm text-[#262522] placeholder:text-[#5B574F] focus:border-[#5E7563] focus:outline-none"
               />
             </div>
@@ -381,26 +457,52 @@ export const PantryScreen: React.FC<PantryScreenProps> = ({
           </div>
         </div>
 
-        {state.shoppingList.length > 0 && (
-          <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-[#E6DFD3] bg-[#E6EDE7] px-4 py-2.5">
-            <p className="inline-flex items-center gap-2 text-xs font-semibold text-[#2F4234]">
-              <ShoppingCart className="h-4 w-4 shrink-0" aria-hidden="true" />
-              <span>
-                {state.shoppingList.length}{' '}
-                {state.shoppingList.length === 1 ? 'item' : 'items'} in your
-                Shopping List
-              </span>
-            </p>
+        {/* Auto-queue due restock bar & Shop List link */}
+        <div className="flex flex-wrap items-center justify-between gap-2.5 rounded-2xl border border-[#E6DFD3] bg-[#FFFFFF] px-4 py-3 shadow-[0_1px_2px_rgba(38,37,34,0.04)]">
+          <div className="flex items-center gap-2">
+            <BellRing className="h-4 w-4 shrink-0 text-[#5E7563]" aria-hidden="true" />
+            <div>
+              <p className="text-xs font-semibold text-[#262522]">
+                Restock Cycle Tracker ({dueRestockCount} due within 3 days)
+              </p>
+              <p className="text-[11px] text-[#5B574F]">
+                Monthly &amp; 6-week staples on sale also show a sage Stock-up deal! badge.
+              </p>
+            </div>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2">
             <button
               type="button"
-              onClick={onOpenShoppingList}
-              className="inline-flex min-h-[34px] items-center gap-1 rounded-xl bg-[#FFFFFF] px-3 text-xs font-semibold text-[#2F4234] transition-colors hover:bg-[#FAF7F2]"
+              onClick={onToggleAutoQueueDueRestocks}
+              aria-pressed={state.autoQueueDueRestocks}
+              className={`inline-flex min-h-[36px] items-center gap-1.5 rounded-xl px-3 text-xs font-semibold transition-colors whitespace-nowrap ${
+                state.autoQueueDueRestocks
+                  ? 'bg-[#5E7563] text-white hover:bg-[#4B5F50]'
+                  : 'bg-[#EFE9DF] text-[#262522] hover:bg-[#E6DFD3]'
+              }`}
             >
-              <span>Open Shopping List</span>
-              <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+              {state.autoQueueDueRestocks && (
+                <Check className="h-3.5 w-3.5" aria-hidden="true" />
+              )}
+              <span>
+                Auto-queue due items: {state.autoQueueDueRestocks ? 'On' : 'Off'}
+              </span>
             </button>
+
+            {state.shoppingList.length > 0 && (
+              <button
+                type="button"
+                onClick={onOpenShoppingList}
+                className="inline-flex min-h-[36px] items-center gap-1 rounded-xl bg-[#E6EDE7] px-3 text-xs font-semibold text-[#2F4234] transition-colors hover:bg-[#D7E3D9]"
+              >
+                <ShoppingCart className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                <span>Shop List ({state.shoppingList.length})</span>
+                <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+              </button>
+            )}
           </div>
-        )}
+        </div>
 
         {showCustomForm && (
           <form
@@ -411,7 +513,7 @@ export const PantryScreen: React.FC<PantryScreenProps> = ({
               type="text"
               value={customName}
               onChange={(e) => setCustomName(e.target.value)}
-              placeholder="Item name (e.g. Olive Oil, Fresh Cilantro)"
+              placeholder="Item name (e.g. Olive Oil, Dryer Balls)"
               aria-label="Custom pantry item name"
               className="min-h-[44px] rounded-xl border border-[#E6DFD3] bg-[#EFE9DF] px-3.5 text-sm text-[#262522] placeholder:text-[#5B574F] focus:border-[#5E7563] focus:bg-[#FFFFFF] focus:outline-none sm:col-span-4"
             />
@@ -456,13 +558,39 @@ export const PantryScreen: React.FC<PantryScreenProps> = ({
           </form>
         )}
 
+        {/* Top-level Category Filter Chips: All / Food / Household Essentials */}
+        <div className="flex flex-wrap items-center gap-2">
+          <div
+            className="inline-flex items-center rounded-xl bg-[#EFE9DF] p-1"
+            role="tablist"
+            aria-label="Filter by Food or Household Essentials"
+          >
+            {(['All', 'Food', 'Household Essentials'] as const).map((cat) => (
+              <button
+                key={cat}
+                type="button"
+                role="tab"
+                aria-selected={categoryFilter === cat}
+                onClick={() => handleCategoryChange(cat)}
+                className={`min-h-[36px] rounded-lg px-3.5 text-xs font-semibold transition-colors whitespace-nowrap ${
+                  categoryFilter === cat
+                    ? 'bg-[#FFFFFF] text-[#262522] shadow-xs'
+                    : 'text-[#5B574F] hover:text-[#262522]'
+                }`}
+              >
+                {cat}
+              </button>
+            ))}
+          </div>
+        </div>
+
         {/* Aisle filter buttons */}
         <div
           className="flex gap-1.5 overflow-x-auto pb-1"
           role="tablist"
           aria-label="Filter staples by aisle"
         >
-          {(['All', ...AISLE_ORDER] as const).map((aisle) => (
+          {(['All', ...visibleAislesForCategory] as const).map((aisle) => (
             <button
               key={aisle}
               type="button"
@@ -482,7 +610,7 @@ export const PantryScreen: React.FC<PantryScreenProps> = ({
 
         {/* Aisle Groups */}
         <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-          {AISLE_ORDER.map((aisle) => {
+          {visibleAislesForCategory.map((aisle) => {
             const list = filteredByAisle[aisle];
             if (list.length === 0) return null;
 
@@ -496,11 +624,18 @@ export const PantryScreen: React.FC<PantryScreenProps> = ({
                 className="overflow-hidden rounded-2xl border border-[#E6DFD3] bg-[#FFFFFF] shadow-[0_1px_2px_rgba(38,37,34,0.04)]"
               >
                 <div className="flex items-center justify-between border-b border-[#E6DFD3] bg-[#EFE9DF] px-4 py-2.5">
-                  <h3 className="text-sm font-semibold text-[#262522]">
-                    {aisle}
-                  </h3>
+                  <div className="flex items-center gap-2">
+                    <h3 className="text-sm font-semibold text-[#262522]">
+                      {aisle}
+                    </h3>
+                    {isHouseholdAisle(aisle) && (
+                      <span className="rounded-md bg-[#FFFFFF] px-1.5 py-0.5 text-[10px] font-semibold text-[#5B574F]">
+                        +13% HST
+                      </span>
+                    )}
+                  </div>
                   <span className="text-xs font-medium text-[#5B574F] tabular-nums">
-                    {aisleHave} / {list.length} have
+                    {aisleHave} / {list.length} stocked
                   </span>
                 </div>
 
@@ -511,98 +646,156 @@ export const PantryScreen: React.FC<PantryScreenProps> = ({
                       useSoon: false,
                       fromLastWeek: false,
                     };
-                    const inShoppingList = shoppingListIds.has(
-                      `pantry:${staple.id}`
-                    );
+                    const cycle = getEffectiveRestockCycle(staple, entry);
+                    const daysLeft = getDaysUntilRestock(staple, entry);
+                    const isDue = isRestockDueWithinDays(staple, entry, 3);
+                    const stockUpDeal = staple.isCustom
+                      ? null
+                      : getStockUpDeal(staple, entry, activeDeals);
+                    const isManuallyQueued = shoppingListStapleIds.has(staple.id);
+                    const isAutoQueued =
+                      state.autoQueueDueRestocks &&
+                      isDue &&
+                      !dismissedAutoQueueSet.has(staple.id);
+                    const inList = isManuallyQueued || isAutoQueued;
+                    const household = isHouseholdAisle(staple.aisle);
 
                     return (
                       <li
                         key={staple.id}
-                        className="flex flex-col gap-2.5 px-4 py-3 sm:flex-row sm:items-center sm:justify-between"
+                        className={`flex flex-col gap-2.5 px-4 py-3 ${
+                          isDue
+                            ? 'border-l-4 border-l-[#B67B33] bg-[#FAF7F2]'
+                            : ''
+                        }`}
                       >
-                        <div className="min-w-0 flex-1">
-                          <div className="flex flex-wrap items-center gap-1.5">
-                            <span className="text-sm font-medium text-[#262522]">
-                              {staple.name}
-                            </span>
-                            {staple.isCustom && (
-                              <span className="text-[11px] font-medium text-[#5B574F]">
-                                · Custom
+                        <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
+                          <div className="min-w-0 flex-1">
+                            <div className="flex flex-wrap items-center gap-1.5">
+                              <span className="text-sm font-medium text-[#262522]">
+                                {staple.name}
                               </span>
-                            )}
-                            {entry.fromLastWeek && entry.haveIt && (
-                              <span className="rounded-md bg-[#E6EDE7] px-1.5 py-0.5 text-[11px] font-semibold text-[#2F4234]">
-                                From last week
-                              </span>
-                            )}
+                              {staple.isCustom && (
+                                <span className="text-[11px] font-medium text-[#5B574F]">
+                                  · Custom
+                                </span>
+                              )}
+                              {entry.fromLastWeek && entry.haveIt && (
+                                <span className="rounded-md bg-[#E6EDE7] px-1.5 py-0.5 text-[11px] font-semibold text-[#2F4234]">
+                                  From last week
+                                </span>
+                              )}
+                              {isDue && (
+                                <span className="inline-flex items-center gap-1 rounded-md bg-[#F3E5CF] px-1.5 py-0.5 text-[11px] font-semibold text-[#5C431E]">
+                                  <Clock className="h-3 w-3" aria-hidden="true" />
+                                  <span>
+                                    Due to restock
+                                    {typeof daysLeft === 'number' && daysLeft > 0
+                                      ? ` (${daysLeft}d)`
+                                      : ''}
+                                  </span>
+                                </span>
+                              )}
+                              {stockUpDeal && (
+                                <span className="inline-flex items-center gap-1 rounded-md bg-[#E6EDE7] px-1.5 py-0.5 text-[11px] font-semibold text-[#2F4234]">
+                                  <Tag className="h-3 w-3" aria-hidden="true" />
+                                  <span>
+                                    Stock-up deal! (${stockUpDeal.salePrice.toFixed(2)}{' '}
+                                    {stockUpDeal.banner})
+                                  </span>
+                                </span>
+                              )}
+                            </div>
+
+                            <div className="mt-1 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs text-[#5B574F]">
+                              <span>{staple.packageSize}</span>
+                              <label className="inline-flex items-center gap-1">
+                                <span className="text-[11px]">Cycle:</span>
+                                <select
+                                  value={cycle}
+                                  onChange={(e) =>
+                                    onChangeRestockCycle(
+                                      staple.id,
+                                      e.target.value as RestockCycle
+                                    )
+                                  }
+                                  aria-label={`Restock cycle for ${staple.name}`}
+                                  className="rounded-lg border border-[#E6DFD3] bg-[#FFFFFF] px-1.5 py-0.5 text-[11px] font-semibold text-[#262522] focus:border-[#5E7563] focus:outline-none"
+                                >
+                                  {RESTOCK_CYCLE_OPTIONS.map((opt) => (
+                                    <option key={opt.value} value={opt.value}>
+                                      {opt.shortLabel}
+                                    </option>
+                                  ))}
+                                </select>
+                              </label>
+                            </div>
                           </div>
-                          <p className="text-xs text-[#5B574F]">
-                            {staple.packageSize}
-                          </p>
-                        </div>
 
-                        <div className="flex flex-wrap shrink-0 items-center gap-1.5">
-                          <button
-                            type="button"
-                            onClick={() => onToggleHaveIt(staple.id)}
-                            aria-pressed={entry.haveIt}
-                            className={`inline-flex min-h-[40px] items-center gap-1 rounded-xl px-3 text-xs font-semibold transition-colors whitespace-nowrap ${
-                              entry.haveIt
-                                ? 'bg-[#5E7563] text-white hover:bg-[#4B5F50]'
-                                : 'bg-[#EFE9DF] text-[#5B574F] hover:bg-[#E6DFD3] hover:text-[#262522]'
-                            }`}
-                          >
-                            {entry.haveIt && (
-                              <Check className="h-3.5 w-3.5" aria-hidden="true" />
-                            )}
-                            <span>Have it</span>
-                          </button>
-
-                          <button
-                            type="button"
-                            onClick={() => onToggleUseSoon(staple.id)}
-                            aria-pressed={entry.useSoon}
-                            className={`inline-flex min-h-[40px] items-center gap-1 rounded-xl px-2.5 text-xs font-semibold transition-colors whitespace-nowrap ${
-                              entry.useSoon
-                                ? 'bg-[#F3E5CF] text-[#5C431E]'
-                                : 'bg-[#FAF7F2] border border-[#E6DFD3] text-[#5B574F] hover:bg-[#EFE9DF]'
-                            }`}
-                          >
-                            <Utensils className="h-3 w-3" aria-hidden="true" />
-                            <span>Use soon</span>
-                          </button>
-
-                          <button
-                            type="button"
-                            onClick={() => onToggleShoppingStaple(staple)}
-                            aria-pressed={inShoppingList}
-                            className={`inline-flex min-h-[40px] items-center gap-1 rounded-xl px-2.5 text-xs font-semibold transition-colors whitespace-nowrap ${
-                              inShoppingList
-                                ? 'border border-[#5E7563] bg-[#E6EDE7] text-[#2F4234]'
-                                : 'border border-[#E6DFD3] bg-[#FFFFFF] text-[#262522] hover:bg-[#EFE9DF]'
-                            }`}
-                          >
-                            {inShoppingList ? (
-                              <Check className="h-3.5 w-3.5" aria-hidden="true" />
-                            ) : (
-                              <ShoppingCart
-                                className="h-3.5 w-3.5 text-[#5E7563]"
-                                aria-hidden="true"
-                              />
-                            )}
-                            <span>{inShoppingList ? 'In list' : 'Buy'}</span>
-                          </button>
-
-                          {staple.isCustom && (
+                          <div className="flex flex-wrap shrink-0 items-center gap-1.5">
                             <button
                               type="button"
-                              onClick={() => onRemoveCustomStaple(staple.id)}
-                              aria-label={`Remove ${staple.name}`}
-                              className="flex h-[40px] w-[40px] items-center justify-center rounded-xl bg-[#EFE9DF] text-[#5B574F] transition-colors hover:bg-[#E6DFD3] hover:text-[#262522]"
+                              onClick={() => onToggleHaveIt(staple.id)}
+                              aria-pressed={entry.haveIt}
+                              className={`inline-flex min-h-[38px] items-center gap-1 rounded-xl px-2.5 text-xs font-semibold transition-colors whitespace-nowrap ${
+                                entry.haveIt
+                                  ? 'bg-[#5E7563] text-white hover:bg-[#4B5F50]'
+                                  : 'bg-[#EFE9DF] text-[#5B574F] hover:bg-[#E6DFD3] hover:text-[#262522]'
+                              }`}
                             >
-                              <Trash2 className="h-4 w-4" />
+                              {entry.haveIt && (
+                                <Check className="h-3.5 w-3.5" aria-hidden="true" />
+                              )}
+                              <span>Have it</span>
                             </button>
-                          )}
+
+                            {!household && (
+                              <button
+                                type="button"
+                                onClick={() => onToggleUseSoon(staple.id)}
+                                aria-pressed={entry.useSoon}
+                                className={`inline-flex min-h-[38px] items-center gap-1 rounded-xl px-2.5 text-xs font-semibold transition-colors whitespace-nowrap ${
+                                  entry.useSoon
+                                    ? 'bg-[#F3E5CF] text-[#5C431E]'
+                                    : 'bg-[#FAF7F2] border border-[#E6DFD3] text-[#5B574F] hover:bg-[#EFE9DF]'
+                                }`}
+                              >
+                                <Utensils className="h-3 w-3" aria-hidden="true" />
+                                <span>Use soon</span>
+                              </button>
+                            )}
+
+                            <button
+                              type="button"
+                              onClick={() => onToggleShoppingStaple(staple)}
+                              aria-pressed={inList}
+                              className={`inline-flex min-h-[38px] items-center gap-1 rounded-xl px-2.5 text-xs font-semibold transition-colors whitespace-nowrap ${
+                                inList
+                                  ? 'border border-[#5E7563] bg-[#E6EDE7] text-[#2F4234]'
+                                  : isDue
+                                  ? 'bg-[#5E7563] text-white hover:bg-[#4B5F50]'
+                                  : 'border border-[#E6DFD3] bg-[#FFFFFF] text-[#262522] hover:bg-[#EFE9DF]'
+                              }`}
+                            >
+                              {inList ? (
+                                <Check className="h-3.5 w-3.5" aria-hidden="true" />
+                              ) : (
+                                <Plus className="h-3.5 w-3.5" aria-hidden="true" />
+                              )}
+                              <span>{inList ? 'In list' : '+ Add to List'}</span>
+                            </button>
+
+                            {staple.isCustom && (
+                              <button
+                                type="button"
+                                onClick={() => onRemoveCustomStaple(staple.id)}
+                                aria-label={`Remove ${staple.name}`}
+                                className="flex h-[38px] w-[38px] items-center justify-center rounded-xl bg-[#EFE9DF] text-[#5B574F] transition-colors hover:bg-[#E6DFD3] hover:text-[#262522]"
+                              >
+                                <Trash2 className="h-4 w-4" />
+                              </button>
+                            )}
+                          </div>
                         </div>
                       </li>
                     );

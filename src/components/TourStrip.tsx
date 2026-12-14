@@ -13,8 +13,8 @@ const TOUR_STEPS: TourStep[] = [
   {
     tab: 'pantry',
     label: '1 of 7 · Pantry',
-    title: 'Check what is already in your kitchen',
-    body: 'Track cooked leftovers with a gentle Eat soon nudge, mark staples you have or want to use soon, or tap Buy to add items to your Shopping List.',
+    title: 'Track groceries & household restock cycles',
+    body: 'Track cooked leftovers, pantry food staples, and household supplies with restock timers, Stock-up deal! alerts, and one-tap + Add to List.',
   },
   {
     tab: 'meals',
@@ -31,20 +31,20 @@ const TOUR_STEPS: TourStep[] = [
   {
     tab: 'grocery',
     label: '4 of 7 · Grocery List',
-    title: 'Shop only what you need & price-match fast',
-    body: 'Pantry items are subtracted, Ontario 13% HST is counted only on taxable items, and exact flyer overlaps open in a swipeable checkout deck.',
+    title: 'Next Run Estimate & instant store comparisons',
+    body: 'See groceries plus due household restocks with 13% ON HST, compare prices across 6 retailers, and open your swipeable checkout deck.',
   },
   {
     tab: 'deals',
     label: '5 of 7 · Deals',
-    title: 'Set your home store & track monthly savings',
-    body: 'Pick your home store and price-match banners, review weekly basket savings, and log bought items each week.',
+    title: 'Compare 6 stores, open flyers & track savings',
+    body: 'Pick your home store across 6 banners, compare deals side-by-side, open official weekly flyers to price-match, and log bought items.',
   },
   {
     tab: 'flyers',
     label: '6 of 7 · Flyers',
     title: 'Browse weekly flyers & price-match proof',
-    body: 'Sync weekly Ontario flyers by postal code, compare prices side-by-side across all 4 stores, and pull up large cashier proof cards for price matching.',
+    body: 'Compare weekly deals across all 6 stores, save your Ontario postal code, open official flyers for price matching, and pull up large cashier proof cards.',
   },
   {
     tab: 'shopping',

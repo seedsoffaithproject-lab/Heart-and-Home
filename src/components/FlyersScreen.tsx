@@ -1,10 +1,13 @@
 import {
   ArrowRight,
   Check,
+  CheckCircle2,
+  ChevronDown,
+  ChevronUp,
   CreditCard,
   ExternalLink,
+  MapPin,
   Plus,
-  RefreshCw,
   Search,
   ShoppingCart,
   Store,
@@ -24,9 +27,7 @@ import { ALL_BANNERS } from '../utils/storage';
 
 interface FlyersScreenProps {
   state: AppState;
-  syncingDeals: boolean;
-  syncError: string | null;
-  onSyncLiveDeals: (postalCode: string) => void;
+  onUpdatePostalCode: (postalCode: string) => void;
   onToggleShoppingDeal: (deal: Deal) => void;
   onOpenShoppingList: () => void;
   onUpdateItemPriceCap: (cap: number) => void;
@@ -35,11 +36,54 @@ interface FlyersScreenProps {
 
 type FlyerViewMode = 'compare' | 'store';
 
+function getOntarioRegionInfo(postalCode: string): {
+  label: string;
+  note: string;
+} {
+  const firstLetter = postalCode.trim().charAt(0).toUpperCase();
+  switch (firstLetter) {
+    case 'M':
+      return {
+        label: 'M · GTA (Greater Toronto Area)',
+        note: 'Pricing is tailored for Greater Toronto Area flyers — please verify local flyer pricing in store.',
+      };
+    case 'N':
+      return {
+        label: 'N · Southwestern Ontario',
+        note: 'Southwestern Ontario banner specials can vary by city — please verify local flyer pricing in store.',
+      };
+    case 'P':
+      return {
+        label: 'P · Northern Ontario',
+        note: 'Northern Ontario store pricing and availability can differ slightly — please verify local flyer pricing in store.',
+      };
+    case 'K':
+      return {
+        label: 'K · Eastern Ontario',
+        note: 'Eastern Ontario & Ottawa flyers may vary slightly by location — please verify local flyer pricing in store.',
+      };
+    case 'L':
+      return {
+        label: 'L · Central / Golden Horseshoe',
+        note: 'Central Ontario & Golden Horseshoe flyers can vary by branch — please verify local flyer pricing in store.',
+      };
+    default:
+      return {
+        label: 'Ontario Region',
+        note: 'Enter an Ontario postal code (M = GTA, N = Southwestern, P = Northern, K = Eastern, L = Central/Golden Horseshoe) and verify local flyer pricing in store.',
+      };
+  }
+}
+
+function getFlippPostalHomeUrl(postalCode: string): string {
+  const cleaned = postalCode.trim().replace(/\s+/g, '');
+  if (!cleaned) return 'https://flipp.com/en-ca';
+  return `https://flipp.com/en-ca/flyers?postal_code=${encodeURIComponent(cleaned)}`;
+}
+
 export const FlyersScreen: React.FC<FlyersScreenProps> = ({
   state,
-  syncingDeals,
-  syncError,
-  onSyncLiveDeals,
+  onUpdatePostalCode,
   onToggleShoppingDeal,
   onOpenShoppingList,
   onUpdateItemPriceCap,
@@ -52,7 +96,7 @@ export const FlyersScreen: React.FC<FlyersScreenProps> = ({
   const [selectedAisle, setSelectedAisle] = useState<Aisle | 'All'>('All');
   const [searchQuery, setSearchQuery] = useState('');
   const [exactMatchOnly, setExactMatchOnly] = useState(false);
-  const [postalInput, setPostalInput] = useState(state.postalCode);
+  const [showOfficialFlyers, setShowOfficialFlyers] = useState(false);
   const [cashierDeal, setCashierDeal] = useState<Deal | null>(null);
 
   const activeDeals = useMemo(() => getActiveDeals(state), [state]);
@@ -61,36 +105,10 @@ export const FlyersScreen: React.FC<FlyersScreenProps> = ({
     [state.shoppingList]
   );
 
-  const liveFlippFlyerByBanner = useMemo(() => {
-    const map = new Map<StoreBanner, string>();
-    for (const deal of activeDeals) {
-      if (
-        deal.source === 'live' &&
-        deal.flyerUrl &&
-        deal.flyerUrl.includes('flipp.com/en-ca/flyer/') &&
-        !map.has(deal.banner)
-      ) {
-        // Strip item query param to open the store's full weekly flyer on Flipp
-        const baseFlyerUrl = deal.flyerUrl.split('?')[0];
-        map.set(deal.banner, baseFlyerUrl);
-      }
-    }
-    return map;
-  }, [activeDeals]);
-
-  const handleSyncSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    onSyncLiveDeals(postalInput);
-  };
-
-  const formattedSyncTime = state.liveDealsLastSynced
-    ? new Date(state.liveDealsLastSynced).toLocaleString('en-CA', {
-        month: 'short',
-        day: 'numeric',
-        hour: 'numeric',
-        minute: '2-digit',
-      })
-    : null;
+  const regionInfo = useMemo(
+    () => getOntarioRegionInfo(state.postalCode),
+    [state.postalCode]
+  );
 
   // Group deals by staple for side-by-side price-match comparison
   const comparisonRows = useMemo(() => {
@@ -202,55 +220,76 @@ export const FlyersScreen: React.FC<FlyersScreenProps> = ({
 
   return (
     <div className="space-y-5">
-      {/* Flyer Sync & Controls Header */}
+      {/* Flyer Status & Controls Header */}
       <section className="rounded-2xl border border-[#E6DFD3] bg-[#FFFFFF] p-4 sm:p-5 shadow-[0_1px_2px_rgba(38,37,34,0.04)]">
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-          <div>
-            <h1 className="font-display text-xl font-semibold text-[#262522]">
-              Weekly Ontario Flyers
-            </h1>
-            <p className="mt-0.5 text-xs text-[#5B574F]">
-              {state.liveDealsCount > 0 && formattedSyncTime
-                ? `Synced ${state.liveDealsCount} live flyer items for ${state.postalCode} (${formattedSyncTime}). Tap Show for Cashier on any item to price-match in store.`
-                : 'Compare weekly flyer prices across No Frills, FreshCo, Food Basics, and Walmart, and pull up full-screen proof for price matching.'}
+        <div className="flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between">
+          <div className="min-w-0">
+            <div className="flex flex-wrap items-center gap-2">
+              <h1 className="font-display text-xl font-semibold text-[#262522]">
+                Weekly Ontario Flyers
+              </h1>
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-[#E6EDE7] px-3 py-1 text-xs font-semibold text-[#2F4234]">
+                <CheckCircle2 className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                <span>Weekly Deals Loaded (Thu Dec 10 – Wed Dec 16, 2026)</span>
+              </span>
+            </div>
+            <p className="mt-1 text-xs text-[#5B574F]">
+              Compare weekly flyer prices across Walmart, No Frills, FreshCo, Food Basics, Giant Tiger, and Shoppers Drug Mart, and pull up full-screen proof for price matching.
             </p>
           </div>
 
-          <form
-            onSubmit={handleSyncSubmit}
-            className="flex shrink-0 items-center gap-2"
-          >
-            <label className="sr-only" htmlFor="flyers-postal-code">
-              Ontario postal code
-            </label>
-            <input
-              id="flyers-postal-code"
-              type="text"
-              value={postalInput}
-              onChange={(e) => setPostalInput(e.target.value.toUpperCase())}
-              placeholder="M5V 2T6"
-              maxLength={7}
-              className="min-h-[42px] w-28 rounded-xl border border-[#E6DFD3] bg-[#EFE9DF] px-3 text-xs font-semibold uppercase tracking-wide text-[#262522] placeholder:text-[#5B574F] focus:border-[#5E7563] focus:bg-[#FFFFFF] focus:outline-none"
-            />
-            <button
-              type="submit"
-              disabled={syncingDeals}
-              className="inline-flex min-h-[42px] items-center gap-1.5 rounded-xl bg-[#5E7563] px-3.5 text-xs font-semibold text-white transition-colors hover:bg-[#4B5F50] disabled:opacity-60 whitespace-nowrap"
-            >
-              <RefreshCw
-                className={`h-3.5 w-3.5 ${syncingDeals ? 'animate-spin' : ''}`}
-                aria-hidden="true"
+          <div className="flex flex-wrap shrink-0 items-center gap-2">
+            <div className="flex items-center gap-1.5">
+              <label
+                htmlFor="flyers-postal-code"
+                className="text-xs font-medium text-[#5B574F]"
+              >
+                Postal code
+              </label>
+              <input
+                id="flyers-postal-code"
+                type="text"
+                value={state.postalCode}
+                onChange={(e) => onUpdatePostalCode(e.target.value)}
+                onBlur={(e) =>
+                  onUpdatePostalCode(e.target.value.trim() || 'M5V 2T6')
+                }
+                placeholder="M5V 2T6"
+                maxLength={7}
+                className="min-h-[42px] w-28 rounded-xl border border-[#E6DFD3] bg-[#EFE9DF] px-3 text-xs font-semibold uppercase tracking-wide text-[#262522] placeholder:text-[#5B574F] focus:border-[#5E7563] focus:bg-[#FFFFFF] focus:outline-none"
               />
-              <span>{syncingDeals ? 'Syncing...' : 'Sync live flyers'}</span>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => setShowOfficialFlyers((prev) => !prev)}
+              aria-expanded={showOfficialFlyers}
+              className="inline-flex min-h-[42px] items-center gap-1.5 rounded-xl bg-[#5E7563] px-3.5 text-xs font-semibold text-white transition-colors hover:bg-[#4B5F50] whitespace-nowrap"
+            >
+              <ExternalLink className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+              <span>Open Official Flyers (Flipp / Store Sites)</span>
+              {showOfficialFlyers ? (
+                <ChevronUp className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+              ) : (
+                <ChevronDown className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+              )}
             </button>
-          </form>
+          </div>
         </div>
 
-        {syncError && (
-          <p className="mt-3 rounded-xl bg-[#F3E5CF] px-3 py-2 text-xs font-medium text-[#5C431E]">
-            {syncError}
+        {/* Ontario regional postal-code note */}
+        <div className="mt-3 flex items-start gap-2 rounded-xl border border-[#E6DFD3] bg-[#FAF7F2] px-3.5 py-2.5 text-xs text-[#5B574F]">
+          <MapPin
+            className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#5E7563]"
+            aria-hidden="true"
+          />
+          <p>
+            <strong className="font-semibold text-[#262522]">
+              {regionInfo.label}:
+            </strong>{' '}
+            {regionInfo.note}
           </p>
-        )}
+        </div>
 
         {/* View mode toggle + Search + Price filter */}
         <div className="mt-4 space-y-3 border-t border-[#EFE9DF] pt-3">
@@ -390,74 +429,104 @@ export const FlyersScreen: React.FC<FlyersScreenProps> = ({
         </div>
       </section>
 
-      {/* Official Store Flyer Links for Price Matching */}
-      <section className="rounded-2xl border border-[#E6DFD3] bg-[#FFFFFF] p-4 sm:p-5 shadow-[0_1px_2px_rgba(38,37,34,0.04)]">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <div>
-            <h2 className="font-display text-base font-semibold text-[#262522]">
-              Official Weekly Store Flyers (For Price Matching)
-            </h2>
-            <p className="text-xs text-[#5B574F]">
-              Open any store&apos;s actual weekly flyer or local Flipp circular to show the cashier at checkout.
-            </p>
-          </div>
-          <span className="rounded-lg bg-[#E6EDE7] px-2.5 py-1 text-[11px] font-semibold text-[#2F4234]">
-            Postal code: {state.postalCode}
-          </span>
-        </div>
-
-        <div className="mt-3 grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-4">
-          {ALL_BANNERS.map((banner) => {
-            const officialUrl = STORE_FLYER_URLS[banner];
-            const liveCircularUrl =
-              liveFlippFlyerByBanner.get(banner) ??
-              getFlippBannerSearchUrl(banner, state.postalCode);
-            const hasLiveCircular = liveFlippFlyerByBanner.has(banner);
-            const isHome = state.homeStore === banner;
-
-            return (
-              <div
-                key={banner}
-                className="flex flex-col justify-between gap-2.5 rounded-xl border border-[#E6DFD3] bg-[#FAF7F2] p-3"
+      {/* Revealable Official Store Flyer Links for Price Matching */}
+      {showOfficialFlyers && (
+        <section
+          aria-label="Official Weekly Store Flyers"
+          className="rounded-2xl border border-[#5E7563]/40 bg-[#FFFFFF] p-4 sm:p-5 shadow-[0_1px_2px_rgba(38,37,34,0.04)]"
+        >
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 className="font-display text-base font-semibold text-[#262522]">
+                Official Weekly Flyers (Flipp &amp; Store Sites)
+              </h2>
+              <p className="text-xs text-[#5B574F]">
+                Open live weekly flyers in a new tab to show the exact ad at checkout for price matching.
+              </p>
+            </div>
+            <div className="flex items-center gap-2">
+              <span className="rounded-lg bg-[#E6EDE7] px-2.5 py-1 text-[11px] font-semibold text-[#2F4234]">
+                Postal code: {state.postalCode || 'M5V 2T6'}
+              </span>
+              <button
+                type="button"
+                onClick={() => setShowOfficialFlyers(false)}
+                aria-label="Close official flyers links"
+                className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#EFE9DF] text-[#5B574F] hover:bg-[#E6DFD3] hover:text-[#262522]"
               >
-                <div className="flex items-center justify-between gap-2">
-                  <p className="text-sm font-bold text-[#262522]">{banner}</p>
-                  {isHome && (
-                    <span className="rounded-md bg-[#E6EDE7] px-1.5 py-0.5 text-[10px] font-semibold text-[#2F4234]">
-                      Home store
-                    </span>
-                  )}
-                </div>
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+          </div>
 
-                <div className="flex flex-col gap-1.5">
-                  <a
-                    href={officialUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex min-h-[36px] items-center justify-between gap-2 rounded-lg bg-[#5E7563] px-3 text-xs font-semibold text-white transition-colors hover:bg-[#4B5F50]"
-                  >
-                    <span>Official {banner} Flyer</span>
-                    <ExternalLink className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                  </a>
-                  <a
-                    href={liveCircularUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex min-h-[34px] items-center justify-between gap-2 rounded-lg border border-[#E6DFD3] bg-[#FFFFFF] px-3 text-[11px] font-semibold text-[#262522] transition-colors hover:bg-[#EFE9DF]"
-                  >
-                    <span>
-                      {hasLiveCircular
-                        ? `Local Flipp Flyer (${state.postalCode})`
-                        : `Search ${banner} on Flipp`}
-                    </span>
-                    <ExternalLink className="h-3 w-3 shrink-0 text-[#5E7563]" aria-hidden="true" />
-                  </a>
-                </div>
+          <div className="mt-3 grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-4">
+            {/* Flipp Canada direct link */}
+            <div className="flex flex-col justify-between gap-2.5 rounded-xl border border-[#5E7563]/35 bg-[#E6EDE7]/55 p-3">
+              <div className="flex items-center justify-between gap-2">
+                <p className="text-sm font-bold text-[#262522]">Flipp Canada</p>
+                <span className="rounded-md bg-[#FFFFFF] px-1.5 py-0.5 text-[10px] font-semibold text-[#2F4234]">
+                  All Flyers
+                </span>
               </div>
-            );
-          })}
-        </div>
-      </section>
+              <a
+                href={getFlippPostalHomeUrl(state.postalCode)}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex min-h-[38px] items-center justify-between gap-2 rounded-lg bg-[#5E7563] px-3 text-xs font-semibold text-white transition-colors hover:bg-[#4B5F50]"
+              >
+                <span>Open Flipp ({state.postalCode || 'Ontario'})</span>
+                <ExternalLink className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+              </a>
+            </div>
+
+            {ALL_BANNERS.map((banner) => {
+              const officialUrl = STORE_FLYER_URLS[banner];
+              const flippSearchUrl = getFlippBannerSearchUrl(
+                banner,
+                state.postalCode
+              );
+              const isHome = state.homeStore === banner;
+
+              return (
+                <div
+                  key={banner}
+                  className="flex flex-col justify-between gap-2.5 rounded-xl border border-[#E6DFD3] bg-[#FAF7F2] p-3"
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <p className="text-sm font-bold text-[#262522]">{banner}</p>
+                    {isHome && (
+                      <span className="rounded-md bg-[#E6EDE7] px-1.5 py-0.5 text-[10px] font-semibold text-[#2F4234]">
+                        Home store
+                      </span>
+                    )}
+                  </div>
+
+                  <div className="flex flex-col gap-1.5">
+                    <a
+                      href={officialUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex min-h-[36px] items-center justify-between gap-2 rounded-lg bg-[#5E7563] px-3 text-xs font-semibold text-white transition-colors hover:bg-[#4B5F50]"
+                    >
+                      <span>{banner} Flyer</span>
+                      <ExternalLink className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                    </a>
+                    <a
+                      href={flippSearchUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex min-h-[32px] items-center justify-between gap-2 rounded-lg border border-[#E6DFD3] bg-[#FFFFFF] px-3 text-[11px] font-semibold text-[#262522] transition-colors hover:bg-[#EFE9DF]"
+                    >
+                      <span>Search on Flipp</span>
+                      <ExternalLink className="h-3 w-3 shrink-0 text-[#5E7563]" aria-hidden="true" />
+                    </a>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </section>
+      )}
 
       {state.shoppingList.length > 0 && (
         <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-[#E6DFD3] bg-[#E6EDE7] px-4 py-2.5">
@@ -521,7 +590,6 @@ export const FlyersScreen: React.FC<FlyersScreenProps> = ({
                 <div className="grid grid-cols-1 divide-y divide-[#EFE9DF] sm:grid-cols-2 sm:divide-y-0 sm:gap-px sm:bg-[#EFE9DF]">
                   {row.deals.map((deal) => {
                     const isLowest = deal.salePrice === row.lowestPrice;
-                    const isLive = deal.source === 'live';
                     const inList = shoppingListIds.has(`deal:${deal.id}`);
                     return (
                       <div
@@ -541,14 +609,8 @@ export const FlyersScreen: React.FC<FlyersScreenProps> = ({
                                   Lowest price
                                 </span>
                               )}
-                              <span
-                                className={`rounded-md px-1.5 py-0.5 text-[10px] font-semibold ${
-                                  isLive
-                                    ? 'bg-[#E6EDE7]/70 text-[#2F4234]'
-                                    : 'bg-[#EFE9DF] text-[#5B574F]'
-                                }`}
-                              >
-                                {isLive ? 'Live flyer' : 'Estimate'}
+                              <span className="rounded-md bg-[#EFE9DF] px-1.5 py-0.5 text-[10px] font-semibold text-[#5B574F]">
+                                Weekly deal
                               </span>
                             </div>
                             <p className="mt-0.5 text-xs text-[#5B574F]">
@@ -650,7 +712,6 @@ export const FlyersScreen: React.FC<FlyersScreenProps> = ({
             <ul className="divide-y divide-[#EFE9DF]">
               {storeFlyerDeals.map((deal) => {
                 const staple = stapleMap[deal.stapleId];
-                const isLive = deal.source === 'live';
                 const inList = shoppingListIds.has(`deal:${deal.id}`);
                 return (
                   <li
@@ -662,14 +723,8 @@ export const FlyersScreen: React.FC<FlyersScreenProps> = ({
                         <p className="text-sm font-semibold text-[#262522]">
                           {staple?.name ?? deal.stapleId}
                         </p>
-                        <span
-                          className={`rounded-md px-1.5 py-0.5 text-[10px] font-semibold ${
-                            isLive
-                              ? 'bg-[#E6EDE7] text-[#2F4234]'
-                              : 'bg-[#EFE9DF] text-[#5B574F]'
-                          }`}
-                        >
-                          {isLive ? 'Live flyer' : 'Estimate'}
+                        <span className="rounded-md bg-[#EFE9DF] px-1.5 py-0.5 text-[10px] font-semibold text-[#5B574F]">
+                          Weekly deal
                         </span>
                       </div>
                       <p className="text-xs text-[#5B574F]">
@@ -820,9 +875,7 @@ export const FlyersScreen: React.FC<FlyersScreenProps> = ({
             </div>
 
             <p className="mt-3 text-center text-xs text-[#5B574F]">
-              {cashierDeal.source === 'live'
-                ? 'Synced from weekly Ontario flyer feed — open the live flyer below if the cashier wants to inspect the full ad.'
-                : 'Sample estimate — open the store flyer below to verify the current weekly ad in store.'}
+              Weekly Ontario flyer deal — open the official store flyer below to verify local pricing at checkout.
             </p>
 
             <div className="mt-4 flex flex-col gap-2 sm:flex-row">

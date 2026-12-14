@@ -5,7 +5,8 @@
     "aisle": "Produce",
     "packageSize": "3 lb bag",
     "isWholePackageProduce": true,
-    "taxableHST": false
+    "taxableHST": false,
+    "restockCycle": "biweekly"
   },
   {
     "id": "carrots",
@@ -13,7 +14,8 @@
     "aisle": "Produce",
     "packageSize": "2 lb bag",
     "isWholePackageProduce": true,
-    "taxableHST": false
+    "taxableHST": false,
+    "restockCycle": "biweekly"
   },
   {
     "id": "celery",
@@ -21,7 +23,8 @@
     "aisle": "Produce",
     "packageSize": "1 bunch",
     "isWholePackageProduce": true,
-    "taxableHST": false
+    "taxableHST": false,
+    "restockCycle": "biweekly"
   },
   {
     "id": "green-cabbage",
@@ -29,7 +32,8 @@
     "aisle": "Produce",
     "packageSize": "1 head",
     "isWholePackageProduce": true,
-    "taxableHST": false
+    "taxableHST": false,
+    "restockCycle": "biweekly"
   },
   {
     "id": "russet-potatoes",
@@ -37,7 +41,8 @@
     "aisle": "Produce",
     "packageSize": "5 lb bag",
     "isWholePackageProduce": true,
-    "taxableHST": false
+    "taxableHST": false,
+    "restockCycle": "biweekly"
   },
   {
     "id": "garlic",
@@ -45,7 +50,8 @@
     "aisle": "Produce",
     "packageSize": "3-pack bulbs",
     "isWholePackageProduce": false,
-    "taxableHST": false
+    "taxableHST": false,
+    "restockCycle": "monthly"
   },
   {
     "id": "spinach",
@@ -53,7 +59,8 @@
     "aisle": "Produce",
     "packageSize": "142 g clamshell",
     "isWholePackageProduce": false,
-    "taxableHST": false
+    "taxableHST": false,
+    "restockCycle": "weekly"
   },
   {
     "id": "bell-peppers",
@@ -61,7 +68,8 @@
     "aisle": "Produce",
     "packageSize": "3-pack",
     "isWholePackageProduce": false,
-    "taxableHST": false
+    "taxableHST": false,
+    "restockCycle": "weekly"
   },
   {
     "id": "lemons",
@@ -69,7 +77,8 @@
     "aisle": "Produce",
     "packageSize": "2 lb bag",
     "isWholePackageProduce": false,
-    "taxableHST": false
+    "taxableHST": false,
+    "restockCycle": "biweekly"
   },
   {
     "id": "extra-firm-tofu",
@@ -77,7 +86,8 @@
     "aisle": "Produce",
     "packageSize": "454 g block",
     "isWholePackageProduce": false,
-    "taxableHST": false
+    "taxableHST": false,
+    "restockCycle": "biweekly"
   },
   {
     "id": "eggs",
@@ -85,7 +95,8 @@
     "aisle": "Dairy",
     "packageSize": "1 dozen",
     "isWholePackageProduce": false,
-    "taxableHST": false
+    "taxableHST": false,
+    "restockCycle": "weekly"
   },
   {
     "id": "milk",
@@ -93,7 +104,8 @@
     "aisle": "Dairy",
     "packageSize": "4 L bags",
     "isWholePackageProduce": false,
-    "taxableHST": false
+    "taxableHST": false,
+    "restockCycle": "weekly"
   },
   {
     "id": "butter",
@@ -101,7 +113,8 @@
     "aisle": "Dairy",
     "packageSize": "454 g block",
     "isWholePackageProduce": false,
-    "taxableHST": false
+    "taxableHST": false,
+    "restockCycle": "biweekly"
   },
   {
     "id": "cheddar-cheese",
@@ -109,7 +122,8 @@
     "aisle": "Dairy",
     "packageSize": "400 g bar",
     "isWholePackageProduce": false,
-    "taxableHST": false
+    "taxableHST": false,
+    "restockCycle": "biweekly"
   },
   {
     "id": "plain-yogurt",
@@ -117,7 +131,8 @@
     "aisle": "Dairy",
     "packageSize": "750 g tub",
     "isWholePackageProduce": false,
-    "taxableHST": false
+    "taxableHST": false,
+    "restockCycle": "weekly"
   },
   {
     "id": "sour-cream",
@@ -125,7 +140,8 @@
     "aisle": "Dairy",
     "packageSize": "500 mL tub",
     "isWholePackageProduce": false,
-    "taxableHST": false
+    "taxableHST": false,
+    "restockCycle": "biweekly"
   },
   {
     "id": "chicken-thighs",
@@ -133,7 +149,8 @@
     "aisle": "Meat",
     "packageSize": "900 g pack",
     "isWholePackageProduce": false,
-    "taxableHST": false
+    "taxableHST": false,
+    "restockCycle": "biweekly"
   },
   {
     "id": "chicken-drumsticks",
@@ -141,7 +158,8 @@
     "aisle": "Meat",
     "packageSize": "1.2 kg family pack",
     "isWholePackageProduce": false,
-    "taxableHST": false
+    "taxableHST": false,
+    "restockCycle": "biweekly"
   },
   {
     "id": "ground-beef",
@@ -149,7 +167,8 @@
     "aisle": "Meat",
     "packageSize": "900 g pack",
     "isWholePackageProduce": false,
-    "taxableHST": false
+    "taxableHST": false,
+    "restockCycle": "biweekly"
   },
   {
     "id": "chicken-breasts",
@@ -157,7 +176,8 @@
     "aisle": "Meat",
     "packageSize": "800 g pack",
     "isWholePackageProduce": false,
-    "taxableHST": false
+    "taxableHST": false,
+    "restockCycle": "biweekly"
   },
   {
     "id": "mild-sausages",
@@ -165,7 +185,8 @@
     "aisle": "Meat",
     "packageSize": "500 g pack",
     "isWholePackageProduce": false,
-    "taxableHST": false
+    "taxableHST": false,
+    "restockCycle": "biweekly"
   },
   {
     "id": "long-grain-rice",
@@ -173,7 +194,8 @@
     "aisle": "Dry Goods",
     "packageSize": "2 kg bag",
     "isWholePackageProduce": false,
-    "taxableHST": false
+    "taxableHST": false,
+    "restockCycle": "monthly"
   },
   {
     "id": "spaghetti-pasta",
@@ -181,7 +203,8 @@
     "aisle": "Dry Goods",
     "packageSize": "900 g pack",
     "isWholePackageProduce": false,
-    "taxableHST": false
+    "taxableHST": false,
+    "restockCycle": "monthly"
   },
   {
     "id": "black-beans",
@@ -189,7 +212,8 @@
     "aisle": "Dry Goods",
     "packageSize": "540 mL can",
     "isWholePackageProduce": false,
-    "taxableHST": false
+    "taxableHST": false,
+    "restockCycle": "monthly"
   },
   {
     "id": "chickpeas",
@@ -197,7 +221,8 @@
     "aisle": "Dry Goods",
     "packageSize": "540 mL can",
     "isWholePackageProduce": false,
-    "taxableHST": false
+    "taxableHST": false,
+    "restockCycle": "monthly"
   },
   {
     "id": "red-lentils",
@@ -205,7 +230,8 @@
     "aisle": "Dry Goods",
     "packageSize": "900 g bag",
     "isWholePackageProduce": false,
-    "taxableHST": false
+    "taxableHST": false,
+    "restockCycle": "monthly"
   },
   {
     "id": "diced-tomatoes",
@@ -213,7 +239,8 @@
     "aisle": "Dry Goods",
     "packageSize": "796 mL can",
     "isWholePackageProduce": false,
-    "taxableHST": false
+    "taxableHST": false,
+    "restockCycle": "monthly"
   },
   {
     "id": "vegetable-broth",
@@ -221,7 +248,8 @@
     "aisle": "Dry Goods",
     "packageSize": "900 mL carton",
     "isWholePackageProduce": false,
-    "taxableHST": false
+    "taxableHST": false,
+    "restockCycle": "biweekly"
   },
   {
     "id": "flour-tortillas",
@@ -229,7 +257,8 @@
     "aisle": "Dry Goods",
     "packageSize": "610 g (10-pack)",
     "isWholePackageProduce": false,
-    "taxableHST": false
+    "taxableHST": false,
+    "restockCycle": "biweekly"
   },
   {
     "id": "corn-tortillas",
@@ -237,7 +266,8 @@
     "aisle": "Dry Goods",
     "packageSize": "340 g (12-pack)",
     "isWholePackageProduce": false,
-    "taxableHST": false
+    "taxableHST": false,
+    "restockCycle": "biweekly"
   },
   {
     "id": "tortilla-chips",
@@ -245,7 +275,8 @@
     "aisle": "Dry Goods",
     "packageSize": "275 g bag",
     "isWholePackageProduce": false,
-    "taxableHST": true
+    "taxableHST": true,
+    "restockCycle": "as_needed"
   },
   {
     "id": "frozen-peas",
@@ -253,7 +284,8 @@
     "aisle": "Frozen",
     "packageSize": "750 g bag",
     "isWholePackageProduce": false,
-    "taxableHST": false
+    "taxableHST": false,
+    "restockCycle": "monthly"
   },
   {
     "id": "frozen-mixed-veg",
@@ -261,7 +293,8 @@
     "aisle": "Frozen",
     "packageSize": "750 g bag",
     "isWholePackageProduce": false,
-    "taxableHST": false
+    "taxableHST": false,
+    "restockCycle": "monthly"
   },
   {
     "id": "frozen-corn",
@@ -269,7 +302,8 @@
     "aisle": "Frozen",
     "packageSize": "750 g bag",
     "isWholePackageProduce": false,
-    "taxableHST": false
+    "taxableHST": false,
+    "restockCycle": "monthly"
   },
   {
     "id": "frozen-broccoli",
@@ -277,6 +311,187 @@
     "aisle": "Frozen",
     "packageSize": "500 g bag",
     "isWholePackageProduce": false,
-    "taxableHST": false
+    "taxableHST": false,
+    "restockCycle": "biweekly"
+  },
+  {
+    "id": "toilet-paper",
+    "name": "Toilet Paper (12 Double Rolls)",
+    "aisle": "Toiletries & Paper",
+    "packageSize": "12-roll pack",
+    "isWholePackageProduce": false,
+    "taxableHST": true,
+    "restockCycle": "monthly"
+  },
+  {
+    "id": "paper-towels",
+    "name": "Paper Towels (6 Rolls)",
+    "aisle": "Toiletries & Paper",
+    "packageSize": "6-roll pack",
+    "isWholePackageProduce": false,
+    "taxableHST": true,
+    "restockCycle": "monthly"
+  },
+  {
+    "id": "facial-tissue",
+    "name": "Facial Tissue (6 Boxes)",
+    "aisle": "Toiletries & Paper",
+    "packageSize": "6-box bundle",
+    "isWholePackageProduce": false,
+    "taxableHST": true,
+    "restockCycle": "six_weeks"
+  },
+  {
+    "id": "toothpaste",
+    "name": "Fluoride Toothpaste",
+    "aisle": "Toiletries & Paper",
+    "packageSize": "120 mL tube",
+    "isWholePackageProduce": false,
+    "taxableHST": true,
+    "restockCycle": "six_weeks"
+  },
+  {
+    "id": "shampoo",
+    "name": "Daily Shampoo",
+    "aisle": "Toiletries & Paper",
+    "packageSize": "400 mL bottle",
+    "isWholePackageProduce": false,
+    "taxableHST": true,
+    "restockCycle": "six_weeks"
+  },
+  {
+    "id": "bar-soap",
+    "name": "Moisturizing Bar Soap",
+    "aisle": "Toiletries & Paper",
+    "packageSize": "4-bar pack",
+    "isWholePackageProduce": false,
+    "taxableHST": true,
+    "restockCycle": "monthly"
+  },
+  {
+    "id": "deodorant",
+    "name": "Deodorant Stick",
+    "aisle": "Toiletries & Paper",
+    "packageSize": "74 g stick",
+    "isWholePackageProduce": false,
+    "taxableHST": true,
+    "restockCycle": "six_weeks"
+  },
+  {
+    "id": "dish-soap",
+    "name": "Liquid Dish Soap",
+    "aisle": "Cleaning & Laundry",
+    "packageSize": "740 mL bottle",
+    "isWholePackageProduce": false,
+    "taxableHST": true,
+    "restockCycle": "monthly"
+  },
+  {
+    "id": "laundry-detergent",
+    "name": "Liquid Laundry Detergent",
+    "aisle": "Cleaning & Laundry",
+    "packageSize": "2.7 L jug",
+    "isWholePackageProduce": false,
+    "taxableHST": true,
+    "restockCycle": "six_weeks"
+  },
+  {
+    "id": "dishwasher-tabs",
+    "name": "Dishwasher Pods",
+    "aisle": "Cleaning & Laundry",
+    "packageSize": "32-count tub",
+    "isWholePackageProduce": false,
+    "taxableHST": true,
+    "restockCycle": "monthly"
+  },
+  {
+    "id": "all-purpose-cleaner",
+    "name": "All-Purpose Spray Cleaner",
+    "aisle": "Cleaning & Laundry",
+    "packageSize": "946 mL spray",
+    "isWholePackageProduce": false,
+    "taxableHST": true,
+    "restockCycle": "six_weeks"
+  },
+  {
+    "id": "kitchen-sponges",
+    "name": "Scrub Sponges",
+    "aisle": "Cleaning & Laundry",
+    "packageSize": "4-pack",
+    "isWholePackageProduce": false,
+    "taxableHST": true,
+    "restockCycle": "six_weeks"
+  },
+  {
+    "id": "dryer-sheets",
+    "name": "Dryer Sheets",
+    "aisle": "Cleaning & Laundry",
+    "packageSize": "80-count box",
+    "isWholePackageProduce": false,
+    "taxableHST": true,
+    "restockCycle": "six_weeks"
+  },
+  {
+    "id": "disinfecting-wipes",
+    "name": "Disinfecting Wipes",
+    "aisle": "Cleaning & Laundry",
+    "packageSize": "75-count canister",
+    "isWholePackageProduce": false,
+    "taxableHST": true,
+    "restockCycle": "monthly"
+  },
+  {
+    "id": "garbage-bags",
+    "name": "Kitchen Garbage Bags",
+    "aisle": "Household & Pet",
+    "packageSize": "40-count box",
+    "isWholePackageProduce": false,
+    "taxableHST": true,
+    "restockCycle": "monthly"
+  },
+  {
+    "id": "freezer-bags",
+    "name": "Resealable Freezer Bags",
+    "aisle": "Household & Pet",
+    "packageSize": "40-count box",
+    "isWholePackageProduce": false,
+    "taxableHST": true,
+    "restockCycle": "six_weeks"
+  },
+  {
+    "id": "aluminum-foil",
+    "name": "Heavy-Duty Aluminum Foil",
+    "aisle": "Household & Pet",
+    "packageSize": "37.5 sq ft roll",
+    "isWholePackageProduce": false,
+    "taxableHST": true,
+    "restockCycle": "as_needed"
+  },
+  {
+    "id": "dry-pet-food",
+    "name": "Dry Dog & Cat Kibble",
+    "aisle": "Household & Pet",
+    "packageSize": "3.5 kg bag",
+    "isWholePackageProduce": false,
+    "taxableHST": true,
+    "restockCycle": "monthly"
+  },
+  {
+    "id": "cat-litter",
+    "name": "Clumping Cat Litter",
+    "aisle": "Household & Pet",
+    "packageSize": "7 kg jug",
+    "isWholePackageProduce": false,
+    "taxableHST": true,
+    "restockCycle": "biweekly"
+  },
+  {
+    "id": "aa-batteries",
+    "name": "Alkaline AA Batteries",
+    "aisle": "Household & Pet",
+    "packageSize": "8-pack",
+    "isWholePackageProduce": false,
+    "taxableHST": true,
+    "restockCycle": "as_needed"
   }
 ]

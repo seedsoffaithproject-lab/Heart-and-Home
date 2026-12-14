@@ -1,6 +1,27 @@
-export type Aisle = 'Produce' | 'Dairy' | 'Meat' | 'Dry Goods' | 'Frozen';
+export type Aisle =
+  | 'Produce'
+  | 'Dairy'
+  | 'Meat'
+  | 'Dry Goods'
+  | 'Frozen'
+  | 'Cleaning & Laundry'
+  | 'Toiletries & Paper'
+  | 'Household & Pet';
 
-export type StoreBanner = 'No Frills' | 'FreshCo' | 'Food Basics' | 'Walmart';
+export type StoreBanner =
+  | 'No Frills'
+  | 'FreshCo'
+  | 'Food Basics'
+  | 'Walmart'
+  | 'Giant Tiger'
+  | 'Shoppers Drug Mart';
+
+export type RestockCycle =
+  | 'weekly'
+  | 'biweekly'
+  | 'monthly'
+  | 'six_weeks'
+  | 'as_needed';
 
 export type DietaryTag = 'Vegetarian' | 'Gluten-Free' | 'Kid-Friendly';
 
@@ -13,6 +34,7 @@ export interface Staple {
   packageSize: string;
   isWholePackageProduce: boolean;
   taxableHST: boolean;
+  restockCycle?: RestockCycle;
   isCustom?: boolean;
 }
 
@@ -77,6 +99,8 @@ export interface PantryEntry {
   haveIt: boolean;
   useSoon: boolean;
   fromLastWeek: boolean;
+  restockCycle?: RestockCycle;
+  lastPurchasedDate?: string; // YYYY-MM-DD
 }
 
 export interface CookedLeftover {
@@ -135,6 +159,8 @@ export interface AppState {
   customRecipes: Recipe[];
   favoriteRecipeIds: string[];
   shoppingList: ManualShoppingItem[];
+  autoQueueDueRestocks: boolean;
+  dismissedAutoQueueIds: string[];
   dietaryRestrictions: string[];
   avoidIngredients: string[];
   specialDietaryNotes: string;
@@ -151,6 +177,22 @@ export interface PlannedDinner {
   lockedPreview: boolean;
 }
 
+export interface StorePriceOffer {
+  banner: StoreBanner;
+  brandName: string;
+  exactSizeWeight: string;
+  regularPrice: number;
+  salePrice: number;
+}
+
+export interface StorePriceComparison {
+  cheapestBanner: StoreBanner;
+  cheapestPrice: number;
+  unitSize: string;
+  dealCount: number;
+  offers: StorePriceOffer[];
+}
+
 export interface GroceryListItem {
   staple: Staple;
   mergedCount: number;
@@ -164,7 +206,9 @@ export interface GroceryListItem {
   savingsVsRegular: number;
   priceMatchSavings: number;
   overItemCap: boolean;
+  storeComparison?: StorePriceComparison | null;
   isCustom?: boolean;
+  isRestock?: boolean;
 }
 
 export interface BasketSummary {
@@ -182,4 +226,6 @@ export interface BasketSummary {
   priceMatchCount: number;
   taxableItemCount: number;
   overItemCapCount: number;
+  groceryItemCount: number;
+  householdItemCount: number;
 }

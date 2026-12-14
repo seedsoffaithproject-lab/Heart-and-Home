@@ -8,7 +8,13 @@ import { fileURLToPath } from 'url';
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
-type StoreBanner = 'No Frills' | 'FreshCo' | 'Food Basics' | 'Walmart';
+type StoreBanner =
+  | 'No Frills'
+  | 'FreshCo'
+  | 'Food Basics'
+  | 'Walmart'
+  | 'Giant Tiger'
+  | 'Shoppers Drug Mart';
 
 interface StapleRecord {
   id: string;
@@ -65,6 +71,8 @@ const ALLOWED_BANNERS = new Set<StoreBanner>([
   'FreshCo',
   'Food Basics',
   'Walmart',
+  'Giant Tiger',
+  'Shoppers Drug Mart',
 ]);
 
 const OFFICIAL_STORE_FLYER_URLS: Record<StoreBanner, string> = {
@@ -72,6 +80,8 @@ const OFFICIAL_STORE_FLYER_URLS: Record<StoreBanner, string> = {
   FreshCo: 'https://www.freshco.com/flyer',
   'Food Basics': 'https://www.foodbasics.ca/flyer',
   Walmart: 'https://www.walmart.ca/flyer',
+  'Giant Tiger': 'https://www.gianttiger.com/collections/flyers-and-deals',
+  'Shoppers Drug Mart': 'https://www.shoppersdrugmart.ca/en/offers-and-flyers',
 };
 
 const CANADIAN_POSTAL_REGEX =
@@ -118,6 +128,15 @@ const SEARCH_QUERIES = [
   'tortillas',
   'tostitos',
   'frozen vegetables',
+  'toilet paper',
+  'paper towels',
+  'dish soap',
+  'laundry detergent',
+  'toothpaste',
+  'shampoo',
+  'garbage bags',
+  'cat litter',
+  'pet food',
 ];
 
 interface StapleMatchRule {
@@ -308,6 +327,106 @@ const STAPLE_RULES: StapleMatchRule[] = [
     includeAll: [/\bfrozen\b.*\bbroccoli\b|\bbroccoli florets\b/i],
     excludeAny: [/cheese|sauce|soup|fresh|crown|slaw/i],
   },
+  {
+    stapleId: 'toilet-paper',
+    includeAll: [/\btoilet paper|\bbathroom tissue|\broyale\b.*\broll|\bcharmin\b|\bcashmere\b/i],
+    excludeAny: [/paper towel|facial/i],
+  },
+  {
+    stapleId: 'paper-towels',
+    includeAll: [/\bpaper towel|\bspongetowels\b|\bbounty\b/i],
+    excludeAny: [/napkin|toilet/i],
+  },
+  {
+    stapleId: 'facial-tissue',
+    includeAll: [/\bfacial tissue|\bscotties\b|\bkleenex\b/i],
+    excludeAny: [/toilet|bath/i],
+  },
+  {
+    stapleId: 'toothpaste',
+    includeAll: [/\btoothpaste\b/i],
+    excludeAny: [/brush|mouthwash/i],
+  },
+  {
+    stapleId: 'shampoo',
+    includeAll: [/\bshampoo\b/i],
+    excludeAny: [/pet|dog|carpet/i],
+  },
+  {
+    stapleId: 'bar-soap',
+    includeAll: [/\bbar soap\b|\bdove\b.*\bbar|\birish spring\b/i],
+    excludeAny: [/dish|laundry/i],
+  },
+  {
+    stapleId: 'deodorant',
+    includeAll: [/\bdeodorant\b|\bantiperspirant\b/i],
+    excludeAny: [/room|carpet/i],
+  },
+  {
+    stapleId: 'dish-soap',
+    includeAll: [/\bdish.*soap|\bdishwashing liquid|\bdawn\b|\bpalmolive\b/i],
+    excludeAny: [/dishwasher|pod|tab/i],
+  },
+  {
+    stapleId: 'laundry-detergent',
+    includeAll: [/\blaundry detergent|\btide\b|\bgain\b|\bpurex\b/i],
+    excludeAny: [/dryer sheet|softener/i],
+  },
+  {
+    stapleId: 'dishwasher-tabs',
+    includeAll: [/\bdishwasher.*pod|\bdishwasher.*tab|\bcascade\b|\bfinish\b/i],
+    excludeAny: [/rinse aid|soap/i],
+  },
+  {
+    stapleId: 'all-purpose-cleaner',
+    includeAll: [/\ball[- ]purpose cleaner|\blysol.*spray|\bmr\.? clean\b/i],
+    excludeAny: [/wipes|laundry/i],
+  },
+  {
+    stapleId: 'kitchen-sponges',
+    includeAll: [/\bsponges\b|\bscotch-brite\b/i],
+    excludeAny: [/cake|candy/i],
+  },
+  {
+    stapleId: 'dryer-sheets',
+    includeAll: [/\bdryer sheets\b|\bbounce\b/i],
+    excludeAny: [/detergent/i],
+  },
+  {
+    stapleId: 'disinfecting-wipes',
+    includeAll: [/\bdisinfecting wipes\b|\blysol wipes\b|\bclorox wipes\b/i],
+    excludeAny: [/baby|flushable/i],
+  },
+  {
+    stapleId: 'garbage-bags',
+    includeAll: [/\bgarbage bags\b|\bglad\b.*\bbag/i],
+    excludeAny: [/sandwich|freezer/i],
+  },
+  {
+    stapleId: 'freezer-bags',
+    includeAll: [/\bfreezer bags\b|\bsandwich bags\b|\bziploc\b/i],
+    excludeAny: [/garbage/i],
+  },
+  {
+    stapleId: 'aluminum-foil',
+    includeAll: [/\baluminum foil\b|\balcan\b/i],
+    excludeAny: [/pan|tray/i],
+  },
+  {
+    stapleId: 'dry-pet-food',
+    includeAll: [/\bdog food\b|\bcat food\b|\bpurina\b/i],
+    excludeAny: [/treat|litter/i],
+  },
+  {
+    stapleId: 'cat-litter',
+    includeAll: [/\bcat litter\b|\barm & hammer\b.*\blitter/i],
+    excludeAny: [/box|scoop/i],
+  },
+  {
+    stapleId: 'aa-batteries',
+    includeAll: [/\baa batteries\b|\benergizer\b|\bduracell\b/i],
+    excludeAny: [/charger/i],
+  },
 ];
 
 const KNOWN_BRANDS: Array<[RegExp, string]> = [
@@ -338,6 +457,27 @@ const KNOWN_BRANDS: Array<[RegExp, string]> = [
   [/\bsunrise\b/i, 'Sunrise'],
   [/\bdainty\b/i, 'Dainty'],
   [/\bcedar\b/i, 'Cedar'],
+  [/\broyale\b/i, 'Royale'],
+  [/\bcashmere\b/i, 'Cashmere'],
+  [/\bcharmin\b/i, 'Charmin'],
+  [/\bspongetowels\b/i, 'SpongeTowels'],
+  [/\bbounty\b/i, 'Bounty'],
+  [/\bscotties\b/i, 'Scotties'],
+  [/\bcolgate\b/i, 'Colgate'],
+  [/\bdove\b/i, 'Dove'],
+  [/\bdegree\b/i, 'Degree'],
+  [/\bdawn\b/i, 'Dawn'],
+  [/\btide\b/i, 'Tide'],
+  [/\bcascade\b/i, 'Cascade'],
+  [/\blysol\b/i, 'Lysol'],
+  [/\bscotch-?brite\b/i, 'Scotch-Brite'],
+  [/\bbounce\b/i, 'Bounce'],
+  [/\bglad\b/i, 'Glad'],
+  [/\bziploc\b/i, 'Ziploc'],
+  [/\balcan\b/i, 'Alcan'],
+  [/\bpurina\b/i, 'Purina'],
+  [/\barm ?& ?hammer\b/i, 'Arm & Hammer'],
+  [/\benergizer\b/i, 'Energizer'],
 ];
 
 const cache = new Map<string, CacheEntry>();

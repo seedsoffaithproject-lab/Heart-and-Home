@@ -8,17 +8,20 @@ import type {
   Deal,
   DietaryTag,
   GroceryListItem,
+  PantryEntry,
   PlannedDinner,
   Recipe,
+  RestockCycle,
   Staple,
   StoreBanner,
+  StorePriceComparison,
 } from '../types';
 
 export const STAPLES: Staple[] = staplesData as Staple[];
 export const DEALS: Deal[] = dealsData as Deal[];
 export const RECIPES: Recipe[] = recipesData as Recipe[];
 
-export const AISLE_ORDER: Aisle[] = [
+export const FOOD_AISLES: Aisle[] = [
   'Produce',
   'Meat',
   'Dairy',
@@ -26,7 +29,32 @@ export const AISLE_ORDER: Aisle[] = [
   'Frozen',
 ];
 
+export const HOUSEHOLD_AISLES: Aisle[] = [
+  'Cleaning & Laundry',
+  'Toiletries & Paper',
+  'Household & Pet',
+];
+
+export const AISLE_ORDER: Aisle[] = [...FOOD_AISLES, ...HOUSEHOLD_AISLES];
+
+export function isHouseholdAisle(aisle: Aisle): boolean {
+  return HOUSEHOLD_AISLES.includes(aisle);
+}
+
 export const ONTARIO_HST_RATE = 0.13;
+
+export const RESTOCK_CYCLE_OPTIONS: Array<{
+  value: RestockCycle;
+  shortLabel: string;
+  label: string;
+  days: number | null;
+}> = [
+  { value: 'weekly', shortLabel: 'Weekly', label: 'Weekly (7d)', days: 7 },
+  { value: 'biweekly', shortLabel: '2 Wks', label: 'Every 2 weeks (14d)', days: 14 },
+  { value: 'monthly', shortLabel: 'Monthly', label: 'Monthly (30d)', days: 30 },
+  { value: 'six_weeks', shortLabel: '6 Wks', label: 'Every 6 weeks (42d)', days: 42 },
+  { value: 'as_needed', shortLabel: 'Manual', label: 'Manual', days: null },
+];
 
 export const stapleMap: Record<string, Staple> = Object.fromEntries(
   STAPLES.map((s) => [s.id, s])
@@ -110,10 +138,7 @@ export function formatMergedUnit(stapleId: string, count: number): string {
   return `${count} ${pair[1]}`;
 }
 
-export function getActiveDeals(state?: Pick<AppState, 'cachedLiveDeals'>): Deal[] {
-  if (state?.cachedLiveDeals && state.cachedLiveDeals.length > 0) {
-    return state.cachedLiveDeals;
-  }
+export function getActiveDeals(_state?: Pick<AppState, 'cachedLiveDeals'>): Deal[] {
   return DEALS;
 }
 
@@ -122,6 +147,8 @@ export const STORE_FLYER_URLS: Record<StoreBanner, string> = {
   FreshCo: 'https://www.freshco.com/flyer',
   'Food Basics': 'https://www.foodbasics.ca/flyer',
   Walmart: 'https://www.walmart.ca/flyer',
+  'Giant Tiger': 'https://www.gianttiger.com/collections/flyers-and-deals',
+  'Shoppers Drug Mart': 'https://www.shoppersdrugmart.ca/en/offers-and-flyers',
 };
 
 export function getFlippBannerSearchUrl(
@@ -218,6 +245,84 @@ export function getStapleEstimatedCost(
   if (priceMatch) return priceMatch.salePrice;
   if (homeDeal) return homeDeal.salePrice;
   return getRegularPriceEstimate(stapleId, deals);
+}
+
+export function getStoreComparisonForStaple(
+  stapleId: string,
+  deals: Deal[] = DEALS
+): StorePriceComparison | null {
+  const matching = getDealsForStaple(stapleId, deals);
+  if (matching.length === 0) return null;
+  const sorted = [...matching].sort((a, b) => a.salePrice - b.salePrice);
+  const cheapest = sorted[0];
+  return {
+    cheapestBanner: cheapest.banner,
+    cheapestPrice: cheapest.salePrice,
+    unitSize: cheapest.exactSizeWeight,
+    dealCount: sorted.length,
+    offers: sorted.map((d) => ({
+      banner: d.banner,
+      brandName: d.brandName,
+      exactSizeWeight: d.exactSizeWeight,
+      regularPrice: d.regularPrice,
+      salePrice: d.salePrice,
+    })),
+  };
+}
+
+export function getEffectiveRestockCycle(
+  staple: Staple,
+  entry?: PantryEntry
+): RestockCycle {
+  return entry?.restockCycle ?? staple.restockCycle ?? 'as_needed';
+}
+
+function getDaysElapsedSince(dateStr?: string): number | null {
+  if (!dateStr) return null;
+  const [y, m, d] = dateStr.split('-').map(Number);
+  if (!y || !m || !d) return null;
+  const bought = new Date(y, m - 1, d);
+  const now = new Date();
+  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  return Math.max(0, Math.floor((today.getTime() - bought.getTime()) / (1000 * 60 * 60 * 24)));
+}
+
+export function getDaysUntilRestock(
+  staple: Staple,
+  entry?: PantryEntry
+): number | null {
+  const cycle = getEffectiveRestockCycle(staple, entry);
+  const option = RESTOCK_CYCLE_OPTIONS.find((o) => o.value === cycle);
+  if (!option || option.days === null) return null;
+  if (!entry?.lastPurchasedDate) {
+    // If not currently owned and no purchase date recorded, only due if user marks it or tracks it
+    return entry?.haveIt === false ? 0 : null;
+  }
+  const elapsed = getDaysElapsedSince(entry.lastPurchasedDate);
+  if (elapsed === null) return null;
+  return option.days - elapsed;
+}
+
+export function isRestockDueWithinDays(
+  staple: Staple,
+  entry?: PantryEntry,
+  thresholdDays = 3
+): boolean {
+  const daysLeft = getDaysUntilRestock(staple, entry);
+  if (daysLeft === null) return false;
+  return daysLeft <= thresholdDays;
+}
+
+export function getStockUpDeal(
+  staple: Staple,
+  entry: PantryEntry | undefined,
+  deals: Deal[] = DEALS
+): Deal | null {
+  const cycle = getEffectiveRestockCycle(staple, entry);
+  if (cycle !== 'monthly' && cycle !== 'six_weeks') return null;
+  const cheapest = getCheapestDealForStaple(staple.id, deals);
+  if (!cheapest) return null;
+  return cheapest.salePrice < cheapest.regularPrice ? cheapest : null;
 }
 
 export interface DietaryRestrictionOption {
@@ -802,23 +907,30 @@ export function computeBasketSummary(
     Dairy: [],
     'Dry Goods': [],
     Frozen: [],
+    'Cleaning & Laundry': [],
+    'Toiletries & Paper': [],
+    'Household & Pet': [],
   };
 
   const allStaplesMap = getAllStaplesMap(state);
+  const includedStapleIds = new Set<string>();
 
-  for (const stapleId of Object.keys(counts)) {
-    const staple = allStaplesMap[stapleId];
-    if (!staple) continue;
-    const mergedCount = counts[stapleId];
-    const regularPrice = getRegularPriceEstimate(stapleId, activeDeals);
+  const pushStapleItem = (
+    staple: Staple,
+    mergedCount: number,
+    recipeTitles: string[],
+    isRestock: boolean
+  ) => {
+    includedStapleIds.add(staple.id);
+    const regularPrice = getRegularPriceEstimate(staple.id, activeDeals);
     const homeStoreDeal = getHomeStoreDeal(
-      stapleId,
+      staple.id,
       state.homeStore,
       activeDeals
     );
     const homeStorePrice = homeStoreDeal ? homeStoreDeal.salePrice : regularPrice;
     const priceMatchDeal = getBestPriceMatchDeal(
-      stapleId,
+      staple.id,
       state.homeStore,
       acceptedBanners,
       activeDeals
@@ -830,22 +942,63 @@ export function computeBasketSummary(
     const item: GroceryListItem = {
       staple,
       mergedCount,
-      unitDisplay: formatMergedUnit(stapleId, mergedCount),
-      usedInRecipes: usedIn[stapleId] ?? [],
+      unitDisplay: isRestock
+        ? 'Restock · 1 pack'
+        : formatMergedUnit(staple.id, mergedCount),
+      usedInRecipes: recipeTitles,
       regularPrice,
       homeStoreDeal,
       homeStorePrice,
       priceMatchDeal,
       effectivePrice,
-      savingsVsRegular: Math.max(0, Number((regularPrice - effectivePrice).toFixed(2))),
+      savingsVsRegular: Math.max(
+        0,
+        Number((regularPrice - effectivePrice).toFixed(2))
+      ),
       priceMatchSavings: priceMatchDeal
-        ? Math.max(0, Number((homeStorePrice - priceMatchDeal.salePrice).toFixed(2)))
+        ? Math.max(
+            0,
+            Number((homeStorePrice - priceMatchDeal.salePrice).toFixed(2))
+          )
         : 0,
       overItemCap: state.itemPriceCapActive && effectivePrice > state.itemPriceCap,
+      storeComparison: staple.isCustom
+        ? null
+        : getStoreComparisonForStaple(staple.id, activeDeals),
+      isRestock,
     };
 
     items.push(item);
     byAisle[staple.aisle].push(item);
+  };
+
+  for (const stapleId of Object.keys(counts)) {
+    const staple = allStaplesMap[stapleId];
+    if (!staple) continue;
+    pushStapleItem(staple, counts[stapleId], usedIn[stapleId] ?? [], false);
+  }
+
+  // Include explicit Pantry/Deal shoppingList items + auto-queued due restocks
+  const manualStapleIds = new Set<string>();
+  for (const listItem of state.shoppingList ?? []) {
+    if (listItem.stapleId && allStaplesMap[listItem.stapleId]) {
+      manualStapleIds.add(listItem.stapleId);
+    }
+  }
+
+  const dismissedSet = new Set(state.dismissedAutoQueueIds ?? []);
+
+  for (const staple of Object.values(allStaplesMap)) {
+    if (includedStapleIds.has(staple.id)) continue;
+    const isManual = manualStapleIds.has(staple.id);
+    const isDueAuto =
+      state.autoQueueDueRestocks &&
+      !dismissedSet.has(staple.id) &&
+      isRestockDueWithinDays(staple, state.pantry[staple.id], 3);
+
+    if (isManual || isDueAuto) {
+      pushStapleItem(staple, 1, [], true);
+    }
   }
 
   for (const custom of state.customGroceryItems ?? []) {
@@ -871,6 +1024,7 @@ export function computeBasketSummary(
       savingsVsRegular: 0,
       priceMatchSavings: 0,
       overItemCap: state.itemPriceCapActive && price > state.itemPriceCap,
+      storeComparison: null,
       isCustom: true,
     };
     items.push(customItem);
@@ -892,6 +1046,8 @@ export function computeBasketSummary(
   let priceMatchCount = 0;
   let taxableItemCount = 0;
   let overItemCapCount = 0;
+  let groceryItemCount = 0;
+  let householdItemCount = 0;
 
   for (const item of items) {
     regularSubtotal += item.regularPrice;
@@ -900,6 +1056,12 @@ export function computeBasketSummary(
 
     if (item.priceMatchDeal) priceMatchCount++;
     if (item.overItemCap) overItemCapCount++;
+
+    if (isHouseholdAisle(item.staple.aisle)) {
+      householdItemCount++;
+    } else {
+      groceryItemCount++;
+    }
 
     if (item.staple.taxableHST) {
       taxableItemCount++;
@@ -931,5 +1093,7 @@ export function computeBasketSummary(
     priceMatchCount,
     taxableItemCount,
     overItemCapCount,
+    groceryItemCount,
+    householdItemCount,
   };
 }

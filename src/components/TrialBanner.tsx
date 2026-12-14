@@ -24,7 +24,7 @@ export const TrialBanner: React.FC<TrialBannerProps> = ({
           <p className="text-sm leading-relaxed text-[#262522]">
             {pausedForTightWeek
               ? 'Paused for a tight week — no charge while paused. Your Pantry, Cooked Leftovers, 2-dinner preview, and Grocery List stay open.'
-              : 'Free preview — start your 14-day free trial, then CAD $2.99/month (or CAD $29/year). Cancel or pause for a tight week anytime.'}
+              : 'Free preview — start your 14-day free trial, then CAD $3.99/month (or CAD $39/year). Cancel or pause for a tight week anytime.'}
           </p>
         </div>
 
