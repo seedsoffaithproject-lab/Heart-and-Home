@@ -1,9 +1,9 @@
 import {
   Heart,
   HelpCircle,
-  ListChecks,
   Newspaper,
   Package,
+  ShoppingBag,
   ShoppingCart,
   Tag,
   Utensils,
@@ -13,11 +13,11 @@ import { useEffect, useMemo, useState } from 'react';
 import { DealsScreen } from './components/DealsScreen';
 import { FavoritesScreen } from './components/FavoritesScreen';
 import { FlyersScreen } from './components/FlyersScreen';
-import { GroceryListScreen } from './components/GroceryListScreen';
+import { FoodScreen } from './components/FoodScreen';
 import { MealPlanScreen } from './components/MealPlanScreen';
-import { PantryScreen } from './components/PantryScreen';
 import { PWAInstallButton } from './components/PWAInstallButton';
 import { ShoppingListScreen } from './components/ShoppingListScreen';
+import { SuppliesScreen } from './components/SuppliesScreen';
 import { TourStrip } from './components/TourStrip';
 import { useOnlineStatus } from './hooks/useOnlineStatus';
 import type {
@@ -25,6 +25,7 @@ import type {
   AppState,
   Deal,
   DietaryTag,
+  GroceryListItem,
   ManualShoppingItem,
   Recipe,
   RestockCycle,
@@ -42,7 +43,6 @@ import {
   getNextSwapRecipe,
   getRegularPriceEstimate,
   isHouseholdAisle,
-  isRestockDueWithinDays,
 } from './utils/planner';
 import {
   getTodayDateInput,
@@ -58,18 +58,18 @@ const TABS: Array<{
   shortLabel: string;
   icon: typeof Package;
 }> = [
-  { id: 'pantry', label: 'Pantry', shortLabel: 'Pantry', icon: Package },
+  { id: 'food', label: 'Food', shortLabel: 'Food', icon: Package },
+  { id: 'supplies', label: 'Supplies', shortLabel: 'Supplies', icon: ShoppingBag },
   { id: 'meals', label: 'Meal Plan', shortLabel: 'Meals', icon: Utensils },
   { id: 'favorites', label: 'Favorites', shortLabel: 'Favs', icon: Heart },
-  { id: 'grocery', label: 'Grocery List', shortLabel: 'Grocery', icon: ListChecks },
+  { id: 'shopping', label: 'Shop List', shortLabel: 'Shop', icon: ShoppingCart },
   { id: 'deals', label: 'Deals', shortLabel: 'Deals', icon: Tag },
   { id: 'flyers', label: 'Flyers', shortLabel: 'Flyers', icon: Newspaper },
-  { id: 'shopping', label: 'Shop List', shortLabel: 'Shop', icon: ShoppingCart },
 ];
 
 export default function App() {
   const [state, setState] = useState<AppState>(() => loadAppState());
-  const [activeTab, setActiveTab] = useState<TabId>('pantry');
+  const [activeTab, setActiveTab] = useState<TabId>('food');
   const [tourVisible, setTourVisible] = useState<boolean>(
     () => !isTourDismissed()
   );
@@ -119,12 +119,12 @@ export default function App() {
 
   const handleOpenTour = () => {
     setTourStep(0);
-    setActiveTab('pantry');
+    setActiveTab('food');
     setTourVisible(true);
     setTourDismissed(false);
   };
 
-  // Pantry handlers
+  // Food & Supplies handlers
   const handleToggleHaveIt = (stapleId: string) => {
     setState((prev) => {
       const current = prev.pantry[stapleId] ?? {
@@ -142,14 +142,137 @@ export default function App() {
             useSoon: nextHave ? current.useSoon : false,
             fromLastWeek: nextHave ? current.fromLastWeek : false,
             restockCycle: current.restockCycle,
-            lastPurchasedDate: nextHave ? getTodayDateInput() : undefined,
+            lastPurchasedDate: nextHave
+              ? getTodayDateInput()
+              : current.lastPurchasedDate,
           },
         },
+        shoppingList: nextHave
+          ? prev.shoppingList.filter((item) => item.stapleId !== stapleId)
+          : prev.shoppingList,
         dismissedAutoQueueIds: nextHave
           ? prev.dismissedAutoQueueIds.filter((id) => id !== stapleId)
           : prev.dismissedAutoQueueIds,
+        dismissedRunStapleIds: prev.dismissedRunStapleIds.filter(
+          (id) => id !== stapleId
+        ),
       };
     });
+  };
+
+  const handleRanOut = (staple: Staple) => {
+    setState((prev) => {
+      const current = prev.pantry[staple.id] ?? {
+        haveIt: false,
+        useSoon: false,
+        fromLastWeek: false,
+      };
+      const alreadyQueued = prev.shoppingList.some(
+        (item) =>
+          item.id === `pantry:${staple.id}` || item.stapleId === staple.id
+      );
+
+      let nextShoppingList = prev.shoppingList;
+      if (!alreadyQueued) {
+        const activeDeals = getActiveDeals(prev);
+        const cheapestDeal = staple.isCustom
+          ? null
+          : getCheapestDealForStaple(staple.id, activeDeals);
+        const regularPrice = staple.isCustom
+          ? undefined
+          : getRegularPriceEstimate(staple.id, activeDeals);
+        const estimatedPrice = staple.isCustom
+          ? 0
+          : cheapestDeal
+          ? cheapestDeal.salePrice
+          : regularPrice ?? 0;
+
+        const queuedItem: ManualShoppingItem = {
+          id: `pantry:${staple.id}`,
+          source: 'pantry',
+          stapleId: staple.id,
+          name: staple.name,
+          aisle: staple.aisle,
+          packageSize: cheapestDeal
+            ? cheapestDeal.exactSizeWeight
+            : staple.packageSize,
+          quantity: 1,
+          storeBanner: cheapestDeal ? cheapestDeal.banner : undefined,
+          brandName: cheapestDeal ? cheapestDeal.brandName : undefined,
+          regularPrice,
+          estimatedPrice,
+          taxableHST: staple.taxableHST,
+          checked: false,
+        };
+        nextShoppingList = [...prev.shoppingList, queuedItem];
+      }
+
+      return {
+        ...prev,
+        pantry: {
+          ...prev.pantry,
+          [staple.id]: {
+            haveIt: false,
+            useSoon: false,
+            fromLastWeek: false,
+            restockCycle: current.restockCycle ?? staple.restockCycle,
+            lastPurchasedDate: current.lastPurchasedDate,
+          },
+        },
+        shoppingList: nextShoppingList,
+        dismissedAutoQueueIds: prev.dismissedAutoQueueIds.filter(
+          (id) => id !== staple.id
+        ),
+        dismissedRunStapleIds: prev.dismissedRunStapleIds.filter(
+          (id) => id !== staple.id
+        ),
+      };
+    });
+  };
+
+  const handleHideStarterStaple = (stapleId: string) => {
+    setState((prev) => {
+      const current = prev.pantry[stapleId];
+      const nextHidden = prev.hiddenStapleIds.includes(stapleId)
+        ? prev.hiddenStapleIds
+        : [...prev.hiddenStapleIds, stapleId];
+      return {
+        ...prev,
+        hiddenStapleIds: nextHidden,
+        pantry: current
+          ? {
+              ...prev.pantry,
+              [stapleId]: {
+                ...current,
+                haveIt: false,
+                useSoon: false,
+                fromLastWeek: false,
+              },
+            }
+          : prev.pantry,
+        shoppingList: prev.shoppingList.filter(
+          (item) => item.stapleId !== stapleId
+        ),
+        dismissedAutoQueueIds: prev.dismissedAutoQueueIds.filter(
+          (id) => id !== stapleId
+        ),
+        dismissedRunStapleIds: prev.dismissedRunStapleIds.filter(
+          (id) => id !== stapleId
+        ),
+      };
+    });
+  };
+
+  const handleRestoreHiddenStaples = (aisles: Aisle[]) => {
+    const aisleSet = new Set(aisles);
+    const allStaples = getAllStaplesMap(state);
+    setState((prev) => ({
+      ...prev,
+      hiddenStapleIds: prev.hiddenStapleIds.filter((id) => {
+        const staple = allStaples[id];
+        return staple ? !aisleSet.has(staple.aisle) : false;
+      }),
+    }));
   };
 
   const handleToggleUseSoon = (stapleId: string) => {
@@ -256,13 +379,15 @@ export default function App() {
     name: string,
     aisle: Aisle,
     packageSize: string,
-    useSoon: boolean
+    useSoon: boolean,
+    restockCycle?: RestockCycle
   ) => {
     const trimmedName = name.trim();
     if (!trimmedName) return;
     const id = `custom-staple-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
     const household = isHouseholdAisle(aisle);
-    const defaultCycle: RestockCycle = household ? 'monthly' : 'as_needed';
+    const defaultCycle: RestockCycle =
+      restockCycle ?? (household ? 'monthly' : 'as_needed');
     const newStaple: Staple = {
       id,
       name: trimmedName,
@@ -289,6 +414,50 @@ export default function App() {
     }));
   };
 
+  const handleUpdateCustomStaple = (
+    id: string,
+    updates: {
+      name: string;
+      aisle: Aisle;
+      packageSize: string;
+      restockCycle?: RestockCycle;
+    }
+  ) => {
+    const trimmedName = updates.name.trim();
+    if (!trimmedName) return;
+    const household = isHouseholdAisle(updates.aisle);
+    setState((prev) => {
+      const currentEntry = prev.pantry[id];
+      const nextCycle =
+        updates.restockCycle ?? currentEntry?.restockCycle ?? undefined;
+      return {
+        ...prev,
+        customStaples: prev.customStaples.map((item) =>
+          item.id === id
+            ? {
+                ...item,
+                name: trimmedName,
+                aisle: updates.aisle,
+                packageSize: updates.packageSize.trim() || item.packageSize,
+                taxableHST: household,
+                restockCycle: nextCycle ?? item.restockCycle,
+              }
+            : item
+        ),
+        pantry: currentEntry
+          ? {
+              ...prev.pantry,
+              [id]: {
+                ...currentEntry,
+                useSoon: household ? false : currentEntry.useSoon,
+                restockCycle: nextCycle ?? currentEntry.restockCycle,
+              },
+            }
+          : prev.pantry,
+      };
+    });
+  };
+
   const handleRemoveCustomStaple = (id: string) => {
     setState((prev) => {
       const nextPantry = { ...prev.pantry };
@@ -297,6 +466,13 @@ export default function App() {
         ...prev,
         customStaples: prev.customStaples.filter((item) => item.id !== id),
         pantry: nextPantry,
+        shoppingList: prev.shoppingList.filter((item) => item.stapleId !== id),
+        dismissedAutoQueueIds: prev.dismissedAutoQueueIds.filter(
+          (itemId) => itemId !== id
+        ),
+        dismissedRunStapleIds: prev.dismissedRunStapleIds.filter(
+          (itemId) => itemId !== id
+        ),
       };
     });
   };
@@ -456,56 +632,7 @@ export default function App() {
     });
   };
 
-  // Grocery List handlers
-  const handleToggleCheckedGrocery = (stapleId: string) => {
-    setState((prev) => {
-      const exists = prev.checkedGroceryIds.includes(stapleId);
-      return {
-        ...prev,
-        checkedGroceryIds: exists
-          ? prev.checkedGroceryIds.filter((id) => id !== stapleId)
-          : [...prev.checkedGroceryIds, stapleId],
-      };
-    });
-  };
-
-  const handleAddCustomGroceryItem = (
-    name: string,
-    aisle: Aisle,
-    packageSize: string,
-    estimatedPrice: number,
-    taxableHST: boolean
-  ) => {
-    const trimmedName = name.trim();
-    if (!trimmedName) return;
-    const id = `custom-grocery-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
-    const safePrice =
-      Number.isFinite(estimatedPrice) && estimatedPrice >= 0
-        ? Number(estimatedPrice.toFixed(2))
-        : 0;
-    setState((prev) => ({
-      ...prev,
-      customGroceryItems: [
-        ...prev.customGroceryItems,
-        {
-          id,
-          name: trimmedName,
-          aisle,
-          packageSize: packageSize.trim() || '1 unit',
-          estimatedPrice: safePrice,
-          taxableHST,
-        },
-      ],
-    }));
-  };
-
-  const handleRemoveCustomGroceryItem = (id: string) => {
-    setState((prev) => ({
-      ...prev,
-      customGroceryItems: prev.customGroceryItems.filter((item) => item.id !== id),
-      checkedGroceryIds: prev.checkedGroceryIds.filter((itemId) => itemId !== id),
-    }));
-  };
+  // Budget & price cap handlers
 
   const handleUpdateBudgetCap = (cap: number) => {
     setState((prev) => ({
@@ -600,23 +727,13 @@ export default function App() {
         if (item.isCustom) continue;
         boughtStapleIds.add(item.staple.id);
         const existing = nextPantry[item.staple.id];
-        if (item.staple.isWholePackageProduce) {
-          nextPantry[item.staple.id] = {
-            haveIt: true,
-            useSoon: true,
-            fromLastWeek: true,
-            restockCycle: existing?.restockCycle,
-            lastPurchasedDate: todayDateInput,
-          };
-        } else if (item.isRestock) {
-          nextPantry[item.staple.id] = {
-            haveIt: true,
-            useSoon: false,
-            fromLastWeek: true,
-            restockCycle: existing?.restockCycle,
-            lastPurchasedDate: todayDateInput,
-          };
-        }
+        nextPantry[item.staple.id] = {
+          haveIt: true,
+          useSoon: item.staple.isWholePackageProduce,
+          fromLastWeek: true,
+          restockCycle: existing?.restockCycle ?? item.staple.restockCycle,
+          lastPurchasedDate: todayDateInput,
+        };
       }
 
       return {
@@ -627,11 +744,14 @@ export default function App() {
         ),
         shoppingHistory: [snapshot, ...prev.shoppingHistory].slice(0, 8),
         checkedGroceryIds: [],
-        dismissedAutoQueueIds: prev.dismissedAutoQueueIds.filter(
-          (id) => !boughtStapleIds.has(id)
-        ),
+        customGroceryItems: [],
+        dismissedAutoQueueIds: [],
+        dismissedRunStapleIds: [],
         shoppingList: prev.shoppingList.filter(
-          (item) => !(item.stapleId && boughtStapleIds.has(item.stapleId))
+          (item) =>
+            item.source === 'custom'
+              ? false
+              : !(item.stapleId && boughtStapleIds.has(item.stapleId))
         ),
       };
     });
@@ -677,28 +797,20 @@ export default function App() {
     }));
   };
 
-  // Shopping List handlers
+  // Shopping List & Flyer Queue handlers
   const handleToggleShoppingStaple = (staple: Staple) => {
     setState((prev) => {
       const targetId = `pantry:${staple.id}`;
       const isManuallyQueued = prev.shoppingList.some(
         (item) => item.id === targetId || item.stapleId === staple.id
       );
-      const isAutoQueued =
-        prev.autoQueueDueRestocks &&
-        !prev.dismissedAutoQueueIds.includes(staple.id) &&
-        isRestockDueWithinDays(staple, prev.pantry[staple.id], 3);
 
-      if (isManuallyQueued || isAutoQueued) {
+      if (isManuallyQueued) {
         return {
           ...prev,
           shoppingList: prev.shoppingList.filter(
             (item) => item.id !== targetId && item.stapleId !== staple.id
           ),
-          dismissedAutoQueueIds:
-            isAutoQueued && !prev.dismissedAutoQueueIds.includes(staple.id)
-              ? [...prev.dismissedAutoQueueIds, staple.id]
-              : prev.dismissedAutoQueueIds,
         };
       }
 
@@ -735,6 +847,9 @@ export default function App() {
         ...prev,
         shoppingList: [...prev.shoppingList, nextItem],
         dismissedAutoQueueIds: prev.dismissedAutoQueueIds.filter(
+          (id) => id !== staple.id
+        ),
+        dismissedRunStapleIds: prev.dismissedRunStapleIds.filter(
           (id) => id !== staple.id
         ),
       };
@@ -777,78 +892,250 @@ export default function App() {
         dismissedAutoQueueIds: prev.dismissedAutoQueueIds.filter(
           (id) => id !== deal.stapleId
         ),
+        dismissedRunStapleIds: prev.dismissedRunStapleIds.filter(
+          (id) => id !== deal.stapleId
+        ),
       };
     });
   };
 
-  const handleToggleCheckedShoppingItem = (id: string) => {
+  const handleMarkItemBought = (item: GroceryListItem) => {
+    const todayDateInput = getTodayDateInput();
+    setState((prev) => {
+      const allStaples = getAllStaplesMap(prev);
+      const existingCatalog = allStaples[item.staple.id];
+      const household = isHouseholdAisle(item.staple.aisle);
+
+      const nextShoppingList = prev.shoppingList.filter((listItem) => {
+        if (item.shoppingListItemId && listItem.id === item.shoppingListItemId) {
+          return false;
+        }
+        if (listItem.id === item.id) return false;
+        if (!item.isCustom && listItem.stapleId === item.staple.id) return false;
+        return true;
+      });
+
+      const nextCustomGroceryItems = prev.customGroceryItems.filter(
+        (custom) => custom.id !== item.id && custom.id !== item.staple.id
+      );
+
+      if (existingCatalog) {
+        const currentEntry = prev.pantry[existingCatalog.id];
+        return {
+          ...prev,
+          pantry: {
+            ...prev.pantry,
+            [existingCatalog.id]: {
+              haveIt: true,
+              useSoon: existingCatalog.isWholePackageProduce,
+              fromLastWeek: true,
+              restockCycle:
+                currentEntry?.restockCycle ?? existingCatalog.restockCycle,
+              lastPurchasedDate: todayDateInput,
+            },
+          },
+          shoppingList: nextShoppingList,
+          customGroceryItems: nextCustomGroceryItems,
+          checkedGroceryIds: prev.checkedGroceryIds.filter(
+            (id) => id !== item.staple.id && id !== item.id
+          ),
+          dismissedAutoQueueIds: prev.dismissedAutoQueueIds.filter(
+            (id) => id !== existingCatalog.id
+          ),
+          dismissedRunStapleIds: prev.dismissedRunStapleIds.filter(
+            (id) => id !== existingCatalog.id
+          ),
+        };
+      }
+
+      // Custom one-off item bought on the Shop List -> add into Food or Supplies
+      const newCustomId = `custom-staple-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
+      const defaultCycle: RestockCycle = household ? 'monthly' : 'as_needed';
+      const promotedStaple: Staple = {
+        id: newCustomId,
+        name: item.staple.name,
+        aisle: item.staple.aisle,
+        packageSize: item.staple.packageSize || '1 unit',
+        isWholePackageProduce: false,
+        taxableHST: household || item.staple.taxableHST,
+        restockCycle: defaultCycle,
+        isCustom: true,
+      };
+
+      return {
+        ...prev,
+        customStaples: [promotedStaple, ...prev.customStaples],
+        pantry: {
+          ...prev.pantry,
+          [newCustomId]: {
+            haveIt: true,
+            useSoon: false,
+            fromLastWeek: true,
+            restockCycle: defaultCycle,
+            lastPurchasedDate: todayDateInput,
+          },
+        },
+        shoppingList: nextShoppingList,
+        customGroceryItems: nextCustomGroceryItems,
+        checkedGroceryIds: prev.checkedGroceryIds.filter(
+          (id) => id !== item.id && id !== item.staple.id
+        ),
+      };
+    });
+  };
+
+  const handleRemoveRunItem = (item: GroceryListItem) => {
+    setState((prev) => {
+      const nextShoppingList = prev.shoppingList.filter((listItem) => {
+        if (item.shoppingListItemId && listItem.id === item.shoppingListItemId) {
+          return false;
+        }
+        if (listItem.id === item.id) return false;
+        if (
+          item.source !== 'custom' &&
+          listItem.stapleId === item.staple.id
+        ) {
+          return false;
+        }
+        return true;
+      });
+
+      const nextCustomGroceryItems = prev.customGroceryItems.filter(
+        (custom) => custom.id !== item.id && custom.id !== item.staple.id
+      );
+
+      const shouldDismissFromRun =
+        item.source === 'meal' || item.source === 'restock';
+
+      return {
+        ...prev,
+        shoppingList: nextShoppingList,
+        customGroceryItems: nextCustomGroceryItems,
+        checkedGroceryIds: prev.checkedGroceryIds.filter(
+          (id) => id !== item.id && id !== item.staple.id
+        ),
+        dismissedRunStapleIds:
+          shouldDismissFromRun &&
+          !prev.dismissedRunStapleIds.includes(item.staple.id)
+            ? [...prev.dismissedRunStapleIds, item.staple.id]
+            : prev.dismissedRunStapleIds,
+        dismissedAutoQueueIds:
+          item.source === 'restock' &&
+          !prev.dismissedAutoQueueIds.includes(item.staple.id)
+            ? [...prev.dismissedAutoQueueIds, item.staple.id]
+            : prev.dismissedAutoQueueIds,
+      };
+    });
+  };
+
+  const handleRestoreDismissedRunItems = () => {
     setState((prev) => ({
       ...prev,
-      shoppingList: prev.shoppingList.map((item) =>
-        item.id === id ? { ...item, checked: !item.checked } : item
-      ),
+      dismissedRunStapleIds: [],
+      dismissedAutoQueueIds: [],
     }));
   };
 
-  const handleUpdateShoppingQuantity = (id: string, delta: number) => {
-    setState((prev) => ({
-      ...prev,
-      shoppingList: prev.shoppingList.map((item) =>
-        item.id === id
-          ? { ...item, quantity: Math.max(1, item.quantity + delta) }
-          : item
-      ),
-    }));
+  const handleUpdateRunQuantity = (item: GroceryListItem, delta: number) => {
+    setState((prev) => {
+      if (item.shoppingListItemId) {
+        return {
+          ...prev,
+          shoppingList: prev.shoppingList.map((listItem) =>
+            listItem.id === item.shoppingListItemId
+              ? { ...listItem, quantity: Math.max(1, listItem.quantity + delta) }
+              : listItem
+          ),
+        };
+      }
+
+      const nextQty = Math.max(1, item.quantity + delta);
+      const materialized: ManualShoppingItem = {
+        id: item.isCustom ? item.id : `pantry:${item.staple.id}`,
+        source: item.isCustom ? 'custom' : 'pantry',
+        stapleId: item.isCustom ? undefined : item.staple.id,
+        name: item.staple.name,
+        aisle: item.staple.aisle,
+        packageSize: item.staple.packageSize,
+        quantity: nextQty,
+        storeBanner: item.storeBanner,
+        customStoreName: item.customStoreName,
+        brandName: item.brandName,
+        regularPrice: item.regularPrice,
+        estimatedPrice: item.effectivePrice,
+        taxableHST: item.staple.taxableHST,
+        checked: item.checked,
+      };
+
+      return {
+        ...prev,
+        shoppingList: [...prev.shoppingList, materialized],
+        customGroceryItems: prev.customGroceryItems.filter(
+          (custom) => custom.id !== item.id
+        ),
+      };
+    });
   };
 
-  const handleUpdateShoppingItemStore = (
-    id: string,
+  const handleUpdateRunItemStore = (
+    item: GroceryListItem,
     storeBanner: StoreBanner | undefined,
     customStoreName: string | undefined,
     deal?: Deal | null,
     fallbackPrice?: number
   ) => {
-    setState((prev) => ({
-      ...prev,
-      shoppingList: prev.shoppingList.map((item) => {
-        if (item.id !== id) return item;
+    setState((prev) => {
+      const nextEstimatedPrice = deal
+        ? deal.salePrice
+        : typeof fallbackPrice === 'number'
+        ? fallbackPrice
+        : item.effectivePrice;
+
+      if (item.shoppingListItemId) {
         return {
-          ...item,
-          storeBanner,
-          customStoreName,
-          dealId: deal ? deal.id : undefined,
-          brandName: deal ? deal.brandName : undefined,
-          packageSize: deal ? deal.exactSizeWeight : item.packageSize,
-          regularPrice: deal ? deal.regularPrice : item.regularPrice,
-          estimatedPrice: deal
-            ? deal.salePrice
-            : typeof fallbackPrice === 'number'
-            ? fallbackPrice
-            : item.estimatedPrice,
+          ...prev,
+          shoppingList: prev.shoppingList.map((listItem) => {
+            if (listItem.id !== item.shoppingListItemId) return listItem;
+            return {
+              ...listItem,
+              storeBanner,
+              customStoreName,
+              dealId: deal ? deal.id : undefined,
+              brandName: deal ? deal.brandName : undefined,
+              packageSize: deal ? deal.exactSizeWeight : listItem.packageSize,
+              regularPrice: deal ? deal.regularPrice : listItem.regularPrice,
+              estimatedPrice: nextEstimatedPrice,
+            };
+          }),
         };
-      }),
-    }));
-  };
+      }
 
-  const handleRemoveShoppingItem = (id: string) => {
-    setState((prev) => ({
-      ...prev,
-      shoppingList: prev.shoppingList.filter((item) => item.id !== id),
-    }));
-  };
+      const materialized: ManualShoppingItem = {
+        id: item.isCustom ? item.id : `pantry:${item.staple.id}`,
+        source: item.isCustom ? 'custom' : 'pantry',
+        stapleId: item.isCustom ? undefined : item.staple.id,
+        dealId: deal ? deal.id : undefined,
+        name: item.staple.name,
+        aisle: item.staple.aisle,
+        packageSize: deal ? deal.exactSizeWeight : item.staple.packageSize,
+        quantity: item.quantity,
+        storeBanner,
+        customStoreName,
+        brandName: deal ? deal.brandName : undefined,
+        regularPrice: deal ? deal.regularPrice : item.regularPrice,
+        estimatedPrice: nextEstimatedPrice,
+        taxableHST: item.staple.taxableHST,
+        checked: item.checked,
+      };
 
-  const handleClearCheckedShoppingItems = () => {
-    setState((prev) => ({
-      ...prev,
-      shoppingList: prev.shoppingList.filter((item) => !item.checked),
-    }));
-  };
-
-  const handleClearAllShoppingItems = () => {
-    setState((prev) => ({
-      ...prev,
-      shoppingList: [],
-    }));
+      return {
+        ...prev,
+        shoppingList: [...prev.shoppingList, materialized],
+        customGroceryItems: prev.customGroceryItems.filter(
+          (custom) => custom.id !== item.id
+        ),
+      };
+    });
   };
 
   const handleAddCustomShoppingItem = (
@@ -922,7 +1209,7 @@ export default function App() {
               const active = activeTab === tab.id;
               const badgeCount =
                 tab.id === 'shopping'
-                  ? state.shoppingList.length
+                  ? basket.items.length
                   : tab.id === 'favorites'
                   ? state.favoriteRecipeIds.length
                   : 0;
@@ -989,22 +1276,41 @@ export default function App() {
           onDismiss={handleDismissTour}
         />
 
-        {activeTab === 'pantry' && (
-          <PantryScreen
+        {activeTab === 'food' && (
+          <FoodScreen
             state={state}
             lastWeekDishSuggestions={lastWeekDishSuggestions}
             onToggleHaveIt={handleToggleHaveIt}
             onToggleUseSoon={handleToggleUseSoon}
-            onChangeRestockCycle={handleChangeRestockCycle}
-            onToggleAutoQueueDueRestocks={handleToggleAutoQueueDueRestocks}
+            onRanOut={handleRanOut}
+            onHideStarterStaple={handleHideStarterStaple}
+            onRestoreHiddenStaples={handleRestoreHiddenStaples}
             onToggleShoppingStaple={handleToggleShoppingStaple}
             onOpenShoppingList={() => setActiveTab('shopping')}
             onAddCustomStaple={handleAddCustomStaple}
+            onUpdateCustomStaple={handleUpdateCustomStaple}
             onRemoveCustomStaple={handleRemoveCustomStaple}
             onAddLeftover={handleAddLeftover}
             onUpdateLeftoverPortions={handleUpdateLeftoverPortions}
             onRemoveLeftover={handleRemoveLeftover}
             onChangeEatSoonThreshold={handleChangeEatSoonThreshold}
+          />
+        )}
+
+        {activeTab === 'supplies' && (
+          <SuppliesScreen
+            state={state}
+            onToggleHaveIt={handleToggleHaveIt}
+            onChangeRestockCycle={handleChangeRestockCycle}
+            onToggleAutoQueueDueRestocks={handleToggleAutoQueueDueRestocks}
+            onRanOut={handleRanOut}
+            onHideStarterStaple={handleHideStarterStaple}
+            onRestoreHiddenStaples={handleRestoreHiddenStaples}
+            onToggleShoppingStaple={handleToggleShoppingStaple}
+            onOpenShoppingList={() => setActiveTab('shopping')}
+            onAddCustomStaple={handleAddCustomStaple}
+            onUpdateCustomStaple={handleUpdateCustomStaple}
+            onRemoveCustomStaple={handleRemoveCustomStaple}
           />
         )}
 
@@ -1042,21 +1348,25 @@ export default function App() {
           />
         )}
 
-        {activeTab === 'grocery' && (
-          <GroceryListScreen
+        {activeTab === 'shopping' && (
+          <ShoppingListScreen
             state={state}
             basket={basket}
             budgetSwapsApplied={budgetSwapsApplied}
             lowestPossibleReached={lowestPossibleReached}
-            onToggleCheckedGrocery={handleToggleCheckedGrocery}
-            onAddCustomGroceryItem={handleAddCustomGroceryItem}
-            onRemoveCustomGroceryItem={handleRemoveCustomGroceryItem}
+            onMarkItemBought={handleMarkItemBought}
+            onRemoveRunItem={handleRemoveRunItem}
+            onRestoreDismissedRunItems={handleRestoreDismissedRunItems}
+            onUpdateQuantity={handleUpdateRunQuantity}
+            onUpdateItemStore={handleUpdateRunItemStore}
+            onAddCustomShoppingItem={handleAddCustomShoppingItem}
             onUpdateBudgetCap={handleUpdateBudgetCap}
             onToggleBudgetCapActive={handleToggleBudgetCapActive}
             onUpdateItemPriceCap={handleUpdateItemPriceCap}
             onToggleItemPriceCapActive={handleToggleItemPriceCapActive}
             onUnlockDemo={handleUnlockDemo}
             onResumeFromPause={handleUnlockDemo}
+            onNavigateTab={setActiveTab}
           />
         )}
 
@@ -1083,20 +1393,6 @@ export default function App() {
             onOpenShoppingList={() => setActiveTab('shopping')}
             onUpdateItemPriceCap={handleUpdateItemPriceCap}
             onToggleItemPriceCapActive={handleToggleItemPriceCapActive}
-          />
-        )}
-
-        {activeTab === 'shopping' && (
-          <ShoppingListScreen
-            state={state}
-            onToggleCheckedItem={handleToggleCheckedShoppingItem}
-            onUpdateQuantity={handleUpdateShoppingQuantity}
-            onUpdateItemStore={handleUpdateShoppingItemStore}
-            onRemoveItem={handleRemoveShoppingItem}
-            onClearChecked={handleClearCheckedShoppingItems}
-            onClearAll={handleClearAllShoppingItems}
-            onAddCustomShoppingItem={handleAddCustomShoppingItem}
-            onNavigateTab={setActiveTab}
           />
         )}
       </main>

@@ -25,7 +25,14 @@ export type RestockCycle =
 
 export type DietaryTag = 'Vegetarian' | 'Gluten-Free' | 'Kid-Friendly';
 
-export type TabId = 'pantry' | 'meals' | 'favorites' | 'grocery' | 'deals' | 'flyers' | 'shopping';
+export type TabId =
+  | 'food'
+  | 'supplies'
+  | 'meals'
+  | 'favorites'
+  | 'shopping'
+  | 'deals'
+  | 'flyers';
 
 export interface Staple {
   id: string;
@@ -155,12 +162,14 @@ export interface AppState {
   itemPriceCapActive: boolean;
   itemPriceCap: number;
   customStaples: Staple[];
+  hiddenStapleIds: string[];
   customGroceryItems: CustomGroceryItem[];
   customRecipes: Recipe[];
   favoriteRecipeIds: string[];
   shoppingList: ManualShoppingItem[];
   autoQueueDueRestocks: boolean;
   dismissedAutoQueueIds: string[];
+  dismissedRunStapleIds: string[];
   dietaryRestrictions: string[];
   avoidIngredients: string[];
   specialDietaryNotes: string;
@@ -194,8 +203,10 @@ export interface StorePriceComparison {
 }
 
 export interface GroceryListItem {
+  id: string;
   staple: Staple;
   mergedCount: number;
+  quantity: number;
   unitDisplay: string;
   usedInRecipes: string[];
   regularPrice: number;
@@ -203,12 +214,19 @@ export interface GroceryListItem {
   homeStorePrice: number;
   priceMatchDeal: Deal | null;
   effectivePrice: number;
+  lineTotal: number;
   savingsVsRegular: number;
   priceMatchSavings: number;
   overItemCap: boolean;
   storeComparison?: StorePriceComparison | null;
   isCustom?: boolean;
   isRestock?: boolean;
+  source: 'meal' | 'restock' | 'pantry' | 'deal' | 'custom';
+  shoppingListItemId?: string;
+  storeBanner?: StoreBanner;
+  customStoreName?: string;
+  brandName?: string;
+  checked: boolean;
 }
 
 export interface BasketSummary {

@@ -78,6 +78,15 @@ export function getAllStaplesMap(
   };
 }
 
+export function getVisibleStaples(
+  state?: Pick<AppState, 'customStaples' | 'hiddenStapleIds'>
+): Staple[] {
+  const hiddenSet = new Set(state?.hiddenStapleIds ?? []);
+  return [...(state?.customStaples ?? []), ...STAPLES].filter(
+    (s) => !hiddenSet.has(s.id)
+  );
+}
+
 const WHOLE_PRODUCE_FINISH_COPY: Record<string, string> = {
   'yellow-onions': 'Finishes your 3 lb bag of onions',
   carrots: 'Finishes your 2 lb bag of carrots',
@@ -143,13 +152,18 @@ export function getActiveDeals(_state?: Pick<AppState, 'cachedLiveDeals'>): Deal
 }
 
 export const STORE_FLYER_URLS: Record<StoreBanner, string> = {
-  'No Frills': 'https://www.nofrills.ca/en/print-flyer',
-  FreshCo: 'https://www.freshco.com/flyer',
+  'No Frills': 'https://www.nofrills.ca/print-flyer',
+  FreshCo: 'https://freshco.com/flyer/',
   'Food Basics': 'https://www.foodbasics.ca/flyer',
-  Walmart: 'https://www.walmart.ca/flyer',
-  'Giant Tiger': 'https://www.gianttiger.com/collections/flyers-and-deals',
-  'Shoppers Drug Mart': 'https://www.shoppersdrugmart.ca/en/offers-and-flyers',
+  Walmart: 'https://www.walmart.ca/en/flyer',
+  'Giant Tiger': 'https://www.gianttiger.com/pages/flyer',
+  'Shoppers Drug Mart': 'https://www.shoppersdrugmart.ca/en/flyer',
 };
+
+export function getFlippLiveFlyersUrl(postalCode?: string): string {
+  const cleaned = (postalCode ?? '').trim().replace(/\s+/g, '') || 'M5V2T6';
+  return `https://flipp.com/flyers?postal_code=${encodeURIComponent(cleaned)}`;
+}
 
 export function getFlippBannerSearchUrl(
   banner: StoreBanner,
@@ -886,12 +900,19 @@ export function computeBasketSummary(
 ): BasketSummary {
   const acceptedBanners = state.acceptedBannersByStore[state.homeStore] ?? [];
   const activeDeals = getActiveDeals(state);
+  const hiddenSet = new Set(state.hiddenStapleIds ?? []);
+  const dismissedAutoSet = new Set(state.dismissedAutoQueueIds ?? []);
+  const dismissedRunSet = new Set(state.dismissedRunStapleIds ?? []);
+  const checkedSet = new Set(state.checkedGroceryIds ?? []);
+
   const counts: Record<string, number> = {};
   const usedIn: Record<string, string[]> = {};
 
   for (const recipe of recipes) {
     for (const stapleId of recipe.stapleIds) {
+      if (hiddenSet.has(stapleId)) continue;
       if (state.pantry[stapleId]?.haveIt) continue;
+      if (dismissedRunSet.has(stapleId)) continue;
       counts[stapleId] = (counts[stapleId] ?? 0) + 1;
       if (!usedIn[stapleId]) usedIn[stapleId] = [];
       if (!usedIn[stapleId].includes(recipe.title)) {
@@ -913,16 +934,38 @@ export function computeBasketSummary(
   };
 
   const allStaplesMap = getAllStaplesMap(state);
-  const includedStapleIds = new Set<string>();
+  const shoppingListByStapleId = new Map<
+    string,
+    NonNullable<AppState['shoppingList']>[number]
+  >();
+  const usedShoppingListIds = new Set<string>();
 
-  const pushStapleItem = (
+  for (const listItem of state.shoppingList ?? []) {
+    if (listItem.stapleId && !hiddenSet.has(listItem.stapleId)) {
+      if (!shoppingListByStapleId.has(listItem.stapleId)) {
+        shoppingListByStapleId.set(listItem.stapleId, listItem);
+      }
+    }
+  }
+
+  const includedStapleIds = new Set<string>();
+  const round2 = (n: number) => Number(n.toFixed(2));
+
+  const pushCatalogItem = (
     staple: Staple,
     mergedCount: number,
     recipeTitles: string[],
-    isRestock: boolean
+    source: 'meal' | 'restock' | 'pantry' | 'deal'
   ) => {
     includedStapleIds.add(staple.id);
-    const regularPrice = getRegularPriceEstimate(staple.id, activeDeals);
+    const manualOverride = shoppingListByStapleId.get(staple.id);
+    if (manualOverride) {
+      usedShoppingListIds.add(manualOverride.id);
+    }
+
+    const regularPrice =
+      manualOverride?.regularPrice ??
+      getRegularPriceEstimate(staple.id, activeDeals);
     const homeStoreDeal = getHomeStoreDeal(
       staple.id,
       state.homeStore,
@@ -935,75 +978,164 @@ export function computeBasketSummary(
       acceptedBanners,
       activeDeals
     );
-    const effectivePrice = priceMatchDeal
+
+    const effectivePrice = manualOverride
+      ? manualOverride.estimatedPrice
+      : priceMatchDeal
       ? priceMatchDeal.salePrice
       : homeStorePrice;
 
+    const quantity = manualOverride ? Math.max(1, manualOverride.quantity) : 1;
+    const lineTotal = round2(effectivePrice * quantity);
+    const isRestock = source === 'restock';
+
     const item: GroceryListItem = {
+      id: manualOverride?.id ?? staple.id,
       staple,
       mergedCount,
-      unitDisplay: isRestock
-        ? 'Restock · 1 pack'
-        : formatMergedUnit(staple.id, mergedCount),
+      quantity,
+      unitDisplay:
+        source === 'meal'
+          ? formatMergedUnit(staple.id, mergedCount)
+          : isRestock
+          ? 'Due to restock · 1 pack'
+          : 'Restock · 1 pack',
       usedInRecipes: recipeTitles,
       regularPrice,
       homeStoreDeal,
       homeStorePrice,
       priceMatchDeal,
       effectivePrice,
-      savingsVsRegular: Math.max(
-        0,
-        Number((regularPrice - effectivePrice).toFixed(2))
-      ),
+      lineTotal,
+      savingsVsRegular: Math.max(0, round2(regularPrice - effectivePrice)),
       priceMatchSavings: priceMatchDeal
-        ? Math.max(
-            0,
-            Number((homeStorePrice - priceMatchDeal.salePrice).toFixed(2))
-          )
+        ? Math.max(0, round2(homeStorePrice - priceMatchDeal.salePrice))
         : 0,
       overItemCap: state.itemPriceCapActive && effectivePrice > state.itemPriceCap,
       storeComparison: staple.isCustom
         ? null
         : getStoreComparisonForStaple(staple.id, activeDeals),
       isRestock,
+      source: manualOverride ? manualOverride.source : source,
+      shoppingListItemId: manualOverride?.id,
+      storeBanner: manualOverride?.storeBanner,
+      customStoreName: manualOverride?.customStoreName,
+      brandName: manualOverride?.brandName,
+      checked: manualOverride
+        ? manualOverride.checked
+        : checkedSet.has(staple.id),
     };
 
     items.push(item);
     byAisle[staple.aisle].push(item);
   };
 
+  // 1. Meal plan needed items (not on hand)
   for (const stapleId of Object.keys(counts)) {
     const staple = allStaplesMap[stapleId];
     if (!staple) continue;
-    pushStapleItem(staple, counts[stapleId], usedIn[stapleId] ?? [], false);
+    pushCatalogItem(staple, counts[stapleId], usedIn[stapleId] ?? [], 'meal');
   }
 
-  // Include explicit Pantry/Deal shoppingList items + auto-queued due restocks
-  const manualStapleIds = new Set<string>();
-  for (const listItem of state.shoppingList ?? []) {
-    if (listItem.stapleId && allStaplesMap[listItem.stapleId]) {
-      manualStapleIds.add(listItem.stapleId);
-    }
-  }
-
-  const dismissedSet = new Set(state.dismissedAutoQueueIds ?? []);
-
+  // 2. Auto-queued due restock staples (due within 3 days, not dismissed/hidden)
   for (const staple of Object.values(allStaplesMap)) {
+    if (hiddenSet.has(staple.id)) continue;
     if (includedStapleIds.has(staple.id)) continue;
-    const isManual = manualStapleIds.has(staple.id);
+    if (dismissedAutoSet.has(staple.id) || dismissedRunSet.has(staple.id)) {
+      continue;
+    }
+
     const isDueAuto =
       state.autoQueueDueRestocks &&
-      !dismissedSet.has(staple.id) &&
       isRestockDueWithinDays(staple, state.pantry[staple.id], 3);
 
-    if (isManual || isDueAuto) {
-      pushStapleItem(staple, 1, [], true);
+    if (isDueAuto) {
+      pushCatalogItem(staple, 1, [], 'restock');
     }
   }
 
+  // 3. Remaining explicit shoppingList items ("Ran out", Flyers, or Custom)
+  for (const listItem of state.shoppingList ?? []) {
+    if (usedShoppingListIds.has(listItem.id)) continue;
+    if (listItem.stapleId && hiddenSet.has(listItem.stapleId)) continue;
+
+    const catalogStaple = listItem.stapleId
+      ? allStaplesMap[listItem.stapleId]
+      : undefined;
+
+    if (catalogStaple && !includedStapleIds.has(catalogStaple.id)) {
+      pushCatalogItem(
+        catalogStaple,
+        1,
+        [],
+        listItem.source === 'deal' ? 'deal' : 'pantry'
+      );
+      continue;
+    }
+
+    const price = Math.max(0, round2(listItem.estimatedPrice));
+    const regularPrice =
+      typeof listItem.regularPrice === 'number'
+        ? Math.max(price, round2(listItem.regularPrice))
+        : catalogStaple
+        ? getRegularPriceEstimate(catalogStaple.id, activeDeals)
+        : price;
+    const quantity = Math.max(1, listItem.quantity);
+    const aisle = catalogStaple?.aisle ?? listItem.aisle;
+
+    const stapleObj: Staple = catalogStaple ?? {
+      id: listItem.stapleId ?? listItem.id,
+      name: listItem.name,
+      aisle,
+      packageSize: listItem.packageSize || '1 item',
+      isWholePackageProduce: false,
+      taxableHST: listItem.taxableHST,
+      isCustom: listItem.source === 'custom',
+    };
+
+    const extraItem: GroceryListItem = {
+      id: listItem.id,
+      staple: stapleObj,
+      mergedCount: 1,
+      quantity,
+      unitDisplay:
+        listItem.source === 'custom'
+          ? 'Custom item'
+          : listItem.source === 'deal'
+          ? 'Flyer deal'
+          : 'Restock · 1 pack',
+      usedInRecipes: [],
+      regularPrice,
+      homeStoreDeal: null,
+      homeStorePrice: regularPrice,
+      priceMatchDeal: null,
+      effectivePrice: price,
+      lineTotal: round2(price * quantity),
+      savingsVsRegular: Math.max(0, round2(regularPrice - price)),
+      priceMatchSavings: 0,
+      overItemCap: state.itemPriceCapActive && price > state.itemPriceCap,
+      storeComparison: catalogStaple && !catalogStaple.isCustom
+        ? getStoreComparisonForStaple(catalogStaple.id, activeDeals)
+        : null,
+      isCustom: listItem.source === 'custom',
+      isRestock: listItem.source === 'pantry',
+      source: listItem.source,
+      shoppingListItemId: listItem.id,
+      storeBanner: listItem.storeBanner,
+      customStoreName: listItem.customStoreName,
+      brandName: listItem.brandName,
+      checked: listItem.checked,
+    };
+
+    items.push(extraItem);
+    byAisle[aisle].push(extraItem);
+  }
+
+  // 4. Legacy customGroceryItems support
   for (const custom of state.customGroceryItems ?? []) {
-    const price = Math.max(0, Number(custom.estimatedPrice.toFixed(2)));
+    const price = Math.max(0, round2(custom.estimatedPrice));
     const customItem: GroceryListItem = {
+      id: custom.id,
       staple: {
         id: custom.id,
         name: custom.name,
@@ -1014,18 +1146,22 @@ export function computeBasketSummary(
         isCustom: true,
       },
       mergedCount: 1,
-      unitDisplay: '1 custom item',
+      quantity: 1,
+      unitDisplay: 'Custom item',
       usedInRecipes: [],
       regularPrice: price,
       homeStoreDeal: null,
       homeStorePrice: price,
       priceMatchDeal: null,
       effectivePrice: price,
+      lineTotal: price,
       savingsVsRegular: 0,
       priceMatchSavings: 0,
       overItemCap: state.itemPriceCapActive && price > state.itemPriceCap,
       storeComparison: null,
       isCustom: true,
+      source: 'custom',
+      checked: checkedSet.has(custom.id),
     };
     items.push(customItem);
     byAisle[custom.aisle].push(customItem);
@@ -1034,8 +1170,6 @@ export function computeBasketSummary(
   for (const aisle of AISLE_ORDER) {
     byAisle[aisle].sort((a, b) => a.staple.name.localeCompare(b.staple.name));
   }
-
-  const round2 = (n: number) => Number(n.toFixed(2));
 
   let regularSubtotal = 0;
   let regularHST = 0;
@@ -1050,9 +1184,10 @@ export function computeBasketSummary(
   let householdItemCount = 0;
 
   for (const item of items) {
-    regularSubtotal += item.regularPrice;
-    homeStoreSubtotal += item.homeStorePrice;
-    priceMatchSubtotal += item.effectivePrice;
+    const qty = Math.max(1, item.quantity);
+    regularSubtotal += item.regularPrice * qty;
+    homeStoreSubtotal += item.homeStorePrice * qty;
+    priceMatchSubtotal += item.effectivePrice * qty;
 
     if (item.priceMatchDeal) priceMatchCount++;
     if (item.overItemCap) overItemCapCount++;
@@ -1065,9 +1200,9 @@ export function computeBasketSummary(
 
     if (item.staple.taxableHST) {
       taxableItemCount++;
-      regularHST += item.regularPrice * ONTARIO_HST_RATE;
-      homeStoreHST += item.homeStorePrice * ONTARIO_HST_RATE;
-      priceMatchHST += item.effectivePrice * ONTARIO_HST_RATE;
+      regularHST += item.regularPrice * qty * ONTARIO_HST_RATE;
+      homeStoreHST += item.homeStorePrice * qty * ONTARIO_HST_RATE;
+      priceMatchHST += item.effectivePrice * qty * ONTARIO_HST_RATE;
     }
   }
 

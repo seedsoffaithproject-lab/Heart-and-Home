@@ -2,8 +2,6 @@ import {
   ArrowRight,
   Check,
   CheckCircle2,
-  ChevronDown,
-  ChevronUp,
   CreditCard,
   ExternalLink,
   MapPin,
@@ -19,7 +17,7 @@ import {
   AISLE_ORDER,
   getActiveDeals,
   getDealFlyerUrl,
-  getFlippBannerSearchUrl,
+  getFlippLiveFlyersUrl,
   stapleMap,
   STORE_FLYER_URLS,
 } from '../utils/planner';
@@ -75,12 +73,6 @@ function getOntarioRegionInfo(postalCode: string): {
   }
 }
 
-function getFlippPostalHomeUrl(postalCode: string): string {
-  const cleaned = postalCode.trim().replace(/\s+/g, '');
-  if (!cleaned) return 'https://flipp.com/en-ca';
-  return `https://flipp.com/en-ca/flyers?postal_code=${encodeURIComponent(cleaned)}`;
-}
-
 export const FlyersScreen: React.FC<FlyersScreenProps> = ({
   state,
   onUpdatePostalCode,
@@ -96,7 +88,6 @@ export const FlyersScreen: React.FC<FlyersScreenProps> = ({
   const [selectedAisle, setSelectedAisle] = useState<Aisle | 'All'>('All');
   const [searchQuery, setSearchQuery] = useState('');
   const [exactMatchOnly, setExactMatchOnly] = useState(false);
-  const [showOfficialFlyers, setShowOfficialFlyers] = useState(false);
   const [cashierDeal, setCashierDeal] = useState<Deal | null>(null);
 
   const activeDeals = useMemo(() => getActiveDeals(state), [state]);
@@ -260,20 +251,15 @@ export const FlyersScreen: React.FC<FlyersScreenProps> = ({
               />
             </div>
 
-            <button
-              type="button"
-              onClick={() => setShowOfficialFlyers((prev) => !prev)}
-              aria-expanded={showOfficialFlyers}
-              className="inline-flex min-h-[42px] items-center gap-1.5 rounded-xl bg-[#5E7563] px-3.5 text-xs font-semibold text-white transition-colors hover:bg-[#4B5F50] whitespace-nowrap"
+            <a
+              href={getFlippLiveFlyersUrl(state.postalCode)}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex min-h-[42px] items-center gap-1.5 rounded-xl bg-[#5E7563] px-4 text-xs font-semibold text-white transition-colors hover:bg-[#4B5F50] whitespace-nowrap"
             >
+              <span>Open Live Flyers on Flipp</span>
               <ExternalLink className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-              <span>Open Official Flyers (Flipp / Store Sites)</span>
-              {showOfficialFlyers ? (
-                <ChevronUp className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-              ) : (
-                <ChevronDown className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-              )}
-            </button>
+            </a>
           </div>
         </div>
 
@@ -289,6 +275,39 @@ export const FlyersScreen: React.FC<FlyersScreenProps> = ({
             </strong>{' '}
             {regionInfo.note}
           </p>
+        </div>
+
+        {/* Official Ontario Store Flyer Links right below Flipp button */}
+        <div className="mt-3 border-t border-[#EFE9DF] pt-3">
+          <p className="mb-2 text-xs font-semibold text-[#262522]">
+            Official Store Flyers (Open in new tab for cashier price-matching proof):
+          </p>
+          <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-6">
+            {ALL_BANNERS.map((banner) => {
+              const displayName =
+                banner === 'Walmart' ? 'Walmart Canada' : banner;
+              const isHome = state.homeStore === banner;
+              return (
+                <a
+                  key={banner}
+                  href={STORE_FLYER_URLS[banner]}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className={`flex min-h-[40px] items-center justify-between gap-1.5 rounded-xl border px-3 py-2 text-xs font-semibold transition-colors ${
+                    isHome
+                      ? 'border-[#5E7563]/45 bg-[#E6EDE7] text-[#2F4234] hover:bg-[#D7E3D9]'
+                      : 'border-[#E6DFD3] bg-[#FAF7F2] text-[#262522] hover:bg-[#EFE9DF]'
+                  }`}
+                >
+                  <span className="truncate">{displayName}</span>
+                  <ExternalLink
+                    className="h-3.5 w-3.5 shrink-0 text-[#5E7563]"
+                    aria-hidden="true"
+                  />
+                </a>
+              );
+            })}
+          </div>
         </div>
 
         {/* View mode toggle + Search + Price filter */}
@@ -429,104 +448,7 @@ export const FlyersScreen: React.FC<FlyersScreenProps> = ({
         </div>
       </section>
 
-      {/* Revealable Official Store Flyer Links for Price Matching */}
-      {showOfficialFlyers && (
-        <section
-          aria-label="Official Weekly Store Flyers"
-          className="rounded-2xl border border-[#5E7563]/40 bg-[#FFFFFF] p-4 sm:p-5 shadow-[0_1px_2px_rgba(38,37,34,0.04)]"
-        >
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <div>
-              <h2 className="font-display text-base font-semibold text-[#262522]">
-                Official Weekly Flyers (Flipp &amp; Store Sites)
-              </h2>
-              <p className="text-xs text-[#5B574F]">
-                Open live weekly flyers in a new tab to show the exact ad at checkout for price matching.
-              </p>
-            </div>
-            <div className="flex items-center gap-2">
-              <span className="rounded-lg bg-[#E6EDE7] px-2.5 py-1 text-[11px] font-semibold text-[#2F4234]">
-                Postal code: {state.postalCode || 'M5V 2T6'}
-              </span>
-              <button
-                type="button"
-                onClick={() => setShowOfficialFlyers(false)}
-                aria-label="Close official flyers links"
-                className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#EFE9DF] text-[#5B574F] hover:bg-[#E6DFD3] hover:text-[#262522]"
-              >
-                <X className="h-4 w-4" />
-              </button>
-            </div>
-          </div>
-
-          <div className="mt-3 grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-4">
-            {/* Flipp Canada direct link */}
-            <div className="flex flex-col justify-between gap-2.5 rounded-xl border border-[#5E7563]/35 bg-[#E6EDE7]/55 p-3">
-              <div className="flex items-center justify-between gap-2">
-                <p className="text-sm font-bold text-[#262522]">Flipp Canada</p>
-                <span className="rounded-md bg-[#FFFFFF] px-1.5 py-0.5 text-[10px] font-semibold text-[#2F4234]">
-                  All Flyers
-                </span>
-              </div>
-              <a
-                href={getFlippPostalHomeUrl(state.postalCode)}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex min-h-[38px] items-center justify-between gap-2 rounded-lg bg-[#5E7563] px-3 text-xs font-semibold text-white transition-colors hover:bg-[#4B5F50]"
-              >
-                <span>Open Flipp ({state.postalCode || 'Ontario'})</span>
-                <ExternalLink className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-              </a>
-            </div>
-
-            {ALL_BANNERS.map((banner) => {
-              const officialUrl = STORE_FLYER_URLS[banner];
-              const flippSearchUrl = getFlippBannerSearchUrl(
-                banner,
-                state.postalCode
-              );
-              const isHome = state.homeStore === banner;
-
-              return (
-                <div
-                  key={banner}
-                  className="flex flex-col justify-between gap-2.5 rounded-xl border border-[#E6DFD3] bg-[#FAF7F2] p-3"
-                >
-                  <div className="flex items-center justify-between gap-2">
-                    <p className="text-sm font-bold text-[#262522]">{banner}</p>
-                    {isHome && (
-                      <span className="rounded-md bg-[#E6EDE7] px-1.5 py-0.5 text-[10px] font-semibold text-[#2F4234]">
-                        Home store
-                      </span>
-                    )}
-                  </div>
-
-                  <div className="flex flex-col gap-1.5">
-                    <a
-                      href={officialUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex min-h-[36px] items-center justify-between gap-2 rounded-lg bg-[#5E7563] px-3 text-xs font-semibold text-white transition-colors hover:bg-[#4B5F50]"
-                    >
-                      <span>{banner} Flyer</span>
-                      <ExternalLink className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                    </a>
-                    <a
-                      href={flippSearchUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex min-h-[32px] items-center justify-between gap-2 rounded-lg border border-[#E6DFD3] bg-[#FFFFFF] px-3 text-[11px] font-semibold text-[#262522] transition-colors hover:bg-[#EFE9DF]"
-                    >
-                      <span>Search on Flipp</span>
-                      <ExternalLink className="h-3 w-3 shrink-0 text-[#5E7563]" aria-hidden="true" />
-                    </a>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-        </section>
-      )}
+      {/* Offline sample deals comparison starts directly below live links */}
 
       {state.shoppingList.length > 0 && (
         <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-[#E6DFD3] bg-[#E6EDE7] px-4 py-2.5">

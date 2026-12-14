@@ -11,46 +11,46 @@ interface TourStep {
 
 const TOUR_STEPS: TourStep[] = [
   {
-    tab: 'pantry',
-    label: '1 of 7 · Pantry',
-    title: 'Track groceries & household restock cycles',
-    body: 'Track cooked leftovers, pantry food staples, and household supplies with restock timers, Stock-up deal! alerts, and one-tap + Add to List.',
+    tab: 'food',
+    label: '1 of 7 · Food',
+    title: 'See kitchen food & leftovers on hand',
+    body: 'Track cooked leftovers and food items currently on hand, mark Use soon items, tap Ran out to send anything to your Shop List, or open + Add / Browse Food Staples.',
+  },
+  {
+    tab: 'supplies',
+    label: '2 of 7 · Supplies',
+    title: 'Track household supplies & restock timers',
+    body: 'Keep cleaning supplies, toiletries, and paper goods separate from food with restock timers, Stock-up deal! alerts, and one-tap Ran out.',
   },
   {
     tab: 'meals',
-    label: '2 of 7 · Meal Plan',
+    label: '3 of 7 · Meal Plan',
     title: 'Cook around your allergies, pantry & recipe links',
     body: 'Set allergies and restrictions, search or paste links to your favorite online recipes, and rank dinners using 2+ Use soon items.',
   },
   {
     tab: 'favorites',
-    label: '3 of 7 · Favorites',
+    label: '4 of 7 · Favorites',
     title: 'Keep your favorite recipes & links in one place',
     body: 'Heart any dinner or paste recipe links to store them here, open the original webpage anytime, and drop any favorite into a dinner slot.',
   },
   {
-    tab: 'grocery',
-    label: '4 of 7 · Grocery List',
-    title: 'Next Run Estimate & instant store comparisons',
-    body: 'See groceries plus due household restocks with 13% ON HST, compare prices across 6 retailers, and open your swipeable checkout deck.',
+    tab: 'shopping',
+    label: '5 of 7 · Shop List',
+    title: 'Food & General Supplies to Buy',
+    body: 'Subtracting everything on hand in Food and Supplies, this unified list splits Food to Buy and General Supplies to Buy with Next Run Estimate, store pickers, and Bought.',
   },
   {
     tab: 'deals',
-    label: '5 of 7 · Deals',
-    title: 'Compare 6 stores, open flyers & track savings',
+    label: '6 of 7 · Deals',
+    title: 'Compare 6 stores & track monthly savings',
     body: 'Pick your home store across 6 banners, compare deals side-by-side, open official weekly flyers to price-match, and log bought items.',
   },
   {
     tab: 'flyers',
-    label: '6 of 7 · Flyers',
-    title: 'Browse weekly flyers & price-match proof',
-    body: 'Compare weekly deals across all 6 stores, save your Ontario postal code, open official flyers for price matching, and pull up large cashier proof cards.',
-  },
-  {
-    tab: 'shopping',
-    label: '7 of 7 · Shop List',
-    title: 'Your custom list from Pantry & Flyers',
-    body: 'Review everything you picked from Pantry and Flyers, pick which store to buy each item from, adjust quantities, and check items off in the aisle.',
+    label: '7 of 7 · Flyers',
+    title: 'Open live Flipp & official store flyers',
+    body: 'Jump straight to live Flipp flyers for your postal code or any of the 6 official Ontario store flyers, and compare offline deals for cashier price matching.',
   },
 ];
 

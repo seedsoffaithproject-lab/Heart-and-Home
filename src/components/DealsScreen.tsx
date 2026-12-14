@@ -15,8 +15,10 @@ import type { AppState, BasketSummary, StoreBanner } from '../types';
 import {
   getActiveDeals,
   getAllStaplesMap,
+  getFlippLiveFlyersUrl,
   getStoreComparisonForStaple,
   isHouseholdAisle,
+  STORE_FLYER_URLS,
 } from '../utils/planner';
 import { ALL_BANNERS } from '../utils/storage';
 import { NextRunBanner } from './NextRunBanner';
@@ -34,45 +36,47 @@ interface DealsScreenProps {
   onResetToFreePreview: () => void;
 }
 
-const OFFICIAL_FLYER_LINKS: Array<{
+const getOfficialFlyerLinks = (
+  postalCode?: string
+): Array<{
   label: string;
   subtitle: string;
   url: string;
-}> = [
+}> => [
   {
-    label: 'Flipp Canada',
+    label: 'Open Live Flyers on Flipp',
     subtitle: 'All local circulars by postal code',
-    url: 'https://flipp.com',
+    url: getFlippLiveFlyersUrl(postalCode),
   },
   {
     label: 'No Frills Flyer',
     subtitle: 'Official weekly print flyer',
-    url: 'https://www.nofrills.ca/en/print-flyer',
+    url: STORE_FLYER_URLS['No Frills'],
   },
   {
     label: 'FreshCo Flyer',
     subtitle: 'Official weekly flyer & deals',
-    url: 'https://www.freshco.com/flyer',
+    url: STORE_FLYER_URLS.FreshCo,
   },
   {
     label: 'Food Basics Flyer',
     subtitle: 'Official weekly specials',
-    url: 'https://www.foodbasics.ca/flyer',
+    url: STORE_FLYER_URLS['Food Basics'],
   },
   {
     label: 'Walmart Canada Flyer',
     subtitle: 'Official grocery & household ad',
-    url: 'https://www.walmart.ca/flyer',
+    url: STORE_FLYER_URLS.Walmart,
   },
   {
     label: 'Giant Tiger Flyer',
     subtitle: 'Official weekly flyers & deals',
-    url: 'https://www.gianttiger.com/collections/flyers-and-deals',
+    url: STORE_FLYER_URLS['Giant Tiger'],
   },
   {
     label: 'Shoppers Drug Mart Flyer',
     subtitle: 'Official weekly offers & flyers',
-    url: 'https://www.shoppersdrugmart.ca/en/offers-and-flyers',
+    url: STORE_FLYER_URLS['Shoppers Drug Mart'],
   },
 ];
 
@@ -422,7 +426,7 @@ export const DealsScreen: React.FC<DealsScreenProps> = ({
         </div>
 
         <div className="mt-4 grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-4">
-          {OFFICIAL_FLYER_LINKS.map((link) => (
+          {getOfficialFlyerLinks(state.postalCode).map((link) => (
             <a
               key={link.label}
               href={link.url}

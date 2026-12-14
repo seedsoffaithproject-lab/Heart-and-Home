@@ -186,12 +186,14 @@ export function createDefaultState(): AppState {
     itemPriceCapActive: false,
     itemPriceCap: 5,
     customStaples: [],
+    hiddenStapleIds: [],
     customGroceryItems: [],
     customRecipes: [],
     favoriteRecipeIds: [],
     shoppingList: [],
     autoQueueDueRestocks: true,
     dismissedAutoQueueIds: [],
+    dismissedRunStapleIds: [],
     dietaryRestrictions: [],
     avoidIngredients: [],
     specialDietaryNotes: '',
@@ -256,6 +258,9 @@ export function loadAppState(): AppState {
       itemPriceCapActive: typeof parsed.itemPriceCapActive === 'boolean' ? parsed.itemPriceCapActive : false,
       itemPriceCap: typeof parsed.itemPriceCap === 'number' && parsed.itemPriceCap > 0 ? parsed.itemPriceCap : defaults.itemPriceCap,
       customStaples: Array.isArray(parsed.customStaples) ? parsed.customStaples : [],
+      hiddenStapleIds: Array.isArray(parsed.hiddenStapleIds)
+        ? parsed.hiddenStapleIds
+        : [],
       customGroceryItems: Array.isArray(parsed.customGroceryItems) ? parsed.customGroceryItems : [],
       customRecipes: Array.isArray(parsed.customRecipes) ? parsed.customRecipes : [],
       favoriteRecipeIds: Array.isArray(parsed.favoriteRecipeIds) ? parsed.favoriteRecipeIds : [],
@@ -266,6 +271,9 @@ export function loadAppState(): AppState {
           : defaults.autoQueueDueRestocks,
       dismissedAutoQueueIds: Array.isArray(parsed.dismissedAutoQueueIds)
         ? parsed.dismissedAutoQueueIds
+        : [],
+      dismissedRunStapleIds: Array.isArray(parsed.dismissedRunStapleIds)
+        ? parsed.dismissedRunStapleIds
         : [],
       dietaryRestrictions: Array.isArray(parsed.dietaryRestrictions)
         ? parsed.dietaryRestrictions
