@@ -761,36 +761,99 @@ export default function App() {
 
   return (
     <div className="min-h-screen bg-[#FAF7F2] text-[#262522]">
-      {/* Compact Sticky Top Bar */}
+      {/* Compact Sticky Top Bar + Primary Navigation */}
       <header className="sticky top-0 z-30 border-b border-[#E6DFD3] bg-[#FFFFFF]/95 backdrop-blur-sm">
-        <div className="mx-auto flex h-14 max-w-5xl items-center justify-between gap-2 px-3 sm:gap-4 sm:px-4">
-          <div className="flex min-w-0 flex-1 items-center gap-2 sm:gap-2.5">
-            <img
-              src="/icon.svg"
-              alt=""
-              className="h-6 w-6 sm:h-7 sm:w-7 shrink-0 rounded-lg"
-            />
-            <span className="font-display text-[15px] min-[380px]:text-base sm:text-lg font-semibold tracking-tight text-[#262522] truncate">
-              Heart and Home
-            </span>
-          </div>
+        <div className="border-b border-[#EFE9DF]">
+          <div className="mx-auto flex h-14 max-w-5xl items-center justify-between gap-2 px-3 sm:gap-4 sm:px-4">
+            <div className="flex min-w-0 flex-1 items-center gap-2 sm:gap-2.5">
+              <img
+                src="/icon.svg"
+                alt=""
+                className="h-6 w-6 sm:h-7 sm:w-7 shrink-0 rounded-lg"
+              />
+              <span className="font-display text-[15px] min-[380px]:text-base sm:text-lg font-semibold tracking-tight text-[#262522] truncate">
+                Heart and Home
+              </span>
+            </div>
 
-          <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
-            <button
-              type="button"
-              onClick={handleOpenTour}
-              className="inline-flex min-h-[36px] items-center gap-1 rounded-full border border-[#E6DFD3] bg-[#EFE9DF] px-2.5 sm:px-3 py-1.5 text-xs font-semibold text-[#262522] transition-colors hover:bg-[#E6DFD3] whitespace-nowrap shrink-0"
-            >
-              <HelpCircle className="h-3.5 w-3.5 text-[#5E7563]" aria-hidden="true" />
-              <span>? Tour</span>
-            </button>
-            <PWAInstallButton />
+            <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
+              <button
+                type="button"
+                onClick={handleOpenTour}
+                className="inline-flex min-h-[36px] items-center gap-1 rounded-full border border-[#E6DFD3] bg-[#EFE9DF] px-2.5 sm:px-3 py-1.5 text-xs font-semibold text-[#262522] transition-colors hover:bg-[#E6DFD3] whitespace-nowrap shrink-0"
+              >
+                <HelpCircle className="h-3.5 w-3.5 text-[#5E7563]" aria-hidden="true" />
+                <span>? Tour</span>
+              </button>
+              <PWAInstallButton />
+            </div>
           </div>
         </div>
+
+        <nav
+          aria-label="Primary navigation"
+          className="mx-auto max-w-5xl px-1 sm:px-4"
+        >
+          <div className="grid h-14 sm:h-12 grid-cols-5">
+            {TABS.map((tab) => {
+              const Icon = tab.icon;
+              const active = activeTab === tab.id;
+              const badgeCount =
+                tab.id === 'shopping' ? state.shoppingList.length : 0;
+              return (
+                <button
+                  key={tab.id}
+                  type="button"
+                  onClick={() => setActiveTab(tab.id)}
+                  aria-current={active ? 'page' : undefined}
+                  aria-label={
+                    tab.id === 'shopping' ? 'Shopping List' : tab.label
+                  }
+                  className="relative flex min-h-[44px] flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2 px-1 sm:px-2 text-center transition-colors hover:bg-[#FAF7F2]/70 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[#5E7563]"
+                >
+                  <span className="relative inline-flex shrink-0">
+                    <Icon
+                      className={`h-4 w-4 sm:h-4 sm:w-4 transition-colors ${
+                        active ? 'text-[#5E7563]' : 'text-[#5B574F]'
+                      }`}
+                      strokeWidth={active ? 2.25 : 1.75}
+                      aria-hidden="true"
+                    />
+                    {badgeCount > 0 && (
+                      <span className="absolute -right-2.5 -top-1.5 sm:static sm:ml-0 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-[#5E7563] px-1 text-[10px] font-bold leading-none text-white tabular-nums sm:hidden">
+                        {badgeCount > 99 ? '99+' : badgeCount}
+                      </span>
+                    )}
+                  </span>
+                  <span
+                    className={`text-[10px] sm:text-xs leading-none tracking-tight whitespace-nowrap ${
+                      active
+                        ? 'font-bold text-[#5E7563]'
+                        : 'font-medium text-[#5B574F]'
+                    }`}
+                  >
+                    {tab.label}
+                  </span>
+                  {badgeCount > 0 && (
+                    <span className="hidden sm:inline-flex h-4 min-w-[18px] items-center justify-center rounded-full bg-[#5E7563] px-1.5 text-[10px] font-bold leading-none text-white tabular-nums">
+                      {badgeCount > 99 ? '99+' : badgeCount}
+                    </span>
+                  )}
+                  {active && (
+                    <span
+                      aria-hidden="true"
+                      className="absolute bottom-0 h-[3px] w-10 sm:w-14 rounded-t-full bg-[#5E7563]"
+                    />
+                  )}
+                </button>
+              );
+            })}
+          </div>
+        </nav>
       </header>
 
       {/* Main Content */}
-      <main className="mx-auto max-w-5xl px-4 pb-24 pt-4 sm:px-6 sm:pt-6">
+      <main className="mx-auto max-w-5xl px-4 pb-10 pt-4 sm:px-6 sm:pt-6">
         <TourStrip
           visible={tourVisible}
           stepIndex={tourStep}
@@ -890,69 +953,12 @@ export default function App() {
       {!isOnline && (
         <div
           role="status"
-          className="fixed bottom-[72px] left-1/2 z-40 flex -translate-x-1/2 items-center gap-2 rounded-full border border-[#E6DFD3] bg-[#F3E5CF] px-3.5 py-1.5 text-xs font-semibold text-[#5C431E] shadow-md whitespace-nowrap"
+          className="fixed bottom-4 left-1/2 z-40 flex -translate-x-1/2 items-center gap-2 rounded-full border border-[#E6DFD3] bg-[#F3E5CF] px-3.5 py-1.5 text-xs font-semibold text-[#5C431E] shadow-md whitespace-nowrap"
         >
           <WifiOff className="h-3.5 w-3.5" aria-hidden="true" />
           <span>Offline — Pantry, list &amp; price matches saved locally</span>
         </div>
       )}
-
-      {/* Fixed Bottom Navigation Bar */}
-      <nav
-        aria-label="Primary navigation"
-        className="fixed bottom-0 left-0 right-0 z-40 border-t border-[#E6DFD3] bg-[#FFFFFF]/95 backdrop-blur-sm pb-safe"
-      >
-        <div className="mx-auto grid h-16 max-w-5xl grid-cols-5">
-          {TABS.map((tab) => {
-            const Icon = tab.icon;
-            const active = activeTab === tab.id;
-            const badgeCount =
-              tab.id === 'shopping' ? state.shoppingList.length : 0;
-            return (
-              <button
-                key={tab.id}
-                type="button"
-                onClick={() => setActiveTab(tab.id)}
-                aria-current={active ? 'page' : undefined}
-                aria-label={
-                  tab.id === 'shopping' ? 'Shopping List' : tab.label
-                }
-                className="relative flex min-h-[44px] flex-col items-center justify-center gap-1 px-1 sm:px-2 text-center transition-colors focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[#5E7563]"
-              >
-                {active && (
-                  <span
-                    aria-hidden="true"
-                    className="absolute top-0 h-[3px] w-10 sm:w-12 rounded-b-full bg-[#5E7563]"
-                  />
-                )}
-                <span className="relative inline-flex">
-                  <Icon
-                    className={`h-5 w-5 transition-colors ${
-                      active ? 'text-[#5E7563]' : 'text-[#5B574F]'
-                    }`}
-                    strokeWidth={active ? 2.25 : 1.75}
-                    aria-hidden="true"
-                  />
-                  {badgeCount > 0 && (
-                    <span className="absolute -right-2.5 -top-1.5 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-[#5E7563] px-1 text-[10px] font-bold leading-none text-white tabular-nums">
-                      {badgeCount > 99 ? '99+' : badgeCount}
-                    </span>
-                  )}
-                </span>
-                <span
-                  className={`text-[10px] sm:text-[11px] leading-none tracking-tight whitespace-nowrap ${
-                    active
-                      ? 'font-bold text-[#5E7563]'
-                      : 'font-medium text-[#5B574F]'
-                  }`}
-                >
-                  {tab.label}
-                </span>
-              </button>
-            );
-          })}
-        </div>
-      </nav>
     </div>
   );
 }
