@@ -22,6 +22,7 @@ import {
   STORE_FLYER_URLS,
 } from '../utils/planner';
 import { ALL_BANNERS } from '../utils/storage';
+import { FlashfoodTipBanner } from './FlashfoodTipBanner';
 
 interface FlyersScreenProps {
   state: AppState;
@@ -308,6 +309,9 @@ export const FlyersScreen: React.FC<FlyersScreenProps> = ({
               );
             })}
           </div>
+          {viewMode === 'compare' && (
+            <FlashfoodTipBanner storeName={state.homeStore} className="mt-3" />
+          )}
         </div>
 
         {/* View mode toggle + Search + Price filter */}
@@ -625,6 +629,11 @@ export const FlyersScreen: React.FC<FlyersScreenProps> = ({
               {storeFlyerDeals.length === 1 ? 'deal' : 'deals'}
             </span>
           </div>
+
+          <FlashfoodTipBanner
+            storeName={selectedBanner}
+            className="mx-4 mt-3"
+          />
 
           {storeFlyerDeals.length === 0 ? (
             <div className="p-6 text-center text-sm text-[#5B574F]">

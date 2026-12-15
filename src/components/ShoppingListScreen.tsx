@@ -33,6 +33,10 @@ import {
   isHouseholdAisle,
 } from '../utils/planner';
 import { ALL_BANNERS } from '../utils/storage';
+import {
+  FlashfoodTipBanner,
+  isFlashfoodParticipatingStore,
+} from './FlashfoodTipBanner';
 import { NextRunBanner } from './NextRunBanner';
 import { PriceMatchDeck } from './PriceMatchDeck';
 import { TrialBanner } from './TrialBanner';
@@ -141,6 +145,20 @@ export const ShoppingListScreen: React.FC<ShoppingListScreenProps> = ({
       ),
     [supplyItems]
   );
+
+  const flashfoodStoreName = useMemo(() => {
+    for (const item of basket.items) {
+      const effectiveStore =
+        item.customStoreName?.trim() || item.storeBanner || state.homeStore;
+      if (isFlashfoodParticipatingStore(effectiveStore)) {
+        return effectiveStore;
+      }
+    }
+    if (basket.items.length === 0 && isFlashfoodParticipatingStore(state.homeStore)) {
+      return state.homeStore;
+    }
+    return null;
+  }, [basket.items, state.homeStore]);
 
   const toggleCompareRow = (id: string) => {
     setExpandedCompareIds((prev) =>
@@ -569,6 +587,8 @@ export const ShoppingListScreen: React.FC<ShoppingListScreenProps> = ({
             </button>
           </div>
         </div>
+
+        <FlashfoodTipBanner storeName={flashfoodStoreName} className="mt-3" />
 
         {showDeckTrial && !isFullUnlocked && (
           <div className="mt-3">

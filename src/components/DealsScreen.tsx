@@ -21,6 +21,7 @@ import {
   STORE_FLYER_URLS,
 } from '../utils/planner';
 import { ALL_BANNERS } from '../utils/storage';
+import { FlashfoodTipBanner } from './FlashfoodTipBanner';
 import { NextRunBanner } from './NextRunBanner';
 
 interface DealsScreenProps {
@@ -200,6 +201,7 @@ export const DealsScreen: React.FC<DealsScreenProps> = ({
               );
             })}
           </div>
+          <FlashfoodTipBanner storeName={state.homeStore} className="mt-3" />
         </div>
 
         <div className="mt-4 border-t border-[#EFE9DF] pt-4">
