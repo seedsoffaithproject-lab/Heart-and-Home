@@ -4,6 +4,7 @@ import {
   CheckCircle2,
   CreditCard,
   ExternalLink,
+  Globe,
   MapPin,
   Plus,
   Search,
@@ -23,10 +24,14 @@ import {
 } from '../utils/planner';
 import { ALL_BANNERS } from '../utils/storage';
 import { FlashfoodTipBanner } from './FlashfoodTipBanner';
+import { LiveFlyerSearchCard } from './LiveFlyerSearchCard';
 
 interface FlyersScreenProps {
   state: AppState;
+  liveSearchLoading: boolean;
+  liveSearchError: string | null;
   onUpdatePostalCode: (postalCode: string) => void;
+  onSearchLiveDeals: (postalCode?: string, refresh?: boolean) => Promise<void>;
   onToggleShoppingDeal: (deal: Deal) => void;
   onOpenShoppingList: () => void;
   onUpdateItemPriceCap: (cap: number) => void;
@@ -76,7 +81,10 @@ function getOntarioRegionInfo(postalCode: string): {
 
 export const FlyersScreen: React.FC<FlyersScreenProps> = ({
   state,
+  liveSearchLoading,
+  liveSearchError,
   onUpdatePostalCode,
+  onSearchLiveDeals,
   onToggleShoppingDeal,
   onOpenShoppingList,
   onUpdateItemPriceCap,
@@ -92,6 +100,11 @@ export const FlyersScreen: React.FC<FlyersScreenProps> = ({
   const [cashierDeal, setCashierDeal] = useState<Deal | null>(null);
 
   const activeDeals = useMemo(() => getActiveDeals(state), [state]);
+  const liveDeals = useMemo(
+    () =>
+      (state.cachedLiveDeals ?? []).filter((deal) => deal.source === 'live'),
+    [state.cachedLiveDeals]
+  );
   const shoppingListIds = useMemo(
     () => new Set((state.shoppingList ?? []).map((item) => item.id)),
     [state.shoppingList]
@@ -212,21 +225,34 @@ export const FlyersScreen: React.FC<FlyersScreenProps> = ({
 
   return (
     <div className="space-y-5">
+      {/* Live Web Flyer Search Card */}
+      <LiveFlyerSearchCard
+        state={state}
+        searching={liveSearchLoading}
+        error={liveSearchError}
+        onUpdatePostalCode={onUpdatePostalCode}
+        onSearchLiveDeals={onSearchLiveDeals}
+      />
+
       {/* Flyer Status & Controls Header */}
       <section className="rounded-2xl border border-[#E6DFD3] bg-[#FFFFFF] p-4 sm:p-5 shadow-[0_1px_2px_rgba(38,37,34,0.04)]">
         <div className="flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between">
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-2">
               <h1 className="font-display text-xl font-semibold text-[#262522]">
-                Weekly Ontario Flyers
+                Weekly Flyers &amp; Price Match
               </h1>
               <span className="inline-flex items-center gap-1.5 rounded-full bg-[#E6EDE7] px-3 py-1 text-xs font-semibold text-[#2F4234]">
                 <CheckCircle2 className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                <span>Weekly Deals Loaded (Thu Dec 10 – Wed Dec 16, 2026)</span>
+                <span>
+                  {liveDeals.length > 0 && state.liveSearchWeekLabel
+                    ? `Live Flyers Loaded (${state.liveSearchWeekLabel})`
+                    : 'Weekly Baseline + Live Search Ready'}
+                </span>
               </span>
             </div>
             <p className="mt-1 text-xs text-[#5B574F]">
-              Compare weekly flyer prices across Walmart, No Frills, FreshCo, Food Basics, Giant Tiger, and Shoppers Drug Mart, and pull up full-screen proof for price matching.
+              Compare weekly flyer prices across local supermarkets (No Frills, Food Basics, FreshCo, Metro, Loblaws, Zehrs, Walmart, Giant Tiger, and Shoppers Drug Mart) and pull up full-screen proof for price matching.
             </p>
           </div>
 
@@ -452,7 +478,103 @@ export const FlyersScreen: React.FC<FlyersScreenProps> = ({
         </div>
       </section>
 
-      {/* Offline sample deals comparison starts directly below live links */}
+      {liveDeals.length > 0 && (
+        <section className="overflow-hidden rounded-2xl border border-[#5E7563]/35 bg-[#FFFFFF] shadow-[0_1px_2px_rgba(38,37,34,0.04)]">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E6DFD3] bg-[#E6EDE7] px-4 py-2.5">
+            <div className="flex items-center gap-2">
+              <Globe className="h-4 w-4 text-[#2F4234]" aria-hidden="true" />
+              <h2 className="text-sm font-semibold text-[#2F4234]">
+                Live Weekly Deals Near {state.liveDealsSyncedPostalCode || state.postalCode}
+                {state.liveSearchCity ? ` (${state.liveSearchCity})` : ''}
+              </h2>
+            </div>
+            <span className="text-xs font-semibold text-[#2F4234]">
+              Deals retrieved via live web search
+            </span>
+          </div>
+
+          <div className="grid grid-cols-1 divide-y divide-[#EFE9DF] sm:grid-cols-2 sm:divide-y-0 sm:gap-px sm:bg-[#EFE9DF]">
+            {liveDeals.map((deal) => {
+              const staple = stapleMap[deal.stapleId];
+              const displayTitle = staple?.name ?? deal.flyerTitle ?? deal.stapleId;
+              const storeName = deal.storeDisplayName ?? deal.banner;
+              const inList = shoppingListIds.has(`deal:${deal.id}`);
+              return (
+                <div
+                  key={deal.id}
+                  className="flex flex-col justify-between gap-2 bg-[#FFFFFF] p-3.5"
+                >
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="min-w-0">
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        <span className="text-sm font-bold text-[#262522]">
+                          {displayTitle}
+                        </span>
+                        <span className="rounded-md bg-[#E6EDE7] px-1.5 py-0.5 text-[10px] font-semibold text-[#2F4234]">
+                          {storeName}
+                        </span>
+                      </div>
+                      <p className="mt-0.5 text-xs text-[#5B574F]">
+                        {deal.brandName} · {deal.exactSizeWeight}
+                      </p>
+                      <p className="text-[11px] text-[#5B574F]">
+                        {deal.validDates}
+                        {deal.saleStory ? ` · ${deal.saleStory}` : ''}
+                      </p>
+                    </div>
+
+                    <div className="shrink-0 text-right tabular-nums">
+                      <span className="inline-block rounded-lg bg-[#E6EDE7] px-2 py-0.5 text-sm font-bold text-[#2F4234]">
+                        ~${deal.salePrice.toFixed(2)}
+                      </span>
+                      <p className="mt-0.5 text-[11px] text-[#5B574F] line-through">
+                        Reg. ${deal.regularPrice.toFixed(2)}
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="flex flex-wrap items-center justify-end gap-1.5 pt-1">
+                    <a
+                      href={getDealFlyerUrl(deal)}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex min-h-[34px] items-center gap-1 rounded-lg border border-[#E6DFD3] bg-[#FFFFFF] px-2.5 text-[11px] font-semibold text-[#262522] transition-colors hover:bg-[#EFE9DF]"
+                    >
+                      <span>Open source</span>
+                      <ExternalLink className="h-3 w-3 text-[#5E7563]" aria-hidden="true" />
+                    </a>
+                    <button
+                      type="button"
+                      onClick={() => setCashierDeal(deal)}
+                      className="inline-flex min-h-[34px] items-center gap-1 rounded-lg border border-[#E6DFD3] bg-[#FAF7F2] px-2.5 text-[11px] font-semibold text-[#262522] transition-colors hover:bg-[#EFE9DF]"
+                    >
+                      <CreditCard className="h-3.5 w-3.5 text-[#5E7563]" aria-hidden="true" />
+                      <span>Cashier proof</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => onToggleShoppingDeal(deal)}
+                      aria-pressed={inList}
+                      className={`inline-flex min-h-[34px] items-center gap-1 rounded-lg px-2.5 text-[11px] font-semibold transition-colors ${
+                        inList
+                          ? 'bg-[#5E7563] text-white hover:bg-[#4B5F50]'
+                          : 'border border-[#E6DFD3] bg-[#FFFFFF] text-[#262522] hover:bg-[#EFE9DF]'
+                      }`}
+                    >
+                      {inList ? (
+                        <Check className="h-3.5 w-3.5" aria-hidden="true" />
+                      ) : (
+                        <Plus className="h-3.5 w-3.5 text-[#5E7563]" aria-hidden="true" />
+                      )}
+                      <span>{inList ? 'In list' : 'Add'}</span>
+                    </button>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </section>
+      )}
 
       {state.shoppingList.length > 0 && (
         <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-[#E6DFD3] bg-[#E6EDE7] px-4 py-2.5">
@@ -528,15 +650,23 @@ export const FlyersScreen: React.FC<FlyersScreenProps> = ({
                           <div className="min-w-0">
                             <div className="flex flex-wrap items-center gap-1.5">
                               <span className="text-sm font-bold text-[#262522]">
-                                {deal.banner}
+                                {deal.storeDisplayName ?? deal.banner}
                               </span>
                               {isLowest && (
                                 <span className="rounded-md bg-[#E6EDE7] px-1.5 py-0.5 text-[10px] font-semibold text-[#2F4234]">
                                   Lowest price
                                 </span>
                               )}
-                              <span className="rounded-md bg-[#EFE9DF] px-1.5 py-0.5 text-[10px] font-semibold text-[#5B574F]">
-                                Weekly deal
+                              <span
+                                className={`rounded-md px-1.5 py-0.5 text-[10px] font-semibold ${
+                                  deal.source === 'live'
+                                    ? 'bg-[#E6EDE7] text-[#2F4234]'
+                                    : 'bg-[#EFE9DF] text-[#5B574F]'
+                                }`}
+                              >
+                                {deal.source === 'live'
+                                  ? 'Live web search'
+                                  : 'Weekly deal'}
                               </span>
                             </div>
                             <p className="mt-0.5 text-xs text-[#5B574F]">
@@ -652,10 +782,24 @@ export const FlyersScreen: React.FC<FlyersScreenProps> = ({
                     <div className="min-w-0 flex-1">
                       <div className="flex flex-wrap items-center gap-1.5">
                         <p className="text-sm font-semibold text-[#262522]">
-                          {staple?.name ?? deal.stapleId}
+                          {staple?.name ?? deal.flyerTitle ?? deal.stapleId}
                         </p>
-                        <span className="rounded-md bg-[#EFE9DF] px-1.5 py-0.5 text-[10px] font-semibold text-[#5B574F]">
-                          Weekly deal
+                        {deal.storeDisplayName &&
+                          deal.storeDisplayName !== deal.banner && (
+                            <span className="rounded-md bg-[#E6EDE7] px-1.5 py-0.5 text-[10px] font-semibold text-[#2F4234]">
+                              {deal.storeDisplayName}
+                            </span>
+                          )}
+                        <span
+                          className={`rounded-md px-1.5 py-0.5 text-[10px] font-semibold ${
+                            deal.source === 'live'
+                              ? 'bg-[#E6EDE7] text-[#2F4234]'
+                              : 'bg-[#EFE9DF] text-[#5B574F]'
+                          }`}
+                        >
+                          {deal.source === 'live'
+                            ? 'Live web search'
+                            : 'Weekly deal'}
                         </span>
                       </div>
                       <p className="text-xs text-[#5B574F]">
@@ -750,7 +894,7 @@ export const FlyersScreen: React.FC<FlyersScreenProps> = ({
             <div className="flex items-start justify-between gap-3">
               <div>
                 <p className="text-xs font-bold uppercase tracking-wider text-[#5E7563]">
-                  Flyer Price Proof · {cashierDeal.banner}
+                  Flyer Price Proof · {cashierDeal.storeDisplayName ?? cashierDeal.banner}
                 </p>
                 <p className="mt-0.5 text-xs text-[#5B574F]">
                   Valid: {cashierDeal.validDates}
@@ -777,13 +921,15 @@ export const FlyersScreen: React.FC<FlyersScreenProps> = ({
                 </div>
               )}
               <p className="text-sm font-semibold text-[#5B574F]">
-                {cashierDeal.banner} Weekly Flyer
+                {cashierDeal.storeDisplayName ?? cashierDeal.banner} Weekly Flyer
               </p>
               <h2
                 id="cashier-proof-title"
                 className="mt-1 font-display text-2xl font-bold text-[#262522]"
               >
-                {stapleMap[cashierDeal.stapleId]?.name ?? cashierDeal.stapleId}
+                {stapleMap[cashierDeal.stapleId]?.name ??
+                  cashierDeal.flyerTitle ??
+                  cashierDeal.stapleId}
               </h2>
               <p className="mt-1 text-base font-semibold text-[#262522]">
                 {cashierDeal.brandName} · {cashierDeal.exactSizeWeight}
@@ -806,7 +952,9 @@ export const FlyersScreen: React.FC<FlyersScreenProps> = ({
             </div>
 
             <p className="mt-3 text-center text-xs text-[#5B574F]">
-              Weekly Ontario flyer deal — open the official store flyer below to verify local pricing at checkout.
+              {cashierDeal.source === 'live'
+                ? 'Approximate price retrieved via live web search — open the official flyer below to verify local pricing at checkout.'
+                : 'Weekly Ontario flyer deal — open the official store flyer below to verify local pricing at checkout.'}
             </p>
 
             <div className="mt-4 flex flex-col gap-2 sm:flex-row">
@@ -816,7 +964,7 @@ export const FlyersScreen: React.FC<FlyersScreenProps> = ({
                 rel="noopener noreferrer"
                 className="inline-flex min-h-[46px] flex-1 items-center justify-center gap-1.5 rounded-xl border border-[#E6DFD3] bg-[#FAF7F2] px-4 text-sm font-semibold text-[#262522] transition-colors hover:bg-[#EFE9DF]"
               >
-                <span>Open {cashierDeal.banner} flyer</span>
+                <span>Open {cashierDeal.storeDisplayName ?? cashierDeal.banner} flyer</span>
                 <ExternalLink className="h-4 w-4 text-[#5E7563]" aria-hidden="true" />
               </a>
               <button

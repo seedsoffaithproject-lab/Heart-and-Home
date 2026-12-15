@@ -1,4 +1,5 @@
 import 'dotenv/config';
+import { GoogleGenAI } from '@google/genai';
 import express from 'express';
 import type { Request, Response } from 'express';
 import fs from 'fs';
@@ -23,10 +24,17 @@ interface StapleRecord {
   packageSize: string;
 }
 
+interface GroundedSource {
+  url: string;
+  title?: string;
+}
+
 interface DealRecord {
   id: string;
   stapleId: string;
   banner: StoreBanner;
+  storeDisplayName?: string;
+  cityArea?: string;
   brandName: string;
   exactSizeWeight: string;
   regularPrice: number;
@@ -63,6 +71,17 @@ interface CacheEntry {
   deals: DealRecord[];
 }
 
+interface GeminiLiveSearchCacheEntry {
+  postalCode: string;
+  cityArea: string;
+  weekLabel: string;
+  syncedAt: string;
+  expiresAt: number;
+  liveCount: number;
+  deals: DealRecord[];
+  sources: GroundedSource[];
+}
+
 const PORT = 3000;
 const CACHE_TTL_MS = 15 * 60 * 1000;
 const UPSTREAM_SEARCH_BASE = 'https://backflipp.wishabi.com/flipp/items/search';
@@ -82,6 +101,21 @@ const OFFICIAL_STORE_FLYER_URLS: Record<StoreBanner, string> = {
   Walmart: 'https://www.walmart.ca/flyer',
   'Giant Tiger': 'https://www.gianttiger.com/collections/flyers-and-deals',
   'Shoppers Drug Mart': 'https://www.shoppersdrugmart.ca/en/offers-and-flyers',
+};
+
+const EXTENDED_STORE_FLYER_URLS: Record<string, string> = {
+  'no frills': 'https://www.nofrills.ca/en/print-flyer',
+  freshco: 'https://www.freshco.com/flyer',
+  'food basics': 'https://www.foodbasics.ca/flyer',
+  walmart: 'https://www.walmart.ca/flyer',
+  'walmart canada': 'https://www.walmart.ca/flyer',
+  'giant tiger': 'https://www.gianttiger.com/collections/flyers-and-deals',
+  'shoppers drug mart': 'https://www.shoppersdrugmart.ca/en/offers-and-flyers',
+  metro: 'https://www.metro.ca/en/flyer',
+  loblaws: 'https://www.loblaws.ca/en/print-flyer',
+  zehrs: 'https://www.zehrs.ca/en/print-flyer',
+  'real canadian superstore': 'https://www.realcanadiansuperstore.ca/en/print-flyer',
+  'your independent grocer': 'https://www.yourindependentgrocer.ca/en/print-flyer',
 };
 
 const CANADIAN_POSTAL_REGEX =
@@ -687,12 +721,561 @@ async function syncDealsForPostalCode(
   return entry;
 }
 
+const geminiLiveCache = new Map<string, GeminiLiveSearchCacheEntry>();
+
+function inferCityAreaFromPostal(compactPostal: string): string {
+  const fsa = compactPostal.slice(0, 3).toUpperCase();
+  const p2 = fsa.slice(0, 2);
+  const p1 = fsa.slice(0, 1);
+
+  if (p2 === 'N2') return 'Kitchener-Waterloo, Ontario';
+  if (p2 === 'N1') return 'Guelph, Ontario';
+  if (p2 === 'N3') return 'Cambridge & Brantford, Ontario';
+  if (p2 === 'N5' || p2 === 'N6') return 'London, Ontario';
+  if (p2 === 'N8' || p2 === 'N9') return 'Windsor-Essex, Ontario';
+  if (p2 === 'N4' || p2 === 'N7') return 'Southwestern Ontario';
+  if (p2 === 'K1' || p2 === 'K2' || p2 === 'K4') return 'Ottawa, Ontario';
+  if (p2 === 'K7') return 'Kingston, Ontario';
+  if (p2 === 'K8' || p2 === 'K9') return 'Belleville & Peterborough, Ontario';
+  if (p1 === 'K') return 'Eastern Ontario';
+  if (p1 === 'M') return 'Toronto (GTA), Ontario';
+  if (p2 === 'L4' || p2 === 'L5') return 'Mississauga & Vaughan, Ontario';
+  if (p2 === 'L6' || p2 === 'L7') return 'Brampton, Oakville & Burlington, Ontario';
+  if (p2 === 'L8' || p2 === 'L9') return 'Hamilton & Niagara, Ontario';
+  if (p1 === 'L') return 'Central Ontario / Golden Horseshoe';
+  if (p2 === 'P3') return 'Greater Sudbury, Ontario';
+  if (p2 === 'P7') return 'Thunder Bay, Ontario';
+  if (p1 === 'P') return 'Northern Ontario';
+  if (p1 === 'H') return 'Montreal, Quebec';
+  if (p1 === 'G') return 'Quebec City, Quebec';
+  if (p1 === 'J') return 'Southern & Western Quebec';
+  if (p1 === 'V') return 'Metro Vancouver & British Columbia';
+  if (p1 === 'T') return 'Calgary & Edmonton, Alberta';
+  if (p1 === 'R') return 'Winnipeg & Manitoba';
+  if (p1 === 'S') return 'Saskatchewan';
+  if (p1 === 'B') return 'Halifax & Nova Scotia';
+  if (p1 === 'E') return 'New Brunswick';
+  if (p1 === 'C') return 'Prince Edward Island';
+  if (p1 === 'A') return 'Newfoundland and Labrador';
+  return 'Canada';
+}
+
+function getCurrentFlyerWeekWindow(): { todayLabel: string; weekLabel: string } {
+  const now = new Date();
+  const day = now.getDay(); // 0=Sun ... 4=Thu ... 6=Sat
+  const daysSinceThu = (day - 4 + 7) % 7;
+  const thu = new Date(now);
+  thu.setDate(now.getDate() - daysSinceThu);
+  const wed = new Date(thu);
+  wed.setDate(thu.getDate() + 6);
+
+  const fmtDay = (d: Date) =>
+    d.toLocaleDateString('en-CA', {
+      weekday: 'short',
+      month: 'short',
+      day: 'numeric',
+    });
+  const fmtFull = (d: Date) =>
+    d.toLocaleDateString('en-CA', {
+      month: 'long',
+      day: 'numeric',
+      year: 'numeric',
+    });
+
+  return {
+    todayLabel: fmtFull(now),
+    weekLabel: `${fmtDay(thu)} – ${fmtDay(wed)}`,
+  };
+}
+
+function resolveStoreMetadata(rawStore: unknown): {
+  banner: StoreBanner;
+  storeDisplayName: string;
+  defaultFlyerUrl: string;
+} {
+  const cleaned = typeof rawStore === 'string' ? rawStore.trim() : '';
+  const lower = cleaned.toLowerCase();
+
+  if (lower.includes('no frills') || lower.includes('nofrills')) {
+    return {
+      banner: 'No Frills',
+      storeDisplayName: 'No Frills',
+      defaultFlyerUrl: EXTENDED_STORE_FLYER_URLS['no frills'],
+    };
+  }
+  if (lower.includes('freshco')) {
+    return {
+      banner: 'FreshCo',
+      storeDisplayName: 'FreshCo',
+      defaultFlyerUrl: EXTENDED_STORE_FLYER_URLS.freshco,
+    };
+  }
+  if (lower.includes('food basics')) {
+    return {
+      banner: 'Food Basics',
+      storeDisplayName: 'Food Basics',
+      defaultFlyerUrl: EXTENDED_STORE_FLYER_URLS['food basics'],
+    };
+  }
+  if (lower.includes('metro')) {
+    return {
+      banner: 'Food Basics',
+      storeDisplayName: 'Metro',
+      defaultFlyerUrl: EXTENDED_STORE_FLYER_URLS.metro,
+    };
+  }
+  if (lower.includes('zehrs')) {
+    return {
+      banner: 'No Frills',
+      storeDisplayName: 'Zehrs',
+      defaultFlyerUrl: EXTENDED_STORE_FLYER_URLS.zehrs,
+    };
+  }
+  if (lower.includes('loblaws')) {
+    return {
+      banner: 'No Frills',
+      storeDisplayName: 'Loblaws',
+      defaultFlyerUrl: EXTENDED_STORE_FLYER_URLS.loblaws,
+    };
+  }
+  if (lower.includes('superstore')) {
+    return {
+      banner: 'No Frills',
+      storeDisplayName: 'Real Canadian Superstore',
+      defaultFlyerUrl: EXTENDED_STORE_FLYER_URLS['real canadian superstore'],
+    };
+  }
+  if (lower.includes('independent')) {
+    return {
+      banner: 'No Frills',
+      storeDisplayName: 'Your Independent Grocer',
+      defaultFlyerUrl: EXTENDED_STORE_FLYER_URLS['your independent grocer'],
+    };
+  }
+  if (lower.includes('walmart')) {
+    return {
+      banner: 'Walmart',
+      storeDisplayName: 'Walmart',
+      defaultFlyerUrl: EXTENDED_STORE_FLYER_URLS.walmart,
+    };
+  }
+  if (lower.includes('giant tiger')) {
+    return {
+      banner: 'Giant Tiger',
+      storeDisplayName: 'Giant Tiger',
+      defaultFlyerUrl: EXTENDED_STORE_FLYER_URLS['giant tiger'],
+    };
+  }
+  if (lower.includes('shoppers')) {
+    return {
+      banner: 'Shoppers Drug Mart',
+      storeDisplayName: 'Shoppers Drug Mart',
+      defaultFlyerUrl: EXTENDED_STORE_FLYER_URLS['shoppers drug mart'],
+    };
+  }
+
+  return {
+    banner: 'No Frills',
+    storeDisplayName: cleaned || 'Local Grocery Store',
+    defaultFlyerUrl: EXTENDED_STORE_FLYER_URLS['no frills'],
+  };
+}
+
+function fuzzyMatchStapleId(rawId: unknown, itemText: string): string | null {
+  if (typeof rawId === 'string' && stapleById.has(rawId.trim())) {
+    return rawId.trim();
+  }
+  const byRule = matchStapleId(itemText);
+  if (byRule) return byRule;
+
+  const lower = itemText.toLowerCase();
+  for (const staple of staplesJson) {
+    const cleanName = staple.name
+      .toLowerCase()
+      .replace(/\([^)]*\)/g, '')
+      .trim();
+    if (cleanName.length >= 4 && lower.includes(cleanName)) {
+      return staple.id;
+    }
+  }
+  return null;
+}
+
+function parseJsonObjectFromText(rawText: string): Record<string, unknown> | null {
+  const trimmed = rawText.trim();
+  if (!trimmed) return null;
+
+  const tryParse = (candidate: string): Record<string, unknown> | null => {
+    try {
+      const parsed = JSON.parse(candidate);
+      return parsed && typeof parsed === 'object' && !Array.isArray(parsed)
+        ? (parsed as Record<string, unknown>)
+        : null;
+    } catch {
+      return null;
+    }
+  };
+
+  const direct = tryParse(trimmed);
+  if (direct) return direct;
+
+  const fenceMatch = trimmed.match(/```(?:json)?\s*([\s\S]*?)```/i);
+  if (fenceMatch?.[1]) {
+    const fenced = tryParse(fenceMatch[1].trim());
+    if (fenced) return fenced;
+  }
+
+  const firstBrace = trimmed.indexOf('{');
+  const lastBrace = trimmed.lastIndexOf('}');
+  if (firstBrace !== -1 && lastBrace > firstBrace) {
+    return tryParse(trimmed.slice(firstBrace, lastBrace + 1));
+  }
+
+  return null;
+}
+
+function extractUrlCitations(interaction: unknown): GroundedSource[] {
+  const seen = new Set<string>();
+  const sources: GroundedSource[] = [];
+
+  const pushAnnotation = (ann: unknown) => {
+    if (!ann || typeof ann !== 'object') return;
+    const obj = ann as Record<string, unknown>;
+    if (obj.type === 'url_citation' && typeof obj.url === 'string') {
+      const cleanUrl = obj.url.trim();
+      if (!/^https?:\/\//i.test(cleanUrl)) return;
+      if (seen.has(cleanUrl)) return;
+      seen.add(cleanUrl);
+      sources.push({
+        url: cleanUrl,
+        title:
+          typeof obj.title === 'string' && obj.title.trim()
+            ? obj.title.trim()
+            : undefined,
+      });
+    }
+  };
+
+  const inspectBlocks = (blocks: unknown) => {
+    if (!Array.isArray(blocks)) return;
+    for (const block of blocks) {
+      if (!block || typeof block !== 'object') continue;
+      const b = block as Record<string, unknown>;
+      if (b.type === 'text' && Array.isArray(b.annotations)) {
+        b.annotations.forEach(pushAnnotation);
+      }
+    }
+  };
+
+  if (interaction && typeof interaction === 'object') {
+    const root = interaction as Record<string, unknown>;
+    if (Array.isArray(root.steps)) {
+      for (const step of root.steps) {
+        if (!step || typeof step !== 'object') continue;
+        const s = step as Record<string, unknown>;
+        if (s.type === 'model_output') {
+          inspectBlocks(s.content);
+        }
+      }
+    }
+    inspectBlocks(root.outputs);
+  }
+
+  return sources.slice(0, 12);
+}
+
+async function runGeminiLiveFlyerSearch(
+  compactPostal: string,
+  forceRefresh: boolean
+): Promise<GeminiLiveSearchCacheEntry> {
+  const existing = geminiLiveCache.get(compactPostal);
+  if (!forceRefresh && existing && existing.expiresAt > Date.now()) {
+    return existing;
+  }
+
+  const apiKey = process.env.GEMINI_API_KEY?.trim();
+  if (!apiKey) {
+    const err = new Error('MISSING_GEMINI_API_KEY');
+    throw err;
+  }
+
+  const displayPostal = formatPostalDisplay(compactPostal);
+  const cityArea = inferCityAreaFromPostal(compactPostal);
+  const { todayLabel, weekLabel } = getCurrentFlyerWeekWindow();
+
+  const stapleCatalogText = staplesJson
+    .map((s) => `${s.id}: ${s.name} (${s.packageSize})`)
+    .join('\n');
+
+  const prompt = `Search Google for CURRENT weekly grocery flyer deals near Canadian postal code ${displayPostal} (${cityArea}) as of ${todayLabel} (flyer week around ${weekLabel}).
+
+Look for real current-week supermarket flyer specials in ${cityArea} at nearby stores such as No Frills, Food Basics, FreshCo, Metro, Loblaws, Zehrs, Real Canadian Superstore, Walmart, Giant Tiger, and Shoppers Drug Mart.
+
+Map as many real flyer deals as possible to the exact Heart and Home catalog IDs below:
+${stapleCatalogText}
+
+Instructions:
+1. Perform live Google searches for current weekly flyers in ${cityArea} / postal code ${displayPostal} across those supermarkets (meat, produce, dairy, pantry staples, frozen vegetables, and household essentials).
+2. Return ONLY a valid JSON object (no prose outside JSON) with this exact structure:
+{
+  "cityArea": "${cityArea}",
+  "weekLabel": "Current flyer dates found or ${weekLabel}",
+  "deals": [
+    {
+      "stapleId": "exact-id-from-catalog-or-empty-if-none",
+      "itemName": "Short staple name (e.g. Boneless Chicken Breasts)",
+      "store": "Store name (No Frills | Food Basics | FreshCo | Metro | Loblaws | Zehrs | Walmart | Giant Tiger | Shoppers Drug Mart)",
+      "brandName": "Brand or flyer brand label",
+      "exactSizeWeight": "Package weight/size from flyer (e.g. 800 g, 3 lb bag, 454 g)",
+      "salePrice": 4.99,
+      "regularPrice": 6.49,
+      "flyerTitle": "Exact flyer item title",
+      "saleStory": "Optional short note (e.g. Limit 4, Member price, Weekly special)",
+      "validDates": "Flyer valid date range",
+      "flyerUrl": "Direct flyer URL if found, otherwise omit"
+    }
+  ]
+}
+3. Include 10 to 24 real current-week flyer deals with approximate salePrice numbers in CAD (> 0). Prioritize discounted proteins, fresh produce, dairy, and pantry ingredients used for family dinners. Never invent fake URLs.`;
+
+  const ai = new GoogleGenAI({
+    apiKey,
+    httpOptions: { headers: { 'User-Agent': 'aistudio-build' } },
+  });
+
+  let lastError: unknown;
+  let interaction: Awaited<ReturnType<typeof ai.interactions.create>> | null = null;
+
+  for (let attempt = 0; attempt < 2; attempt++) {
+    try {
+      interaction = await ai.interactions.create({
+        model: 'gemini-4-hydrogen',
+        input: prompt,
+        tools: [{ type: 'google_search' }],
+        store: false,
+        generation_config: { thinking_level: 'low' },
+      });
+      break;
+    } catch (err) {
+      lastError = err;
+      const msg = err instanceof Error ? err.message : String(err);
+      const isAuthOrQuota =
+        msg.includes('400') ||
+        msg.includes('401') ||
+        msg.includes('403') ||
+        msg.includes('429') ||
+        msg.toLowerCase().includes('api key');
+      if (isAuthOrQuota || attempt === 1) {
+        throw err;
+      }
+      await new Promise((r) => setTimeout(r, 700));
+    }
+  }
+
+  if (!interaction) {
+    throw lastError ?? new Error('Gemini live search did not return a response.');
+  }
+
+  const rawText = interaction.output_text ?? '';
+  const parsed = parseJsonObjectFromText(rawText);
+  const sources = extractUrlCitations(interaction);
+
+  const rawDeals = Array.isArray(parsed?.deals) ? parsed.deals : [];
+  const resolvedCityArea =
+    typeof parsed?.cityArea === 'string' && parsed.cityArea.trim()
+      ? parsed.cityArea.trim()
+      : cityArea;
+  const resolvedWeekLabel =
+    typeof parsed?.weekLabel === 'string' && parsed.weekLabel.trim()
+      ? parsed.weekLabel.trim()
+      : weekLabel;
+
+  const liveByKey = new Map<string, DealRecord>();
+
+  for (let idx = 0; idx < rawDeals.length; idx++) {
+    const row = rawDeals[idx];
+    if (!row || typeof row !== 'object') continue;
+    const item = row as Record<string, unknown>;
+
+    const saleNum = Number(item.salePrice);
+    if (!Number.isFinite(saleNum) || saleNum <= 0 || saleNum > 80) continue;
+    const salePrice = Number(saleNum.toFixed(2));
+
+    const itemName =
+      typeof item.itemName === 'string' ? item.itemName.trim() : '';
+    const flyerTitle =
+      typeof item.flyerTitle === 'string' && item.flyerTitle.trim()
+        ? item.flyerTitle.trim()
+        : itemName;
+
+    const matchedStapleId = fuzzyMatchStapleId(
+      item.stapleId,
+      `${itemName} ${flyerTitle}`
+    );
+    const staple = matchedStapleId ? stapleById.get(matchedStapleId) : undefined;
+    const fallbackSlug = (itemName || flyerTitle)
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-+|-+$/g, '')
+      .slice(0, 40);
+
+    const resolvedStapleId = staple
+      ? staple.id
+      : fallbackSlug
+      ? `extra:${fallbackSlug}`
+      : '';
+    if (!resolvedStapleId) continue;
+
+    const { banner, storeDisplayName, defaultFlyerUrl } = resolveStoreMetadata(
+      item.store
+    );
+
+    const regNum = Number(item.regularPrice);
+    const baseline = staple
+      ? baselineDealsJson.find(
+          (d) => d.stapleId === staple.id && d.banner === banner
+        )
+      : undefined;
+    const regularPrice =
+      Number.isFinite(regNum) && regNum > salePrice
+        ? Number(regNum.toFixed(2))
+        : baseline
+        ? Math.max(baseline.regularPrice, Number((salePrice * 1.15).toFixed(2)))
+        : Number((salePrice * 1.25).toFixed(2));
+
+    const brandName =
+      typeof item.brandName === 'string' && item.brandName.trim()
+        ? item.brandName.trim()
+        : `${storeDisplayName} Flyer`;
+    const exactSizeWeight =
+      typeof item.exactSizeWeight === 'string' && item.exactSizeWeight.trim()
+        ? item.exactSizeWeight.trim()
+        : staple?.packageSize ?? '1 pack';
+    const validDates =
+      typeof item.validDates === 'string' && item.validDates.trim()
+        ? item.validDates.trim()
+        : resolvedWeekLabel;
+    const rawFlyerUrl =
+      typeof item.flyerUrl === 'string' && /^https?:\/\//i.test(item.flyerUrl.trim())
+        ? item.flyerUrl.trim()
+        : sources[0]?.url ?? defaultFlyerUrl;
+
+    const key = `${resolvedStapleId}::${storeDisplayName.toLowerCase()}`;
+    const existingHit = liveByKey.get(key);
+    if (existingHit && existingHit.salePrice <= salePrice) continue;
+
+    liveByKey.set(key, {
+      id: `live-gemini-${compactPostal}-${resolvedStapleId.replace(/:/g, '-')}-${storeDisplayName
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, '-')}-${idx}`,
+      stapleId: resolvedStapleId,
+      banner,
+      storeDisplayName,
+      cityArea: resolvedCityArea,
+      brandName,
+      exactSizeWeight,
+      regularPrice,
+      salePrice,
+      validDates,
+      source: 'live',
+      flyerTitle: flyerTitle || itemName || staple?.name || 'Weekly Flyer Special',
+      saleStory:
+        typeof item.saleStory === 'string' && item.saleStory.trim()
+          ? item.saleStory.trim()
+          : 'Live web search flyer deal',
+      flyerUrl: rawFlyerUrl,
+    });
+  }
+
+  const liveDeals = Array.from(liveByKey.values()).sort(
+    (a, b) => a.salePrice - b.salePrice
+  );
+
+  const entry: GeminiLiveSearchCacheEntry = {
+    postalCode: compactPostal,
+    cityArea: resolvedCityArea,
+    weekLabel: resolvedWeekLabel,
+    syncedAt: new Date().toISOString(),
+    expiresAt: Date.now() + CACHE_TTL_MS,
+    liveCount: liveDeals.length,
+    deals: liveDeals,
+    sources,
+  };
+
+  geminiLiveCache.set(compactPostal, entry);
+  return entry;
+}
+
 async function createApp() {
   const app = express();
   app.use(express.json({ limit: '64kb' }));
 
   app.get('/api/health', (_req: Request, res: Response) => {
     res.json({ ok: true });
+  });
+
+  app.post('/api/deals/live-search', async (req: Request, res: Response) => {
+    const rawPostal =
+      typeof req.body?.postalCode === 'string' ? req.body.postalCode : '';
+    const normalized = normalizePostalCode(rawPostal);
+    if (!normalized) {
+      res.status(400).json({
+        error:
+          'Please enter a valid Canadian postal code (for example, N2H 5A5 for Kitchener or K1P 1J1 for Ottawa).',
+      });
+      return;
+    }
+
+    const forceRefresh = Boolean(req.body?.refresh);
+
+    try {
+      const result = await runGeminiLiveFlyerSearch(normalized, forceRefresh);
+      res.json({
+        postalCode: formatPostalDisplay(result.postalCode),
+        cityArea: result.cityArea,
+        weekLabel: result.weekLabel,
+        syncedAt: result.syncedAt,
+        liveCount: result.liveCount,
+        deals: result.deals,
+        sources: result.sources,
+      });
+    } catch (err) {
+      const message = err instanceof Error ? err.message : String(err);
+      const lower = message.toLowerCase();
+      console.error('[live-search error]', message);
+
+      if (message === 'MISSING_GEMINI_API_KEY') {
+        res.status(503).json({
+          error:
+            'Live web search requires GEMINI_API_KEY in your environment settings.',
+        });
+        return;
+      }
+      if (
+        lower.includes('api key') ||
+        lower.includes('401') ||
+        lower.includes('403') ||
+        lower.includes('permission')
+      ) {
+        res.status(403).json({
+          error:
+            'Gemini API key was rejected or lacks permission. Please verify GEMINI_API_KEY in Settings > Secrets.',
+        });
+        return;
+      }
+      if (lower.includes('429') || lower.includes('quota') || lower.includes('rate')) {
+        res.status(429).json({
+          error:
+            'Live web search is temporarily rate-limited. Please wait a moment and try again.',
+        });
+        return;
+      }
+
+      res.status(502).json({
+        error:
+          'Unable to complete live web flyer search right now. Please try again in a moment.',
+      });
+    }
   });
 
   app.get('/api/deals', async (req: Request, res: Response) => {

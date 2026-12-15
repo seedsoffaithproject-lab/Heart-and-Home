@@ -147,8 +147,41 @@ export function formatMergedUnit(stapleId: string, count: number): string {
   return `${count} ${pair[1]}`;
 }
 
-export function getActiveDeals(_state?: Pick<AppState, 'cachedLiveDeals'>): Deal[] {
-  return DEALS;
+export function getActiveDeals(
+  state?: Pick<AppState, 'cachedLiveDeals'>
+): Deal[] {
+  const cached = state?.cachedLiveDeals;
+  if (!cached || cached.length === 0) {
+    return DEALS;
+  }
+
+  const merged: Deal[] = [];
+  const seenKeys = new Set<string>();
+
+  for (const deal of cached) {
+    const storeKey = (deal.storeDisplayName ?? deal.banner).toLowerCase();
+    const key = `${deal.stapleId}::${storeKey}`;
+    if (seenKeys.has(key)) continue;
+    seenKeys.add(key);
+    merged.push({
+      ...deal,
+      source: deal.source ?? 'live',
+    });
+  }
+
+  for (const baseDeal of DEALS) {
+    const storeKey = baseDeal.banner.toLowerCase();
+    const key = `${baseDeal.stapleId}::${storeKey}`;
+    if (!seenKeys.has(key)) {
+      seenKeys.add(key);
+      merged.push({
+        ...baseDeal,
+        source: baseDeal.source ?? 'estimate',
+      });
+    }
+  }
+
+  return merged;
 }
 
 export const STORE_FLYER_URLS: Record<StoreBanner, string> = {
@@ -271,15 +304,18 @@ export function getStoreComparisonForStaple(
   const cheapest = sorted[0];
   return {
     cheapestBanner: cheapest.banner,
+    cheapestStoreDisplayName: cheapest.storeDisplayName ?? cheapest.banner,
     cheapestPrice: cheapest.salePrice,
     unitSize: cheapest.exactSizeWeight,
     dealCount: sorted.length,
     offers: sorted.map((d) => ({
       banner: d.banner,
+      storeDisplayName: d.storeDisplayName ?? d.banner,
       brandName: d.brandName,
       exactSizeWeight: d.exactSizeWeight,
       regularPrice: d.regularPrice,
       salePrice: d.salePrice,
+      source: d.source,
     })),
   };
 }
@@ -541,45 +577,62 @@ function getRecipeMetrics(recipe: Recipe, state: AppState) {
   let useSoonCount = 0;
   let haveCount = 0;
   let saleCount = 0;
+  let liveSaleCount = 0;
   let unownedCost = 0;
 
   let overItemCapPenalty = 0;
 
   for (const stapleId of recipe.stapleIds) {
     const p = state.pantry[stapleId];
+    const hasLiveDeal = activeDeals.some(
+      (d) => d.stapleId === stapleId && d.source === 'live'
+    );
+    const homeDeal = getHomeStoreDeal(stapleId, state.homeStore, activeDeals);
+
+    if (hasLiveDeal) {
+      liveSaleCount++;
+      saleCount++;
+    } else if (homeDeal) {
+      saleCount++;
+    }
+
     if (p?.haveIt) {
       haveCount++;
       if (p.useSoon) useSoonCount++;
     } else {
-      const itemCost = getStapleEstimatedCost(
-        stapleId,
-        state.homeStore,
-        state.acceptedBannersByStore[state.homeStore] ?? [],
-        activeDeals
-      );
+      const cheapestLive = hasLiveDeal
+        ? getCheapestDealForStaple(
+            stapleId,
+            activeDeals.filter((d) => d.source === 'live')
+          )
+        : null;
+      const itemCost = cheapestLive
+        ? cheapestLive.salePrice
+        : getStapleEstimatedCost(
+            stapleId,
+            state.homeStore,
+            state.acceptedBannersByStore[state.homeStore] ?? [],
+            activeDeals
+          );
       unownedCost += itemCost;
       if (state.itemPriceCapActive && itemCost > state.itemPriceCap) {
         overItemCapPenalty += 240;
       }
     }
-
-    const homeDeal = getHomeStoreDeal(stapleId, state.homeStore, activeDeals);
-    if (homeDeal) {
-      saleCount++;
-    }
   }
 
-  // Scoring rule: rank dinners highest when they use >= 2 "Use soon" pantry items + current sale items
+  // Scoring rule: prioritize live flyer discounts + >= 2 "Use soon" pantry items + home store deals
   const meetsTwoUseSoon = useSoonCount >= 2 ? 1000 : 0;
   const score =
     meetsTwoUseSoon +
+    liveSaleCount * 115 +
     useSoonCount * 180 +
     saleCount * 35 +
     haveCount * 22 -
     unownedCost * 2 -
     overItemCapPenalty;
 
-  return { useSoonCount, haveCount, saleCount, unownedCost, score };
+  return { useSoonCount, haveCount, saleCount, liveSaleCount, unownedCost, score };
 }
 
 function isBudgetFallbackRecipe(recipe: Recipe): boolean {
@@ -859,6 +912,7 @@ function annotateDinners(
       slotIndex: idx,
       useSoonCount: metrics.useSoonCount,
       saleCount: metrics.saleCount,
+      liveSaleCount: metrics.liveSaleCount,
       haveCount: metrics.haveCount,
       finishesBadge,
       isBudgetSwap: budgetSwappedIds.has(recipe.id),

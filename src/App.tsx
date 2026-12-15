@@ -44,6 +44,7 @@ import {
   getRegularPriceEstimate,
   isHouseholdAisle,
 } from './utils/planner';
+import { searchLiveFlyerDeals } from './utils/liveDealsApi';
 import {
   getTodayDateInput,
   isTourDismissed,
@@ -74,6 +75,8 @@ export default function App() {
     () => !isTourDismissed()
   );
   const [tourStep, setTourStep] = useState<number>(0);
+  const [liveSearchLoading, setLiveSearchLoading] = useState<boolean>(false);
+  const [liveSearchError, setLiveSearchError] = useState<string | null>(null);
   const isOnline = useOnlineStatus();
 
   useEffect(() => {
@@ -85,6 +88,50 @@ export default function App() {
       ...prev,
       postalCode: postalCode.toUpperCase(),
     }));
+  };
+
+  const handleSearchLiveDeals = async (
+    overridePostalCode?: string,
+    refresh = false
+  ) => {
+    const targetPostal = (overridePostalCode ?? state.postalCode).trim();
+    if (!targetPostal) {
+      setLiveSearchError(
+        'Please enter a Canadian postal code (for example, N2H 5A5 or K1P 1J1).'
+      );
+      return;
+    }
+
+    setLiveSearchLoading(true);
+    setLiveSearchError(null);
+    try {
+      const result = await searchLiveFlyerDeals(targetPostal, refresh);
+      setState((prev) => ({
+        ...prev,
+        postalCode: result.postalCode,
+        cachedLiveDeals: result.deals,
+        liveDealsCount: result.liveCount,
+        liveDealsLastSynced: result.syncedAt,
+        liveSearchCity: result.cityArea,
+        liveSearchWeekLabel: result.weekLabel,
+        liveSearchSources: result.sources,
+        liveDealsSyncedPostalCode: result.postalCode,
+        swappedRecipeIds: [],
+      }));
+      if (result.deals.length === 0) {
+        setLiveSearchError(
+          `Web search completed for ${result.postalCode}, but no matching flyer prices were parsed yet. Try Refresh or check the official flyers below.`
+        );
+      }
+    } catch (err) {
+      setLiveSearchError(
+        err instanceof Error
+          ? err.message
+          : 'Unable to complete live web flyer search right now.'
+      );
+    } finally {
+      setLiveSearchLoading(false);
+    }
   };
 
   const { dinners, budgetSwapsApplied, lowestPossibleReached } = useMemo(
@@ -1319,6 +1366,10 @@ export default function App() {
             state={state}
             dinners={dinners}
             budgetSwapsApplied={budgetSwapsApplied}
+            liveSearchLoading={liveSearchLoading}
+            liveSearchError={liveSearchError}
+            onUpdatePostalCode={handleUpdatePostalCode}
+            onSearchLiveDeals={handleSearchLiveDeals}
             onToggleDietary={handleToggleDietary}
             onToggleRestriction={handleToggleRestriction}
             onAddAvoidIngredient={handleAddAvoidIngredient}
@@ -1374,6 +1425,10 @@ export default function App() {
           <DealsScreen
             state={state}
             basket={basket}
+            liveSearchLoading={liveSearchLoading}
+            liveSearchError={liveSearchError}
+            onUpdatePostalCode={handleUpdatePostalCode}
+            onSearchLiveDeals={handleSearchLiveDeals}
             onOpenFlyers={() => setActiveTab('flyers')}
             onSelectHomeStore={handleSelectHomeStore}
             onToggleAcceptedBanner={handleToggleAcceptedBanner}
@@ -1388,7 +1443,10 @@ export default function App() {
         {activeTab === 'flyers' && (
           <FlyersScreen
             state={state}
+            liveSearchLoading={liveSearchLoading}
+            liveSearchError={liveSearchError}
             onUpdatePostalCode={handleUpdatePostalCode}
+            onSearchLiveDeals={handleSearchLiveDeals}
             onToggleShoppingDeal={handleToggleShoppingDeal}
             onOpenShoppingList={() => setActiveTab('shopping')}
             onUpdateItemPriceCap={handleUpdateItemPriceCap}

@@ -29,6 +29,7 @@ import {
   normalizeHttpUrl,
 } from '../utils/recipeImport';
 import { KitchenMealBuilder } from './KitchenMealBuilder';
+import { LiveFlyerSearchCard } from './LiveFlyerSearchCard';
 import { RecipeSheet } from './RecipeSheet';
 import { TrialBanner } from './TrialBanner';
 
@@ -36,6 +37,10 @@ interface MealPlanScreenProps {
   state: AppState;
   dinners: PlannedDinner[];
   budgetSwapsApplied: number;
+  liveSearchLoading: boolean;
+  liveSearchError: string | null;
+  onUpdatePostalCode: (postalCode: string) => void;
+  onSearchLiveDeals: (postalCode?: string, refresh?: boolean) => Promise<void>;
   onToggleDietary: (tag: DietaryTag | 'All') => void;
   onToggleRestriction: (restrictionId: string) => void;
   onAddAvoidIngredient: (term: string) => void;
@@ -73,6 +78,10 @@ export const MealPlanScreen: React.FC<MealPlanScreenProps> = ({
   state,
   dinners,
   budgetSwapsApplied,
+  liveSearchLoading,
+  liveSearchError,
+  onUpdatePostalCode,
+  onSearchLiveDeals,
   onToggleDietary,
   onToggleRestriction,
   onAddAvoidIngredient,
@@ -316,6 +325,15 @@ export const MealPlanScreen: React.FC<MealPlanScreenProps> = ({
         onSelectRecipeForSlot={onSelectRecipeForSlot}
       />
 
+      <LiveFlyerSearchCard
+        state={state}
+        searching={liveSearchLoading}
+        error={liveSearchError}
+        onUpdatePostalCode={onUpdatePostalCode}
+        onSearchLiveDeals={onSearchLiveDeals}
+        compact
+      />
+
       {/* Controls Bar */}
       <section className="rounded-2xl border border-[#E6DFD3] bg-[#FFFFFF] p-4 shadow-[0_1px_2px_rgba(38,37,34,0.04)]">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
@@ -324,7 +342,11 @@ export const MealPlanScreen: React.FC<MealPlanScreenProps> = ({
               This Week&apos;s Dinners
             </h2>
             <p className="text-xs text-[#5B574F]">
-              Prioritizes meals using 2+ Use soon items and {state.homeStore} flyer deals.
+              {state.liveDealsCount > 0 && state.liveDealsLastSynced
+                ? `Prioritizes meals built around live discounted ingredients near ${
+                    state.liveDealsSyncedPostalCode || state.postalCode
+                  } plus 2+ Use soon items.`
+                : `Prioritizes meals using 2+ Use soon items and ${state.homeStore} flyer deals.`}
             </p>
           </div>
 
@@ -1247,9 +1269,17 @@ export const MealPlanScreen: React.FC<MealPlanScreenProps> = ({
                 )}
               </div>
 
-              {/* Leftover-package solver or budget swap badges */}
-              {(dinner.finishesBadge || dinner.isBudgetSwap) && (
+              {/* Leftover-package solver, live flyer match, or budget swap badges */}
+              {(dinner.finishesBadge || dinner.isBudgetSwap || dinner.liveSaleCount > 0) && (
                 <div className="mt-2.5 flex flex-wrap gap-1.5">
+                  {dinner.liveSaleCount > 0 && (
+                    <span className="inline-block rounded-lg bg-[#E6EDE7] px-2.5 py-1 text-xs font-semibold text-[#2F4234]">
+                      {dinner.liveSaleCount}{' '}
+                      {dinner.liveSaleCount === 1
+                        ? 'discounted flyer ingredient'
+                        : 'discounted flyer ingredients'}
+                    </span>
+                  )}
                   {dinner.finishesBadge && (
                     <span className="inline-block rounded-lg bg-[#E6EDE7] px-2.5 py-1 text-xs font-semibold text-[#2F4234]">
                       {dinner.finishesBadge}

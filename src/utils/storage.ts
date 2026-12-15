@@ -183,6 +183,10 @@ export function createDefaultState(): AppState {
     liveDealsLastSynced: null,
     liveDealsCount: 0,
     cachedLiveDeals: [],
+    liveSearchCity: null,
+    liveSearchWeekLabel: null,
+    liveSearchSources: [],
+    liveDealsSyncedPostalCode: null,
     itemPriceCapActive: false,
     itemPriceCap: 5,
     customStaples: [],
@@ -255,6 +259,13 @@ export function loadAppState(): AppState {
       liveDealsLastSynced: typeof parsed.liveDealsLastSynced === 'string' ? parsed.liveDealsLastSynced : null,
       liveDealsCount: typeof parsed.liveDealsCount === 'number' ? parsed.liveDealsCount : 0,
       cachedLiveDeals: Array.isArray(parsed.cachedLiveDeals) ? parsed.cachedLiveDeals : [],
+      liveSearchCity: typeof parsed.liveSearchCity === 'string' ? parsed.liveSearchCity : null,
+      liveSearchWeekLabel: typeof parsed.liveSearchWeekLabel === 'string' ? parsed.liveSearchWeekLabel : null,
+      liveSearchSources: Array.isArray(parsed.liveSearchSources) ? parsed.liveSearchSources : [],
+      liveDealsSyncedPostalCode:
+        typeof parsed.liveDealsSyncedPostalCode === 'string'
+          ? parsed.liveDealsSyncedPostalCode
+          : null,
       itemPriceCapActive: typeof parsed.itemPriceCapActive === 'boolean' ? parsed.itemPriceCapActive : false,
       itemPriceCap: typeof parsed.itemPriceCap === 'number' && parsed.itemPriceCap > 0 ? parsed.itemPriceCap : defaults.itemPriceCap,
       customStaples: Array.isArray(parsed.customStaples) ? parsed.customStaples : [],

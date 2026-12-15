@@ -72,10 +72,17 @@ export interface ManualShoppingItem {
   checked: boolean;
 }
 
+export interface GroundedSource {
+  url: string;
+  title?: string;
+}
+
 export interface Deal {
   id: string;
   stapleId: string;
   banner: StoreBanner;
+  storeDisplayName?: string;
+  cityArea?: string;
   brandName: string;
   exactSizeWeight: string;
   regularPrice: number;
@@ -159,6 +166,10 @@ export interface AppState {
   liveDealsLastSynced: string | null;
   liveDealsCount: number;
   cachedLiveDeals: Deal[];
+  liveSearchCity: string | null;
+  liveSearchWeekLabel: string | null;
+  liveSearchSources: GroundedSource[];
+  liveDealsSyncedPostalCode: string | null;
   itemPriceCapActive: boolean;
   itemPriceCap: number;
   customStaples: Staple[];
@@ -180,6 +191,7 @@ export interface PlannedDinner {
   slotIndex: number;
   useSoonCount: number;
   saleCount: number;
+  liveSaleCount: number;
   haveCount: number;
   finishesBadge: string | null;
   isBudgetSwap: boolean;
@@ -188,14 +200,17 @@ export interface PlannedDinner {
 
 export interface StorePriceOffer {
   banner: StoreBanner;
+  storeDisplayName?: string;
   brandName: string;
   exactSizeWeight: string;
   regularPrice: number;
   salePrice: number;
+  source?: 'live' | 'estimate';
 }
 
 export interface StorePriceComparison {
   cheapestBanner: StoreBanner;
+  cheapestStoreDisplayName?: string;
   cheapestPrice: number;
   unitSize: string;
   dealCount: number;

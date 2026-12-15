@@ -22,11 +22,16 @@ import {
 } from '../utils/planner';
 import { ALL_BANNERS } from '../utils/storage';
 import { FlashfoodTipBanner } from './FlashfoodTipBanner';
+import { LiveFlyerSearchCard } from './LiveFlyerSearchCard';
 import { NextRunBanner } from './NextRunBanner';
 
 interface DealsScreenProps {
   state: AppState;
   basket: BasketSummary;
+  liveSearchLoading: boolean;
+  liveSearchError: string | null;
+  onUpdatePostalCode: (postalCode: string) => void;
+  onSearchLiveDeals: (postalCode?: string, refresh?: boolean) => Promise<void>;
   onOpenFlyers: () => void;
   onSelectHomeStore: (store: StoreBanner) => void;
   onToggleAcceptedBanner: (banner: StoreBanner) => void;
@@ -86,6 +91,10 @@ type CompareFilter = 'basket' | 'household' | 'all';
 export const DealsScreen: React.FC<DealsScreenProps> = ({
   state,
   basket,
+  liveSearchLoading,
+  liveSearchError,
+  onUpdatePostalCode,
+  onSearchLiveDeals,
   onOpenFlyers,
   onSelectHomeStore,
   onToggleAcceptedBanner,
@@ -152,6 +161,16 @@ export const DealsScreen: React.FC<DealsScreenProps> = ({
     <div className="space-y-6">
       {/* Persistent Next Run Estimate Banner */}
       <NextRunBanner basket={basket} homeStore={state.homeStore} />
+
+      {/* Live Web Flyer Search by Postal Code */}
+      <LiveFlyerSearchCard
+        state={state}
+        searching={liveSearchLoading}
+        error={liveSearchError}
+        onUpdatePostalCode={onUpdatePostalCode}
+        onSearchLiveDeals={onSearchLiveDeals}
+        compact
+      />
 
       {/* Running Monthly Savings Banner */}
       <section className="rounded-2xl border border-[#E6DFD3] bg-[#E6EDE7] p-4 sm:p-5">
@@ -310,8 +329,9 @@ export const DealsScreen: React.FC<DealsScreenProps> = ({
                   <span className="inline-flex items-center gap-1 rounded-lg bg-[#E6EDE7] px-2.5 py-1 text-xs font-semibold text-[#2F4234] tabular-nums">
                     <Store className="h-3.5 w-3.5" aria-hidden="true" />
                     <span>
-                      Compare Stores: {comparison.cheapestBanner} $
-                      {comparison.cheapestPrice.toFixed(2)}
+                      Compare Stores:{' '}
+                      {comparison.cheapestStoreDisplayName ?? comparison.cheapestBanner}{' '}
+                      ${comparison.cheapestPrice.toFixed(2)}
                     </span>
                   </span>
                 </div>
@@ -319,14 +339,16 @@ export const DealsScreen: React.FC<DealsScreenProps> = ({
                 <div className="mt-2 flex flex-wrap gap-1.5 text-[11px] tabular-nums">
                   {comparison.offers.map((offer, idx) => (
                     <span
-                      key={`${offer.banner}-${offer.brandName}`}
+                      key={`${offer.storeDisplayName ?? offer.banner}-${offer.brandName}`}
                       className={`rounded-lg px-2 py-0.5 font-semibold ${
                         idx === 0
                           ? 'bg-[#E6EDE7] text-[#2F4234]'
                           : 'border border-[#E6DFD3] bg-[#FAF7F2] text-[#5B574F]'
                       }`}
                     >
-                      {offer.banner}: ${offer.salePrice.toFixed(2)}
+                      {offer.storeDisplayName ?? offer.banner}: $
+                      {offer.salePrice.toFixed(2)}
+                      {offer.source === 'live' ? ' · Live' : ''}
                     </span>
                   ))}
                 </div>

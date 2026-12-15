@@ -338,8 +338,9 @@ export const ShoppingListScreen: React.FC<ShoppingListScreenProps> = ({
                     aria-hidden="true"
                   />
                   <span>
-                    Compare Stores: {compare.cheapestBanner} $
-                    {compare.cheapestPrice.toFixed(2)}
+                    Compare Stores:{' '}
+                    {compare.cheapestStoreDisplayName ?? compare.cheapestBanner}{' '}
+                    ${compare.cheapestPrice.toFixed(2)}
                   </span>
                   {compare.offers.length > 1 &&
                     (isCompareExpanded ? (
@@ -488,7 +489,8 @@ export const ShoppingListScreen: React.FC<ShoppingListScreenProps> = ({
               className="inline-flex min-h-[30px] items-center gap-1 rounded-lg bg-[#E6EDE7] px-2.5 text-[11px] font-semibold text-[#2F4234] transition-colors hover:bg-[#D7E3D9]"
             >
               <span>
-                Switch to {bestDeal.banner} (${bestDeal.salePrice.toFixed(2)})
+                Switch to {bestDeal.storeDisplayName ?? bestDeal.banner} ($
+                {bestDeal.salePrice.toFixed(2)})
               </span>
             </button>
           )}
@@ -528,15 +530,16 @@ export const ShoppingListScreen: React.FC<ShoppingListScreenProps> = ({
           <div className="flex flex-wrap gap-1.5 rounded-xl border border-[#EFE9DF] bg-[#FAF7F2] p-2 text-[11px] tabular-nums">
             {compare.offers.map((offer, idx) => (
               <span
-                key={`${offer.banner}-${offer.brandName}`}
+                key={`${offer.storeDisplayName ?? offer.banner}-${offer.brandName}`}
                 className={`rounded-md px-2 py-0.5 font-semibold ${
                   idx === 0
                     ? 'bg-[#E6EDE7] text-[#2F4234]'
                     : 'border border-[#E6DFD3] bg-[#FFFFFF] text-[#5B574F]'
                 }`}
               >
-                {offer.banner}: ${offer.salePrice.toFixed(2)} (
-                {offer.exactSizeWeight})
+                {offer.storeDisplayName ?? offer.banner}: $
+                {offer.salePrice.toFixed(2)} ({offer.exactSizeWeight})
+                {offer.source === 'live' ? ' · Live' : ''}
               </span>
             ))}
           </div>
