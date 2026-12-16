@@ -32,11 +32,12 @@ import {
   getRegularPriceEstimate,
   isHouseholdAisle,
 } from '../utils/planner';
-import { ALL_BANNERS } from '../utils/storage';
+import { ALL_BANNERS, type ExactSearchQuotaInfo } from '../utils/storage';
 import {
   FlashfoodTipBanner,
   isFlashfoodParticipatingStore,
 } from './FlashfoodTipBanner';
+import { LiveFlyerSearchCard } from './LiveFlyerSearchCard';
 import { NextRunBanner } from './NextRunBanner';
 import { PriceMatchDeck } from './PriceMatchDeck';
 import { TrialBanner } from './TrialBanner';
@@ -46,6 +47,11 @@ interface ShoppingListScreenProps {
   basket: BasketSummary;
   budgetSwapsApplied: number;
   lowestPossibleReached: boolean;
+  liveSearchLoading: boolean;
+  liveSearchError: string | null;
+  exactQuota: ExactSearchQuotaInfo;
+  onUpdatePostalCode: (postalCode: string) => void;
+  onSearchLiveDeals: (postalCode?: string, refresh?: boolean) => Promise<void>;
   onMarkItemBought: (item: GroceryListItem) => void;
   onRemoveRunItem: (item: GroceryListItem) => void;
   onRestoreDismissedRunItems: () => void;
@@ -78,6 +84,11 @@ export const ShoppingListScreen: React.FC<ShoppingListScreenProps> = ({
   basket,
   budgetSwapsApplied,
   lowestPossibleReached,
+  liveSearchLoading,
+  liveSearchError,
+  exactQuota,
+  onUpdatePostalCode,
+  onSearchLiveDeals,
   onMarkItemBought,
   onRemoveRunItem,
   onRestoreDismissedRunItems,
@@ -292,6 +303,12 @@ export const ShoppingListScreen: React.FC<ShoppingListScreenProps> = ({
                 {item.staple.name}
               </span>
               {renderSourceBadge(item)}
+              {(item.priceMatchDeal?.source === 'live' ||
+                item.homeStoreDeal?.source === 'live') && (
+                <span className="rounded-md bg-[#E6EDE7] px-1.5 py-0.5 text-[10px] font-semibold text-[#2F4234]">
+                  Exact flyer
+                </span>
+              )}
               {item.staple.taxableHST && (
                 <span className="rounded-md bg-[#EFE9DF] px-1.5 py-0.5 text-[10px] font-medium text-[#5B574F]">
                   +13% HST
@@ -552,6 +569,18 @@ export const ShoppingListScreen: React.FC<ShoppingListScreenProps> = ({
     <div className="space-y-5">
       {/* Persistent Next Run Estimate Banner */}
       <NextRunBanner basket={basket} homeStore={state.homeStore} />
+
+      {/* Local Exact Flyer Pricing for Shopping List */}
+      <LiveFlyerSearchCard
+        state={state}
+        searching={liveSearchLoading}
+        error={liveSearchError}
+        exactQuota={exactQuota}
+        onUpdatePostalCode={onUpdatePostalCode}
+        onSearchLiveDeals={onSearchLiveDeals}
+        compact
+        actionLabel="Sync Exact Prices"
+      />
 
       {/* Header & Quick Actions */}
       <section className="rounded-2xl border border-[#E6DFD3] bg-[#FFFFFF] p-4 sm:p-5 shadow-[0_1px_2px_rgba(38,37,34,0.04)]">

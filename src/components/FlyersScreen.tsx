@@ -19,10 +19,11 @@ import {
   getActiveDeals,
   getDealFlyerUrl,
   getFlippLiveFlyersUrl,
+  isRegionalOrLiveDeal,
   stapleMap,
   STORE_FLYER_URLS,
 } from '../utils/planner';
-import { ALL_BANNERS } from '../utils/storage';
+import { ALL_BANNERS, type ExactSearchQuotaInfo } from '../utils/storage';
 import { FlashfoodTipBanner } from './FlashfoodTipBanner';
 import { LiveFlyerSearchCard } from './LiveFlyerSearchCard';
 
@@ -30,6 +31,7 @@ interface FlyersScreenProps {
   state: AppState;
   liveSearchLoading: boolean;
   liveSearchError: string | null;
+  exactQuota: ExactSearchQuotaInfo;
   onUpdatePostalCode: (postalCode: string) => void;
   onSearchLiveDeals: (postalCode?: string, refresh?: boolean) => Promise<void>;
   onToggleShoppingDeal: (deal: Deal) => void;
@@ -83,6 +85,7 @@ export const FlyersScreen: React.FC<FlyersScreenProps> = ({
   state,
   liveSearchLoading,
   liveSearchError,
+  exactQuota,
   onUpdatePostalCode,
   onSearchLiveDeals,
   onToggleShoppingDeal,
@@ -102,9 +105,15 @@ export const FlyersScreen: React.FC<FlyersScreenProps> = ({
   const activeDeals = useMemo(() => getActiveDeals(state), [state]);
   const liveDeals = useMemo(
     () =>
-      (state.cachedLiveDeals ?? []).filter((deal) => deal.source === 'live'),
+      (state.cachedLiveDeals ?? []).filter((deal) =>
+        isRegionalOrLiveDeal(deal)
+      ),
     [state.cachedLiveDeals]
   );
+  const isEstimatedRegional =
+    liveDeals.length > 0 &&
+    (state.liveSearchMode === 'estimated_regional' ||
+      liveDeals.every((d) => d.id.startsWith('est-gemini-')));
   const shoppingListIds = useMemo(
     () => new Set((state.shoppingList ?? []).map((item) => item.id)),
     [state.shoppingList]
@@ -230,6 +239,7 @@ export const FlyersScreen: React.FC<FlyersScreenProps> = ({
         state={state}
         searching={liveSearchLoading}
         error={liveSearchError}
+        exactQuota={exactQuota}
         onUpdatePostalCode={onUpdatePostalCode}
         onSearchLiveDeals={onSearchLiveDeals}
       />
@@ -245,9 +255,11 @@ export const FlyersScreen: React.FC<FlyersScreenProps> = ({
               <span className="inline-flex items-center gap-1.5 rounded-full bg-[#E6EDE7] px-3 py-1 text-xs font-semibold text-[#2F4234]">
                 <CheckCircle2 className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                 <span>
-                  {liveDeals.length > 0 && state.liveSearchWeekLabel
-                    ? `Live Flyers Loaded (${state.liveSearchWeekLabel})`
-                    : 'Weekly Baseline + Live Search Ready'}
+                  {isEstimatedRegional
+                    ? 'Showing estimated local Ontario flyer deals'
+                    : liveDeals.length > 0 && state.liveSearchWeekLabel
+                    ? `Exact Flyers Loaded (${state.liveSearchWeekLabel})`
+                    : 'Weekly Baseline + Flyer Search Ready'}
                 </span>
               </span>
             </div>
@@ -661,11 +673,15 @@ export const FlyersScreen: React.FC<FlyersScreenProps> = ({
                                 className={`rounded-md px-1.5 py-0.5 text-[10px] font-semibold ${
                                   deal.source === 'live'
                                     ? 'bg-[#E6EDE7] text-[#2F4234]'
+                                    : deal.id.startsWith('est-gemini-')
+                                    ? 'bg-[#F3E5CF] text-[#5C431E]'
                                     : 'bg-[#EFE9DF] text-[#5B574F]'
                                 }`}
                               >
                                 {deal.source === 'live'
-                                  ? 'Live web search'
+                                  ? 'Exact flyer'
+                                  : deal.id.startsWith('est-gemini-')
+                                  ? 'Est. Ontario flyer'
                                   : 'Weekly deal'}
                               </span>
                             </div>
@@ -794,11 +810,15 @@ export const FlyersScreen: React.FC<FlyersScreenProps> = ({
                           className={`rounded-md px-1.5 py-0.5 text-[10px] font-semibold ${
                             deal.source === 'live'
                               ? 'bg-[#E6EDE7] text-[#2F4234]'
+                              : deal.id.startsWith('est-gemini-')
+                              ? 'bg-[#F3E5CF] text-[#5C431E]'
                               : 'bg-[#EFE9DF] text-[#5B574F]'
                           }`}
                         >
                           {deal.source === 'live'
-                            ? 'Live web search'
+                            ? 'Exact flyer'
+                            : deal.id.startsWith('est-gemini-')
+                            ? 'Est. Ontario flyer'
                             : 'Weekly deal'}
                         </span>
                       </div>

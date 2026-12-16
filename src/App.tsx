@@ -46,10 +46,15 @@ import {
 } from './utils/planner';
 import { searchLiveFlyerDeals } from './utils/liveDealsApi';
 import {
+  type ExactSearchQuotaInfo,
+  getCachedDealsForPostal,
+  getExactSearchQuota,
   getTodayDateInput,
+  incrementExactSearchQuota,
   isTourDismissed,
   loadAppState,
   saveAppState,
+  setCachedDealsForPostal,
   setTourDismissed,
 } from './utils/storage';
 
@@ -77,6 +82,9 @@ export default function App() {
   const [tourStep, setTourStep] = useState<number>(0);
   const [liveSearchLoading, setLiveSearchLoading] = useState<boolean>(false);
   const [liveSearchError, setLiveSearchError] = useState<string | null>(null);
+  const [exactQuota, setExactQuota] = useState<ExactSearchQuotaInfo>(() =>
+    getExactSearchQuota()
+  );
   const isOnline = useOnlineStatus();
 
   useEffect(() => {
@@ -84,9 +92,24 @@ export default function App() {
   }, [state]);
 
   const handleUpdatePostalCode = (postalCode: string) => {
+    const normalizedInput = postalCode.toUpperCase();
+    const cached = getCachedDealsForPostal(normalizedInput);
+    setLiveSearchError(null);
     setState((prev) => ({
       ...prev,
-      postalCode: postalCode.toUpperCase(),
+      postalCode: normalizedInput,
+      ...(cached
+        ? {
+            cachedLiveDeals: cached.deals,
+            liveDealsCount: cached.liveCount,
+            liveDealsLastSynced: cached.syncedAt,
+            liveSearchCity: cached.cityArea,
+            liveSearchWeekLabel: cached.weekLabel,
+            liveSearchSources: cached.sources,
+            liveDealsSyncedPostalCode: cached.postalCode,
+            liveSearchMode: cached.mode,
+          }
+        : {}),
     }));
   };
 
@@ -102,10 +125,58 @@ export default function App() {
       return;
     }
 
+    if (!refresh) {
+      const cached = getCachedDealsForPostal(targetPostal);
+      if (cached) {
+        setLiveSearchError(null);
+        setState((prev) => ({
+          ...prev,
+          postalCode: cached.postalCode,
+          cachedLiveDeals: cached.deals,
+          liveDealsCount: cached.liveCount,
+          liveDealsLastSynced: cached.syncedAt,
+          liveSearchCity: cached.cityArea,
+          liveSearchWeekLabel: cached.weekLabel,
+          liveSearchSources: cached.sources,
+          liveDealsSyncedPostalCode: cached.postalCode,
+          liveSearchMode: cached.mode,
+          swappedRecipeIds: [],
+        }));
+        return;
+      }
+    }
+
+    const latestQuota = getExactSearchQuota();
+    setExactQuota(latestQuota);
+    const requestMode: 'auto' | 'estimate_only' =
+      latestQuota.remaining > 0 ? 'auto' : 'estimate_only';
+
     setLiveSearchLoading(true);
     setLiveSearchError(null);
     try {
-      const result = await searchLiveFlyerDeals(targetPostal, refresh);
+      const result = await searchLiveFlyerDeals(
+        targetPostal,
+        refresh && requestMode === 'auto',
+        requestMode
+      );
+      if (
+        requestMode === 'auto' &&
+        (result.mode === 'exact_flyer' || result.mode === 'live_search')
+      ) {
+        setExactQuota(incrementExactSearchQuota());
+      }
+      if (result.deals.length > 0) {
+        setCachedDealsForPostal(result.postalCode, {
+          postalCode: result.postalCode,
+          cityArea: result.cityArea,
+          weekLabel: result.weekLabel,
+          syncedAt: result.syncedAt,
+          liveCount: result.liveCount,
+          deals: result.deals,
+          sources: result.sources,
+          mode: result.mode,
+        });
+      }
       setState((prev) => ({
         ...prev,
         postalCode: result.postalCode,
@@ -116,19 +187,22 @@ export default function App() {
         liveSearchWeekLabel: result.weekLabel,
         liveSearchSources: result.sources,
         liveDealsSyncedPostalCode: result.postalCode,
+        liveSearchMode: result.mode,
         swappedRecipeIds: [],
       }));
       if (result.deals.length === 0) {
         setLiveSearchError(
-          `Web search completed for ${result.postalCode}, but no matching flyer prices were parsed yet. Try Refresh or check the official flyers below.`
+          `Search completed for ${result.postalCode}, but no matching flyer prices were parsed yet. Try Refresh or check the official flyers below.`
         );
       }
     } catch (err) {
-      setLiveSearchError(
+      const exactError =
         err instanceof Error
           ? err.message
-          : 'Unable to complete live web flyer search right now.'
-      );
+          : typeof err === 'string' && err.trim()
+          ? err.trim()
+          : JSON.stringify(err) || String(err);
+      setLiveSearchError(exactError);
     } finally {
       setLiveSearchLoading(false);
     }
@@ -1368,6 +1442,7 @@ export default function App() {
             budgetSwapsApplied={budgetSwapsApplied}
             liveSearchLoading={liveSearchLoading}
             liveSearchError={liveSearchError}
+            exactQuota={exactQuota}
             onUpdatePostalCode={handleUpdatePostalCode}
             onSearchLiveDeals={handleSearchLiveDeals}
             onToggleDietary={handleToggleDietary}
@@ -1405,6 +1480,11 @@ export default function App() {
             basket={basket}
             budgetSwapsApplied={budgetSwapsApplied}
             lowestPossibleReached={lowestPossibleReached}
+            liveSearchLoading={liveSearchLoading}
+            liveSearchError={liveSearchError}
+            exactQuota={exactQuota}
+            onUpdatePostalCode={handleUpdatePostalCode}
+            onSearchLiveDeals={handleSearchLiveDeals}
             onMarkItemBought={handleMarkItemBought}
             onRemoveRunItem={handleRemoveRunItem}
             onRestoreDismissedRunItems={handleRestoreDismissedRunItems}
@@ -1427,6 +1507,7 @@ export default function App() {
             basket={basket}
             liveSearchLoading={liveSearchLoading}
             liveSearchError={liveSearchError}
+            exactQuota={exactQuota}
             onUpdatePostalCode={handleUpdatePostalCode}
             onSearchLiveDeals={handleSearchLiveDeals}
             onOpenFlyers={() => setActiveTab('flyers')}
@@ -1445,6 +1526,7 @@ export default function App() {
             state={state}
             liveSearchLoading={liveSearchLoading}
             liveSearchError={liveSearchError}
+            exactQuota={exactQuota}
             onUpdatePostalCode={handleUpdatePostalCode}
             onSearchLiveDeals={handleSearchLiveDeals}
             onToggleShoppingDeal={handleToggleShoppingDeal}

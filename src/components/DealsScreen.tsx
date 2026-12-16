@@ -20,7 +20,7 @@ import {
   isHouseholdAisle,
   STORE_FLYER_URLS,
 } from '../utils/planner';
-import { ALL_BANNERS } from '../utils/storage';
+import { ALL_BANNERS, type ExactSearchQuotaInfo } from '../utils/storage';
 import { FlashfoodTipBanner } from './FlashfoodTipBanner';
 import { LiveFlyerSearchCard } from './LiveFlyerSearchCard';
 import { NextRunBanner } from './NextRunBanner';
@@ -30,6 +30,7 @@ interface DealsScreenProps {
   basket: BasketSummary;
   liveSearchLoading: boolean;
   liveSearchError: string | null;
+  exactQuota: ExactSearchQuotaInfo;
   onUpdatePostalCode: (postalCode: string) => void;
   onSearchLiveDeals: (postalCode?: string, refresh?: boolean) => Promise<void>;
   onOpenFlyers: () => void;
@@ -93,6 +94,7 @@ export const DealsScreen: React.FC<DealsScreenProps> = ({
   basket,
   liveSearchLoading,
   liveSearchError,
+  exactQuota,
   onUpdatePostalCode,
   onSearchLiveDeals,
   onOpenFlyers,
@@ -167,6 +169,7 @@ export const DealsScreen: React.FC<DealsScreenProps> = ({
         state={state}
         searching={liveSearchLoading}
         error={liveSearchError}
+        exactQuota={exactQuota}
         onUpdatePostalCode={onUpdatePostalCode}
         onSearchLiveDeals={onSearchLiveDeals}
         compact

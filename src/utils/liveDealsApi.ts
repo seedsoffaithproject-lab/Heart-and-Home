@@ -1,4 +1,4 @@
-import type { Deal, GroundedSource } from '../types';
+import type { Deal, GroundedSource, LiveSearchMode } from '../types';
 
 export interface LiveFlyerSearchResult {
   postalCode: string;
@@ -8,34 +8,44 @@ export interface LiveFlyerSearchResult {
   liveCount: number;
   deals: Deal[];
   sources: GroundedSource[];
+  mode: LiveSearchMode;
 }
 
 export async function searchLiveFlyerDeals(
   postalCode: string,
-  refresh = false
+  refresh = false,
+  requestMode: 'auto' | 'estimate_only' = 'auto'
 ): Promise<LiveFlyerSearchResult> {
   const response = await fetch('/api/deals/live-search', {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
     },
-    body: JSON.stringify({ postalCode, refresh }),
+    body: JSON.stringify({ postalCode, refresh, mode: requestMode }),
   });
 
+  const rawText = await response.text();
   let payload: Record<string, unknown> = {};
   try {
-    payload = (await response.json()) as Record<string, unknown>;
+    payload = rawText ? (JSON.parse(rawText) as Record<string, unknown>) : {};
   } catch {
-    // Non-JSON response
+    // Non-JSON error body from upstream/proxy
   }
 
   if (!response.ok) {
     const errorMsg =
       typeof payload.error === 'string' && payload.error.trim()
         ? payload.error.trim()
-        : 'Unable to complete live web flyer search right now.';
+        : rawText.trim() || `HTTP ${response.status} ${response.statusText}`.trim();
     throw new Error(errorMsg);
   }
+
+  const mode: LiveSearchMode =
+    payload.mode === 'exact_flyer'
+      ? 'exact_flyer'
+      : payload.mode === 'estimated_regional'
+      ? 'estimated_regional'
+      : 'live_search';
 
   return {
     postalCode:
@@ -51,5 +61,6 @@ export async function searchLiveFlyerDeals(
     sources: Array.isArray(payload.sources)
       ? (payload.sources as GroundedSource[])
       : [],
+    mode,
   };
 }

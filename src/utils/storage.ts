@@ -1,7 +1,160 @@
-import type { AppState, StoreBanner } from '../types';
+import type {
+  AppState,
+  Deal,
+  GroundedSource,
+  LiveSearchMode,
+  StoreBanner,
+} from '../types';
 
 export const APP_STATE_KEY = 'hh_app_state_v1';
 export const TOUR_DISMISSED_KEY = 'hh_tour_dismissed';
+export const DEALS_CACHE_KEY = 'hh_postal_deals_cache_v1';
+export const DEALS_CACHE_TTL_MS = 24 * 60 * 60 * 1000;
+export const EXACT_QUOTA_KEY = 'hh_exact_search_quota_v1';
+export const DAILY_EXACT_SEARCH_CAP = 3;
+
+export interface ExactSearchQuotaInfo {
+  usedToday: number;
+  limit: number;
+  remaining: number;
+  dateKey: string;
+}
+
+export interface CachedPostalDealsEntry {
+  postalCode: string;
+  cityArea: string;
+  weekLabel: string;
+  syncedAt: string;
+  expiresAt: number;
+  liveCount: number;
+  deals: Deal[];
+  sources: GroundedSource[];
+  mode: LiveSearchMode;
+}
+
+export function normalizePostalCacheKey(postalCode: string): string {
+  return postalCode.trim().toUpperCase().replace(/[^A-Z0-9]/g, '');
+}
+
+function normalizeLiveMode(raw: unknown): LiveSearchMode {
+  if (raw === 'exact_flyer') return 'exact_flyer';
+  if (raw === 'estimated_regional') return 'estimated_regional';
+  return 'live_search';
+}
+
+export function getExactSearchQuota(): ExactSearchQuotaInfo {
+  const today = getTodayISO();
+  try {
+    const raw = window.localStorage.getItem(EXACT_QUOTA_KEY);
+    if (!raw) {
+      return {
+        usedToday: 0,
+        limit: DAILY_EXACT_SEARCH_CAP,
+        remaining: DAILY_EXACT_SEARCH_CAP,
+        dateKey: today,
+      };
+    }
+    const parsed = JSON.parse(raw) as { dateKey?: string; usedToday?: number };
+    if (parsed?.dateKey !== today || typeof parsed.usedToday !== 'number') {
+      return {
+        usedToday: 0,
+        limit: DAILY_EXACT_SEARCH_CAP,
+        remaining: DAILY_EXACT_SEARCH_CAP,
+        dateKey: today,
+      };
+    }
+    const usedToday = Math.max(0, Math.floor(parsed.usedToday));
+    return {
+      usedToday,
+      limit: DAILY_EXACT_SEARCH_CAP,
+      remaining: Math.max(0, DAILY_EXACT_SEARCH_CAP - usedToday),
+      dateKey: today,
+    };
+  } catch {
+    return {
+      usedToday: 0,
+      limit: DAILY_EXACT_SEARCH_CAP,
+      remaining: DAILY_EXACT_SEARCH_CAP,
+      dateKey: today,
+    };
+  }
+}
+
+export function incrementExactSearchQuota(): ExactSearchQuotaInfo {
+  const current = getExactSearchQuota();
+  const nextUsed = current.usedToday + 1;
+  const next: ExactSearchQuotaInfo = {
+    usedToday: nextUsed,
+    limit: DAILY_EXACT_SEARCH_CAP,
+    remaining: Math.max(0, DAILY_EXACT_SEARCH_CAP - nextUsed),
+    dateKey: current.dateKey,
+  };
+  try {
+    window.localStorage.setItem(
+      EXACT_QUOTA_KEY,
+      JSON.stringify({ dateKey: next.dateKey, usedToday: next.usedToday })
+    );
+  } catch {
+    // Ignore storage quota errors
+  }
+  return next;
+}
+
+export function getCachedDealsForPostal(
+  postalCode: string
+): CachedPostalDealsEntry | null {
+  const key = normalizePostalCacheKey(postalCode);
+  if (key.length < 6) return null;
+  try {
+    const raw = window.localStorage.getItem(DEALS_CACHE_KEY);
+    if (!raw) return null;
+    const map = JSON.parse(raw) as Record<string, CachedPostalDealsEntry>;
+    const entry = map?.[key];
+    if (!entry || !Array.isArray(entry.deals) || entry.deals.length === 0) {
+      return null;
+    }
+    if (typeof entry.expiresAt !== 'number' || entry.expiresAt <= Date.now()) {
+      delete map[key];
+      window.localStorage.setItem(DEALS_CACHE_KEY, JSON.stringify(map));
+      return null;
+    }
+    return {
+      ...entry,
+      mode: normalizeLiveMode(entry.mode),
+      sources: Array.isArray(entry.sources) ? entry.sources : [],
+    };
+  } catch {
+    return null;
+  }
+}
+
+export function setCachedDealsForPostal(
+  postalCode: string,
+  entry: Omit<CachedPostalDealsEntry, 'expiresAt'>
+): void {
+  const key = normalizePostalCacheKey(postalCode);
+  if (key.length < 6) return;
+  try {
+    const raw = window.localStorage.getItem(DEALS_CACHE_KEY);
+    const map: Record<string, CachedPostalDealsEntry> = raw
+      ? (JSON.parse(raw) as Record<string, CachedPostalDealsEntry>)
+      : {};
+    const now = Date.now();
+    // Prune expired entries while writing
+    for (const k of Object.keys(map)) {
+      if (!map[k] || map[k].expiresAt <= now) {
+        delete map[k];
+      }
+    }
+    map[key] = {
+      ...entry,
+      expiresAt: now + DEALS_CACHE_TTL_MS,
+    };
+    window.localStorage.setItem(DEALS_CACHE_KEY, JSON.stringify(map));
+  } catch {
+    // Ignore storage quota errors cleanly
+  }
+}
 
 export const ALL_BANNERS: StoreBanner[] = [
   'No Frills',
@@ -187,6 +340,7 @@ export function createDefaultState(): AppState {
     liveSearchWeekLabel: null,
     liveSearchSources: [],
     liveDealsSyncedPostalCode: null,
+    liveSearchMode: null,
     itemPriceCapActive: false,
     itemPriceCap: 5,
     customStaples: [],
@@ -238,6 +392,19 @@ export function loadAppState(): AppState {
       }
     }
 
+    const resolvedPostal =
+      typeof parsed.postalCode === 'string' && parsed.postalCode.trim()
+        ? parsed.postalCode
+        : defaults.postalCode;
+    const postalCache = getCachedDealsForPostal(resolvedPostal);
+    const fallbackSyncedAt =
+      typeof parsed.liveDealsLastSynced === 'string'
+        ? parsed.liveDealsLastSynced
+        : null;
+    const fallbackNotExpired =
+      fallbackSyncedAt &&
+      Date.now() - new Date(fallbackSyncedAt).getTime() < DEALS_CACHE_TTL_MS;
+
     return {
       ...defaults,
       ...parsed,
@@ -255,17 +422,50 @@ export function loadAppState(): AppState {
         ? parsed.shoppingHistory.slice(0, 8)
         : defaults.shoppingHistory,
       checkedGroceryIds: Array.isArray(parsed.checkedGroceryIds) ? parsed.checkedGroceryIds : [],
-      postalCode: typeof parsed.postalCode === 'string' && parsed.postalCode.trim() ? parsed.postalCode : defaults.postalCode,
-      liveDealsLastSynced: typeof parsed.liveDealsLastSynced === 'string' ? parsed.liveDealsLastSynced : null,
-      liveDealsCount: typeof parsed.liveDealsCount === 'number' ? parsed.liveDealsCount : 0,
-      cachedLiveDeals: Array.isArray(parsed.cachedLiveDeals) ? parsed.cachedLiveDeals : [],
-      liveSearchCity: typeof parsed.liveSearchCity === 'string' ? parsed.liveSearchCity : null,
-      liveSearchWeekLabel: typeof parsed.liveSearchWeekLabel === 'string' ? parsed.liveSearchWeekLabel : null,
-      liveSearchSources: Array.isArray(parsed.liveSearchSources) ? parsed.liveSearchSources : [],
-      liveDealsSyncedPostalCode:
-        typeof parsed.liveDealsSyncedPostalCode === 'string'
-          ? parsed.liveDealsSyncedPostalCode
-          : null,
+      postalCode: resolvedPostal,
+      liveDealsLastSynced: postalCache
+        ? postalCache.syncedAt
+        : fallbackNotExpired
+        ? fallbackSyncedAt
+        : null,
+      liveDealsCount: postalCache
+        ? postalCache.liveCount
+        : fallbackNotExpired && typeof parsed.liveDealsCount === 'number'
+        ? parsed.liveDealsCount
+        : 0,
+      cachedLiveDeals: postalCache
+        ? postalCache.deals
+        : fallbackNotExpired && Array.isArray(parsed.cachedLiveDeals)
+        ? parsed.cachedLiveDeals
+        : [],
+      liveSearchCity: postalCache
+        ? postalCache.cityArea
+        : fallbackNotExpired && typeof parsed.liveSearchCity === 'string'
+        ? parsed.liveSearchCity
+        : null,
+      liveSearchWeekLabel: postalCache
+        ? postalCache.weekLabel
+        : fallbackNotExpired && typeof parsed.liveSearchWeekLabel === 'string'
+        ? parsed.liveSearchWeekLabel
+        : null,
+      liveSearchSources: postalCache
+        ? postalCache.sources
+        : fallbackNotExpired && Array.isArray(parsed.liveSearchSources)
+        ? parsed.liveSearchSources
+        : [],
+      liveDealsSyncedPostalCode: postalCache
+        ? postalCache.postalCode
+        : fallbackNotExpired && typeof parsed.liveDealsSyncedPostalCode === 'string'
+        ? parsed.liveDealsSyncedPostalCode
+        : null,
+      liveSearchMode: postalCache
+        ? postalCache.mode
+        : fallbackNotExpired &&
+          (parsed.liveSearchMode === 'exact_flyer' ||
+            parsed.liveSearchMode === 'live_search' ||
+            parsed.liveSearchMode === 'estimated_regional')
+        ? parsed.liveSearchMode
+        : null,
       itemPriceCapActive: typeof parsed.itemPriceCapActive === 'boolean' ? parsed.itemPriceCapActive : false,
       itemPriceCap: typeof parsed.itemPriceCap === 'number' && parsed.itemPriceCap > 0 ? parsed.itemPriceCap : defaults.itemPriceCap,
       customStaples: Array.isArray(parsed.customStaples) ? parsed.customStaples : [],

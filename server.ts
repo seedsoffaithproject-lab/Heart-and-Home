@@ -1,7 +1,7 @@
 import 'dotenv/config';
 import { GoogleGenAI } from '@google/genai';
 import express from 'express';
-import type { Request, Response } from 'express';
+import type { NextFunction, Request, Response } from 'express';
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
@@ -80,10 +80,11 @@ interface GeminiLiveSearchCacheEntry {
   liveCount: number;
   deals: DealRecord[];
   sources: GroundedSource[];
+  mode: 'exact_flyer' | 'live_search' | 'estimated_regional';
 }
 
 const PORT = 3000;
-const CACHE_TTL_MS = 15 * 60 * 1000;
+const CACHE_TTL_MS = 24 * 60 * 60 * 1000;
 const UPSTREAM_SEARCH_BASE = 'https://backflipp.wishabi.com/flipp/items/search';
 const ALLOWED_BANNERS = new Set<StoreBanner>([
   'No Frills',
@@ -722,6 +723,186 @@ async function syncDealsForPostalCode(
 }
 
 const geminiLiveCache = new Map<string, GeminiLiveSearchCacheEntry>();
+const exactFlyerCache = new Map<string, GeminiLiveSearchCacheEntry>();
+const ipDailyRequestTracker = new Map<string, { dateKey: string; count: number }>();
+const SERVER_IP_DAILY_CAP = 15;
+let groundedQuotaCooldownUntil = 0;
+const GROUNDED_QUOTA_COOLDOWN_MS = 10 * 60 * 1000;
+
+function checkAndConsumeServerIpQuota(ip: string): boolean {
+  const dateKey = new Date().toISOString().slice(0, 10);
+  const prev = ipDailyRequestTracker.get(ip);
+  if (!prev || prev.dateKey !== dateKey) {
+    ipDailyRequestTracker.set(ip, { dateKey, count: 1 });
+    return true;
+  }
+  if (prev.count >= SERVER_IP_DAILY_CAP) {
+    return false;
+  }
+  prev.count += 1;
+  return true;
+}
+
+const SUPPORTED_FLIPP_MERCHANTS = new Set<string>([
+  'no frills',
+  'freshco',
+  'food basics',
+  'walmart',
+  'walmart canada',
+  'giant tiger',
+  'shoppers drug mart',
+  'metro',
+  'loblaws',
+  'zehrs',
+  'real canadian superstore',
+  'your independent grocer',
+]);
+
+async function fetchExactFlippDealsForPostal(
+  compactPostal: string,
+  forceRefresh: boolean
+): Promise<GeminiLiveSearchCacheEntry> {
+  const existing = exactFlyerCache.get(compactPostal);
+  if (!forceRefresh && existing && existing.expiresAt > Date.now()) {
+    return existing;
+  }
+
+  const settled = await Promise.allSettled(
+    SEARCH_QUERIES.map((q) => fetchLiveFlippQuery(compactPostal, q))
+  );
+
+  const cityArea = inferCityAreaFromPostal(compactPostal);
+  const { weekLabel: defaultWeekLabel } = getCurrentFlyerWeekWindow();
+  const liveByKey = new Map<string, DealRecord>();
+  const dateCounts = new Map<string, number>();
+
+  for (const result of settled) {
+    if (result.status !== 'fulfilled') continue;
+    for (const raw of result.value) {
+      if (raw.item_type !== 'flyer') continue;
+      if (typeof raw.name !== 'string' || typeof raw.merchant_name !== 'string') {
+        continue;
+      }
+      const merchantLower = raw.merchant_name.trim().toLowerCase();
+      if (!SUPPORTED_FLIPP_MERCHANTS.has(merchantLower)) continue;
+      if (
+        typeof raw.current_price !== 'number' ||
+        !Number.isFinite(raw.current_price) ||
+        raw.current_price <= 0 ||
+        raw.current_price > 60
+      ) {
+        continue;
+      }
+
+      const stapleId = matchStapleId(raw.name);
+      if (!stapleId) continue;
+
+      const staple = stapleById.get(stapleId);
+      if (!staple) continue;
+
+      const { banner, storeDisplayName, defaultFlyerUrl } = resolveStoreMetadata(
+        raw.merchant_name
+      );
+      const key = `${stapleId}::${storeDisplayName.toLowerCase()}`;
+      const salePrice = Number(raw.current_price.toFixed(2));
+      const existingDeal = liveByKey.get(key);
+
+      if (existingDeal && existingDeal.salePrice <= salePrice) {
+        continue;
+      }
+
+      const baseline = baselineDealsJson.find(
+        (d) => d.stapleId === stapleId && d.banner === banner
+      );
+      const regularPrice = baseline
+        ? Math.max(baseline.regularPrice, salePrice)
+        : Number((salePrice * 1.25).toFixed(2));
+
+      const rawFlyerId =
+        raw.flyer_id !== undefined && raw.flyer_id !== null
+          ? String(raw.flyer_id).trim()
+          : '';
+      const rawItemId =
+        raw.flyer_item_id !== undefined && raw.flyer_item_id !== null
+          ? String(raw.flyer_item_id).trim()
+          : '';
+      const flyerUrl = /^\d+$/.test(rawFlyerId)
+        ? `https://flipp.com/en-ca/flyer/${rawFlyerId}${
+            /^\d+$/.test(rawItemId) ? `?flyer_item_id=${rawItemId}` : ''
+          }`
+        : defaultFlyerUrl;
+
+      const rawImg = raw.clipping_image_url || raw.clean_image_url || '';
+      const clippingImageUrl =
+        typeof rawImg === 'string' && /^https:\/\//i.test(rawImg)
+          ? rawImg
+          : undefined;
+
+      const validDates = formatValidDates(raw.valid_from, raw.valid_to);
+      if (validDates !== 'Current weekly flyer') {
+        dateCounts.set(validDates, (dateCounts.get(validDates) ?? 0) + 1);
+      }
+
+      liveByKey.set(key, {
+        id: `live-${compactPostal}-${stapleId}-${storeDisplayName
+          .toLowerCase()
+          .replace(/[^a-z0-9]+/g, '-')}`,
+        stapleId,
+        banner,
+        storeDisplayName,
+        cityArea,
+        brandName: extractBrand(raw.name, banner),
+        exactSizeWeight: extractSizeWeight(raw.name, staple.packageSize),
+        regularPrice,
+        salePrice,
+        validDates,
+        source: 'live',
+        flyerTitle: raw.name.trim(),
+        saleStory:
+          typeof raw.sale_story === 'string' && raw.sale_story.trim()
+            ? raw.sale_story.trim()
+            : undefined,
+        flyerUrl,
+        clippingImageUrl,
+      });
+    }
+  }
+
+  let resolvedWeekLabel = defaultWeekLabel;
+  let topCount = 0;
+  for (const [label, count] of dateCounts.entries()) {
+    if (count > topCount) {
+      topCount = count;
+      resolvedWeekLabel = label;
+    }
+  }
+
+  const liveDeals = Array.from(liveByKey.values()).sort(
+    (a, b) => a.salePrice - b.salePrice
+  );
+
+  const entry: GeminiLiveSearchCacheEntry = {
+    postalCode: compactPostal,
+    cityArea,
+    weekLabel: resolvedWeekLabel,
+    syncedAt: new Date().toISOString(),
+    expiresAt: Date.now() + CACHE_TTL_MS,
+    liveCount: liveDeals.length,
+    deals: liveDeals,
+    sources: [
+      {
+        url: `https://flipp.com/flyers?postal_code=${encodeURIComponent(compactPostal)}`,
+        title: `Flipp Local Weekly Flyers (${formatPostalDisplay(compactPostal)})`,
+      },
+    ],
+    mode: 'exact_flyer',
+  };
+
+  if (liveDeals.length >= 4) {
+    exactFlyerCache.set(compactPostal, entry);
+  }
+  return entry;
+}
 
 function inferCityAreaFromPostal(compactPostal: string): string {
   const fsa = compactPostal.slice(0, 3).toUpperCase();
@@ -984,19 +1165,96 @@ function extractUrlCitations(interaction: unknown): GroundedSource[] {
   return sources.slice(0, 12);
 }
 
+function parseDealsFromMarkdownText(
+  rawText: string,
+  defaultWeekLabel: string
+): Array<Record<string, unknown>> {
+  const results: Array<Record<string, unknown>> = [];
+  const storeNames = [
+    'No Frills',
+    'Food Basics',
+    'FreshCo',
+    'Metro',
+    'Loblaws',
+    'Zehrs',
+    'Real Canadian Superstore',
+    'Your Independent Grocer',
+    'Walmart',
+    'Giant Tiger',
+    'Shoppers Drug Mart',
+  ];
+
+  const lines = rawText.split(/\r?\n/);
+  for (const rawLine of lines) {
+    const line = rawLine.replace(/^[-*•\d.)\s]+/, '').trim();
+    if (!line) continue;
+
+    const priceMatch = line.match(/\$\s*(\d{1,2}(?:\.\d{1,2})?)/);
+    if (!priceMatch) continue;
+    const salePrice = Number(priceMatch[1]);
+    if (!Number.isFinite(salePrice) || salePrice <= 0 || salePrice > 80) continue;
+
+    const matchedStore =
+      storeNames.find((s) => line.toLowerCase().includes(s.toLowerCase())) ??
+      'No Frills';
+
+    // Strip markdown bold, prices, and store name to extract item description
+    const cleanedTitle = line
+      .replace(/\*\*/g, '')
+      .replace(/\$\s*\d{1,2}(?:\.\d{1,2})?(?:\s*\/\s*[a-zA-Z]+)?/g, '')
+      .replace(new RegExp(matchedStore, 'ig'), '')
+      .replace(/[()[\]|—–-]+/g, ' ')
+      .replace(/\s+/g, ' ')
+      .trim();
+
+    if (cleanedTitle.length < 3) continue;
+
+    const sizeMatch = line.match(
+      /\b(\d+(?:\.\d+)?\s*(?:kg|g|lb|lbs|mL|ml|L|pack|pk|dozen|rolls?))\b/i
+    );
+
+    results.push({
+      itemName: cleanedTitle.slice(0, 70),
+      flyerTitle: cleanedTitle.slice(0, 90),
+      store: matchedStore,
+      exactSizeWeight: sizeMatch ? sizeMatch[1] : undefined,
+      salePrice,
+      validDates: defaultWeekLabel,
+    });
+  }
+
+  return results;
+}
+
 async function runGeminiLiveFlyerSearch(
   compactPostal: string,
-  forceRefresh: boolean
+  forceRefresh: boolean,
+  estimateOnly = false
 ): Promise<GeminiLiveSearchCacheEntry> {
   const existing = geminiLiveCache.get(compactPostal);
-  if (!forceRefresh && existing && existing.expiresAt > Date.now()) {
+  if (
+    !forceRefresh &&
+    existing &&
+    existing.expiresAt > Date.now() &&
+    (!estimateOnly || existing.mode === 'estimated_regional')
+  ) {
     return existing;
   }
 
-  const apiKey = process.env.GEMINI_API_KEY?.trim();
+  const viteImportMetaEnv = (
+    import.meta as unknown as { env?: Record<string, string | undefined> }
+  ).env;
+  const apiKey = (
+    viteImportMetaEnv?.VITE_GEMINI_API_KEY ||
+    process.env.VITE_GEMINI_API_KEY ||
+    process.env.GEMINI_API_KEY ||
+    process.env.API_KEY ||
+    ''
+  ).trim();
   if (!apiKey) {
-    const err = new Error('MISSING_GEMINI_API_KEY');
-    throw err;
+    throw new Error(
+      'Missing API key: neither VITE_GEMINI_API_KEY, GEMINI_API_KEY, nor API_KEY is set.'
+    );
   }
 
   const displayPostal = formatPostalDisplay(compactPostal);
@@ -1016,7 +1274,7 @@ ${stapleCatalogText}
 
 Instructions:
 1. Perform live Google searches for current weekly flyers in ${cityArea} / postal code ${displayPostal} across those supermarkets (meat, produce, dairy, pantry staples, frozen vegetables, and household essentials).
-2. Return ONLY a valid JSON object (no prose outside JSON) with this exact structure:
+2. Output plain text containing a JSON block with this exact shape (do not wrap in prose other than the JSON block):
 {
   "cityArea": "${cityArea}",
   "weekLabel": "Current flyer dates found or ${weekLabel}",
@@ -1038,49 +1296,145 @@ Instructions:
 }
 3. Include 10 to 24 real current-week flyer deals with approximate salePrice numbers in CAD (> 0). Prioritize discounted proteins, fresh produce, dairy, and pantry ingredients used for family dinners. Never invent fake URLs.`;
 
+  const regionalPrompt = `Using regional Ontario grocery market knowledge for Canadian postal code ${displayPostal} (${cityArea}) around ${weekLabel}, estimate realistic current weekly flyer deals at nearby supermarkets in ${cityArea} (such as No Frills, Food Basics, FreshCo, Metro, Loblaws, Zehrs, Real Canadian Superstore, Walmart, Giant Tiger, and Shoppers Drug Mart).
+
+Map as many deals as possible to the exact Heart and Home catalog IDs below:
+${stapleCatalogText}
+
+Instructions:
+1. Output plain text containing a JSON block with this exact shape (do not include URLs or extra prose):
+{
+  "cityArea": "${cityArea}",
+  "weekLabel": "${weekLabel}",
+  "deals": [
+    {
+      "stapleId": "exact-id-from-catalog-or-empty-if-none",
+      "itemName": "Short staple name (e.g. Boneless Chicken Breasts)",
+      "store": "Store name (No Frills | Food Basics | FreshCo | Metro | Loblaws | Zehrs | Walmart | Giant Tiger | Shoppers Drug Mart)",
+      "brandName": "Typical Ontario flyer brand label",
+      "exactSizeWeight": "Package weight/size (e.g. 800 g, 3 lb bag, 454 g)",
+      "salePrice": 4.99,
+      "regularPrice": 6.49,
+      "flyerTitle": "Flyer item title",
+      "saleStory": "Estimated regional Ontario weekly deal",
+      "validDates": "${weekLabel}"
+    }
+  ]
+}
+2. Include 12 to 20 realistic Ontario weekly flyer deals in CAD (> 0) tailored to ${cityArea} banners, prioritizing proteins, fresh produce, dairy, and pantry ingredients used for family dinners.`;
+
   const ai = new GoogleGenAI({
     apiKey,
     httpOptions: { headers: { 'User-Agent': 'aistudio-build' } },
   });
 
-  let lastError: unknown;
-  let interaction: Awaited<ReturnType<typeof ai.interactions.create>> | null = null;
+  const isQuota429Error = (err: unknown): boolean => {
+    const msg = err instanceof Error ? err.message : String(err);
+    const lower = msg.toLowerCase();
+    const errObj =
+      err && typeof err === 'object' ? (err as Record<string, unknown>) : null;
+    const status =
+      typeof errObj?.status === 'number'
+        ? errObj.status
+        : typeof errObj?.statusCode === 'number'
+        ? errObj.statusCode
+        : null;
+    return (
+      status === 429 ||
+      msg.includes('429') ||
+      lower.includes('quota') ||
+      lower.includes('resource_exhausted') ||
+      lower.includes('rate-limit')
+    );
+  };
 
-  for (let attempt = 0; attempt < 2; attempt++) {
+  const extractInteractionError = (
+    resp: Awaited<ReturnType<typeof ai.interactions.create>>
+  ): string | null => {
+    const rec = resp as unknown as Record<string, unknown>;
+    if (rec.status !== 'failed' && !rec.error) return null;
+    const errPayload = rec.error;
+    return typeof errPayload === 'string'
+      ? errPayload
+      : errPayload &&
+        typeof errPayload === 'object' &&
+        'message' in errPayload &&
+        typeof (errPayload as { message?: unknown }).message === 'string'
+      ? (errPayload as { message: string }).message
+      : JSON.stringify(errPayload ?? rec);
+  };
+
+  let interaction: Awaited<ReturnType<typeof ai.interactions.create>> | null = null;
+  let searchMode: 'live_search' | 'estimated_regional' = 'live_search';
+
+  const skipGroundedForFreeTierCooldown =
+    estimateOnly || (!forceRefresh && Date.now() < groundedQuotaCooldownUntil);
+
+  if (skipGroundedForFreeTierCooldown) {
+    searchMode = 'estimated_regional';
+    const fallbackResp = await ai.interactions.create({
+      model: 'gemini-3.5-flash-lite',
+      input: regionalPrompt,
+      store: false,
+    });
+    const fallbackFailedMsg = extractInteractionError(fallbackResp);
+    if (fallbackFailedMsg) {
+      throw new Error(fallbackFailedMsg);
+    }
+    interaction = fallbackResp;
+  } else {
     try {
-      interaction = await ai.interactions.create({
-        model: 'gemini-4-hydrogen',
+      // Do NOT combine google_search with response_format / responseMimeType / responseSchema
+      const groundedResp = await ai.interactions.create({
+        model: 'gemini-3.5-flash-lite',
         input: prompt,
         tools: [{ type: 'google_search' }],
         store: false,
-        generation_config: { thinking_level: 'low' },
       });
-      break;
+      const failedMsg = extractInteractionError(groundedResp);
+      if (failedMsg) {
+        throw new Error(failedMsg);
+      }
+      groundedQuotaCooldownUntil = 0;
+      interaction = groundedResp;
     } catch (err) {
-      lastError = err;
-      const msg = err instanceof Error ? err.message : String(err);
-      const isAuthOrQuota =
-        msg.includes('400') ||
-        msg.includes('401') ||
-        msg.includes('403') ||
-        msg.includes('429') ||
-        msg.toLowerCase().includes('api key');
-      if (isAuthOrQuota || attempt === 1) {
+      if (!isQuota429Error(err)) {
         throw err;
       }
-      await new Promise((r) => setTimeout(r, 700));
+
+      // Free-tier quota fallback: automatically retry once WITHOUT google_search
+      groundedQuotaCooldownUntil = Date.now() + GROUNDED_QUOTA_COOLDOWN_MS;
+      console.info(
+        `[live-search] Grounded search hit 429 quota for ${displayPostal}; retrying once without google_search for estimated Ontario deals.`
+      );
+      searchMode = 'estimated_regional';
+      const fallbackResp = await ai.interactions.create({
+        model: 'gemini-3.5-flash-lite',
+        input: regionalPrompt,
+        store: false,
+      });
+      const fallbackFailedMsg = extractInteractionError(fallbackResp);
+      if (fallbackFailedMsg) {
+        throw new Error(fallbackFailedMsg);
+      }
+      interaction = fallbackResp;
     }
   }
 
   if (!interaction) {
-    throw lastError ?? new Error('Gemini live search did not return a response.');
+    throw new Error('Gemini flyer search did not return a response.');
   }
 
   const rawText = interaction.output_text ?? '';
   const parsed = parseJsonObjectFromText(rawText);
-  const sources = extractUrlCitations(interaction);
+  const sources =
+    searchMode === 'live_search' ? extractUrlCitations(interaction) : [];
 
-  const rawDeals = Array.isArray(parsed?.deals) ? parsed.deals : [];
+  const jsonDeals = Array.isArray(parsed?.deals) ? parsed.deals : [];
+  const rawDeals =
+    jsonDeals.length > 0
+      ? jsonDeals
+      : parseDealsFromMarkdownText(rawText, weekLabel);
   const resolvedCityArea =
     typeof parsed?.cityArea === 'string' && parsed.cityArea.trim()
       ? parsed.cityArea.trim()
@@ -1156,7 +1510,9 @@ Instructions:
         ? item.validDates.trim()
         : resolvedWeekLabel;
     const rawFlyerUrl =
-      typeof item.flyerUrl === 'string' && /^https?:\/\//i.test(item.flyerUrl.trim())
+      searchMode === 'live_search' &&
+      typeof item.flyerUrl === 'string' &&
+      /^https?:\/\//i.test(item.flyerUrl.trim())
         ? item.flyerUrl.trim()
         : sources[0]?.url ?? defaultFlyerUrl;
 
@@ -1164,8 +1520,10 @@ Instructions:
     const existingHit = liveByKey.get(key);
     if (existingHit && existingHit.salePrice <= salePrice) continue;
 
+    const idPrefix = searchMode === 'estimated_regional' ? 'est-gemini' : 'live-gemini';
+
     liveByKey.set(key, {
-      id: `live-gemini-${compactPostal}-${resolvedStapleId.replace(/:/g, '-')}-${storeDisplayName
+      id: `${idPrefix}-${compactPostal}-${resolvedStapleId.replace(/:/g, '-')}-${storeDisplayName
         .toLowerCase()
         .replace(/[^a-z0-9]+/g, '-')}-${idx}`,
       stapleId: resolvedStapleId,
@@ -1177,11 +1535,13 @@ Instructions:
       regularPrice,
       salePrice,
       validDates,
-      source: 'live',
+      source: searchMode === 'estimated_regional' ? 'estimate' : 'live',
       flyerTitle: flyerTitle || itemName || staple?.name || 'Weekly Flyer Special',
       saleStory:
         typeof item.saleStory === 'string' && item.saleStory.trim()
           ? item.saleStory.trim()
+          : searchMode === 'estimated_regional'
+          ? 'Estimated local Ontario flyer deal'
           : 'Live web search flyer deal',
       flyerUrl: rawFlyerUrl,
     });
@@ -1200,6 +1560,7 @@ Instructions:
     liveCount: liveDeals.length,
     deals: liveDeals,
     sources,
+    mode: searchMode,
   };
 
   geminiLiveCache.set(compactPostal, entry);
@@ -1227,9 +1588,87 @@ async function createApp() {
     }
 
     const forceRefresh = Boolean(req.body?.refresh);
+    const estimateOnly = req.body?.mode === 'estimate_only';
+    const clientIp = req.ip || 'unknown';
+
+    // Serve cached exact/live deals without consuming daily server quota
+    if (!estimateOnly && !forceRefresh) {
+      const cachedExact = exactFlyerCache.get(normalized);
+      if (cachedExact && cachedExact.expiresAt > Date.now()) {
+        res.json({
+          postalCode: formatPostalDisplay(cachedExact.postalCode),
+          cityArea: cachedExact.cityArea,
+          weekLabel: cachedExact.weekLabel,
+          syncedAt: cachedExact.syncedAt,
+          liveCount: cachedExact.liveCount,
+          deals: cachedExact.deals,
+          sources: cachedExact.sources,
+          mode: cachedExact.mode,
+        });
+        return;
+      }
+    }
+
+    if (!checkAndConsumeServerIpQuota(clientIp)) {
+      try {
+        const cappedFallback = await runGeminiLiveFlyerSearch(
+          normalized,
+          false,
+          true
+        );
+        res.json({
+          postalCode: formatPostalDisplay(cappedFallback.postalCode),
+          cityArea: cappedFallback.cityArea,
+          weekLabel: cappedFallback.weekLabel,
+          syncedAt: cappedFallback.syncedAt,
+          liveCount: cappedFallback.liveCount,
+          deals: cappedFallback.deals,
+          sources: cappedFallback.sources,
+          mode: cappedFallback.mode,
+        });
+        return;
+      } catch {
+        res.status(429).json({
+          error:
+            'Daily exact flyer search cap reached. Please use cached postal results or try again tomorrow.',
+        });
+        return;
+      }
+    }
 
     try {
-      const result = await runGeminiLiveFlyerSearch(normalized, forceRefresh);
+      if (!estimateOnly) {
+        try {
+          const exactResult = await fetchExactFlippDealsForPostal(
+            normalized,
+            forceRefresh
+          );
+          if (exactResult.deals.length >= 4) {
+            res.json({
+              postalCode: formatPostalDisplay(exactResult.postalCode),
+              cityArea: exactResult.cityArea,
+              weekLabel: exactResult.weekLabel,
+              syncedAt: exactResult.syncedAt,
+              liveCount: exactResult.liveCount,
+              deals: exactResult.deals,
+              sources: exactResult.sources,
+              mode: exactResult.mode,
+            });
+            return;
+          }
+        } catch (exactErr) {
+          console.warn(
+            '[exact-flyer] Exact flyer feed fallback triggered:',
+            exactErr instanceof Error ? exactErr.message : String(exactErr)
+          );
+        }
+      }
+
+      const result = await runGeminiLiveFlyerSearch(
+        normalized,
+        forceRefresh,
+        estimateOnly
+      );
       res.json({
         postalCode: formatPostalDisplay(result.postalCode),
         cityArea: result.cityArea,
@@ -1238,42 +1677,37 @@ async function createApp() {
         liveCount: result.liveCount,
         deals: result.deals,
         sources: result.sources,
+        mode: result.mode,
       });
     } catch (err) {
-      const message = err instanceof Error ? err.message : String(err);
-      const lower = message.toLowerCase();
-      console.error('[live-search error]', message);
+      const errObj =
+        err && typeof err === 'object' ? (err as Record<string, unknown>) : null;
+      const statusProp =
+        typeof errObj?.status === 'number'
+          ? errObj.status
+          : typeof errObj?.statusCode === 'number'
+          ? errObj.statusCode
+          : null;
+      const rawMessage =
+        err instanceof Error
+          ? err.message
+          : typeof err === 'string'
+          ? err
+          : JSON.stringify(err);
+      const exactMessage = rawMessage || 'Unknown Gemini API error.';
+      console.error('[live-search error]', exactMessage);
 
-      if (message === 'MISSING_GEMINI_API_KEY') {
-        res.status(503).json({
-          error:
-            'Live web search requires GEMINI_API_KEY in your environment settings.',
-        });
-        return;
-      }
-      if (
-        lower.includes('api key') ||
-        lower.includes('401') ||
-        lower.includes('403') ||
-        lower.includes('permission')
-      ) {
-        res.status(403).json({
-          error:
-            'Gemini API key was rejected or lacks permission. Please verify GEMINI_API_KEY in Settings > Secrets.',
-        });
-        return;
-      }
-      if (lower.includes('429') || lower.includes('quota') || lower.includes('rate')) {
-        res.status(429).json({
-          error:
-            'Live web search is temporarily rate-limited. Please wait a moment and try again.',
-        });
-        return;
-      }
+      const lower = exactMessage.toLowerCase();
+      let httpStatus = statusProp && statusProp >= 400 && statusProp < 600 ? statusProp : 502;
+      if (lower.includes('missing api key')) httpStatus = 503;
+      else if (lower.includes('400')) httpStatus = 400;
+      else if (lower.includes('401')) httpStatus = 401;
+      else if (lower.includes('403') || lower.includes('permission')) httpStatus = 403;
+      else if (lower.includes('404')) httpStatus = 404;
+      else if (lower.includes('429') || lower.includes('quota')) httpStatus = 429;
 
-      res.status(502).json({
-        error:
-          'Unable to complete live web flyer search right now. Please try again in a moment.',
+      res.status(httpStatus).json({
+        error: exactMessage,
       });
     }
   });
@@ -1549,6 +1983,19 @@ async function createApp() {
     res.setHeader('Cache-Control', 'no-cache');
     res.setHeader('Service-Worker-Allowed', '/');
     res.sendFile(swPath);
+  });
+
+  app.use('/api', (err: unknown, _req: Request, res: Response, _next: NextFunction) => {
+    const status =
+      err &&
+      typeof err === 'object' &&
+      'status' in err &&
+      typeof (err as { status?: unknown }).status === 'number'
+        ? (err as { status: number }).status
+        : 500;
+    const msg =
+      err instanceof Error ? err.message : typeof err === 'string' ? err : String(err);
+    res.status(status).json({ error: msg || 'Internal server error.' });
   });
 
   if (process.env.NODE_ENV !== 'production') {

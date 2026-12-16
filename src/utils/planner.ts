@@ -147,6 +147,10 @@ export function formatMergedUnit(stapleId: string, count: number): string {
   return `${count} ${pair[1]}`;
 }
 
+export function isRegionalOrLiveDeal(deal: Deal): boolean {
+  return deal.source === 'live' || deal.id.startsWith('est-gemini-');
+}
+
 export function getActiveDeals(
   state?: Pick<AppState, 'cachedLiveDeals'>
 ): Deal[] {
@@ -585,7 +589,7 @@ function getRecipeMetrics(recipe: Recipe, state: AppState) {
   for (const stapleId of recipe.stapleIds) {
     const p = state.pantry[stapleId];
     const hasLiveDeal = activeDeals.some(
-      (d) => d.stapleId === stapleId && d.source === 'live'
+      (d) => d.stapleId === stapleId && isRegionalOrLiveDeal(d)
     );
     const homeDeal = getHomeStoreDeal(stapleId, state.homeStore, activeDeals);
 
@@ -603,7 +607,7 @@ function getRecipeMetrics(recipe: Recipe, state: AppState) {
       const cheapestLive = hasLiveDeal
         ? getCheapestDealForStaple(
             stapleId,
-            activeDeals.filter((d) => d.source === 'live')
+            activeDeals.filter((d) => isRegionalOrLiveDeal(d))
           )
         : null;
       const itemCost = cheapestLive

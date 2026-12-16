@@ -77,6 +77,8 @@ export interface GroundedSource {
   title?: string;
 }
 
+export type LiveSearchMode = 'exact_flyer' | 'live_search' | 'estimated_regional';
+
 export interface Deal {
   id: string;
   stapleId: string;
@@ -170,6 +172,7 @@ export interface AppState {
   liveSearchWeekLabel: string | null;
   liveSearchSources: GroundedSource[];
   liveDealsSyncedPostalCode: string | null;
+  liveSearchMode: LiveSearchMode | null;
   itemPriceCapActive: boolean;
   itemPriceCap: number;
   customStaples: Staple[];

@@ -32,6 +32,7 @@ import { KitchenMealBuilder } from './KitchenMealBuilder';
 import { LiveFlyerSearchCard } from './LiveFlyerSearchCard';
 import { RecipeSheet } from './RecipeSheet';
 import { TrialBanner } from './TrialBanner';
+import type { ExactSearchQuotaInfo } from '../utils/storage';
 
 interface MealPlanScreenProps {
   state: AppState;
@@ -39,6 +40,7 @@ interface MealPlanScreenProps {
   budgetSwapsApplied: number;
   liveSearchLoading: boolean;
   liveSearchError: string | null;
+  exactQuota: ExactSearchQuotaInfo;
   onUpdatePostalCode: (postalCode: string) => void;
   onSearchLiveDeals: (postalCode?: string, refresh?: boolean) => Promise<void>;
   onToggleDietary: (tag: DietaryTag | 'All') => void;
@@ -80,6 +82,7 @@ export const MealPlanScreen: React.FC<MealPlanScreenProps> = ({
   budgetSwapsApplied,
   liveSearchLoading,
   liveSearchError,
+  exactQuota,
   onUpdatePostalCode,
   onSearchLiveDeals,
   onToggleDietary,
@@ -329,9 +332,11 @@ export const MealPlanScreen: React.FC<MealPlanScreenProps> = ({
         state={state}
         searching={liveSearchLoading}
         error={liveSearchError}
+        exactQuota={exactQuota}
         onUpdatePostalCode={onUpdatePostalCode}
         onSearchLiveDeals={onSearchLiveDeals}
         compact
+        actionLabel="Generate Meal Plan"
       />
 
       {/* Controls Bar */}
@@ -343,9 +348,13 @@ export const MealPlanScreen: React.FC<MealPlanScreenProps> = ({
             </h2>
             <p className="text-xs text-[#5B574F]">
               {state.liveDealsCount > 0 && state.liveDealsLastSynced
-                ? `Prioritizes meals built around live discounted ingredients near ${
-                    state.liveDealsSyncedPostalCode || state.postalCode
-                  } plus 2+ Use soon items.`
+                ? state.liveSearchMode === 'estimated_regional'
+                  ? `Prioritizes meals built around estimated local Ontario flyer deals near ${
+                      state.liveDealsSyncedPostalCode || state.postalCode
+                    } plus 2+ Use soon items.`
+                  : `Prioritizes meals built around exact weekly flyer deals near ${
+                      state.liveDealsSyncedPostalCode || state.postalCode
+                    } plus 2+ Use soon items.`
                 : `Prioritizes meals using 2+ Use soon items and ${state.homeStore} flyer deals.`}
             </p>
           </div>
