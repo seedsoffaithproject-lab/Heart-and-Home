@@ -5,6 +5,7 @@ import {
   Package,
   ShoppingBag,
   ShoppingCart,
+  Sparkles,
   Tag,
   Utensils,
   WifiOff,
@@ -15,6 +16,7 @@ import { FavoritesScreen } from './components/FavoritesScreen';
 import { FlyersScreen } from './components/FlyersScreen';
 import { FoodScreen } from './components/FoodScreen';
 import { MealPlanScreen } from './components/MealPlanScreen';
+import { PlansModal } from './components/PlansModal';
 import { PWAInstallButton } from './components/PWAInstallButton';
 import { ShoppingListScreen } from './components/ShoppingListScreen';
 import { SuppliesScreen } from './components/SuppliesScreen';
@@ -32,6 +34,7 @@ import type {
   ShoppingSnapshot,
   Staple,
   StoreBanner,
+  SubscriptionTier,
   TabId,
 } from './types';
 import {
@@ -82,8 +85,9 @@ export default function App() {
   const [tourStep, setTourStep] = useState<number>(0);
   const [liveSearchLoading, setLiveSearchLoading] = useState<boolean>(false);
   const [liveSearchError, setLiveSearchError] = useState<string | null>(null);
+  const [plansModalOpen, setPlansModalOpen] = useState<boolean>(false);
   const [exactQuota, setExactQuota] = useState<ExactSearchQuotaInfo>(() =>
-    getExactSearchQuota()
+    getExactSearchQuota(state.subscriptionTier)
   );
   const isOnline = useOnlineStatus();
 
@@ -146,10 +150,12 @@ export default function App() {
       }
     }
 
-    const latestQuota = getExactSearchQuota();
+    const latestQuota = getExactSearchQuota(state.subscriptionTier);
     setExactQuota(latestQuota);
     const requestMode: 'auto' | 'estimate_only' =
-      latestQuota.remaining > 0 ? 'auto' : 'estimate_only';
+      latestQuota.isUnlimited || latestQuota.remaining > 0
+        ? 'auto'
+        : 'estimate_only';
 
     setLiveSearchLoading(true);
     setLiveSearchError(null);
@@ -160,10 +166,13 @@ export default function App() {
         requestMode
       );
       if (
+        !latestQuota.isUnlimited &&
         requestMode === 'auto' &&
         (result.mode === 'exact_flyer' || result.mode === 'live_search')
       ) {
         setExactQuota(incrementExactSearchQuota());
+      } else {
+        setExactQuota(getExactSearchQuota(state.subscriptionTier));
       }
       if (result.deals.length > 0) {
         setCachedDealsForPostal(result.postalCode, {
@@ -912,10 +921,22 @@ export default function App() {
   const handleResetToFreePreview = () => {
     setState((prev) => ({
       ...prev,
+      subscriptionTier: 'free',
       demoTrialUnlocked: false,
       pausedForTightWeek: false,
       budgetCapActive: false,
     }));
+    setExactQuota(getExactSearchQuota('free'));
+  };
+
+  const handleSelectSubscriptionTier = (tier: SubscriptionTier) => {
+    setState((prev) => ({
+      ...prev,
+      subscriptionTier: tier,
+      demoTrialUnlocked: tier === 'essential' || tier === 'pro',
+      pausedForTightWeek: false,
+    }));
+    setExactQuota(getExactSearchQuota(tier));
   };
 
   // Shopping List & Flyer Queue handlers
@@ -1309,6 +1330,14 @@ export default function App() {
             <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
               <button
                 type="button"
+                onClick={() => setPlansModalOpen(true)}
+                className="inline-flex min-h-[36px] items-center gap-1 rounded-full border border-[#E6DFD3] bg-[#EFE9DF] px-2.5 sm:px-3 py-1.5 text-xs font-semibold text-[#262522] transition-colors hover:bg-[#E6DFD3] whitespace-nowrap shrink-0"
+              >
+                <Sparkles className="h-3.5 w-3.5 text-[#5E7563]" aria-hidden="true" />
+                <span>Plans</span>
+              </button>
+              <button
+                type="button"
                 onClick={handleOpenTour}
                 className="inline-flex min-h-[36px] items-center gap-1 rounded-full border border-[#E6DFD3] bg-[#EFE9DF] px-2.5 sm:px-3 py-1.5 text-xs font-semibold text-[#262522] transition-colors hover:bg-[#E6DFD3] whitespace-nowrap shrink-0"
               >
@@ -1511,6 +1540,7 @@ export default function App() {
             onUpdatePostalCode={handleUpdatePostalCode}
             onSearchLiveDeals={handleSearchLiveDeals}
             onOpenFlyers={() => setActiveTab('flyers')}
+            onOpenPlans={() => setPlansModalOpen(true)}
             onSelectHomeStore={handleSelectHomeStore}
             onToggleAcceptedBanner={handleToggleAcceptedBanner}
             onMarkWeekShopped={handleMarkWeekShopped}
@@ -1547,6 +1577,13 @@ export default function App() {
           <span>Offline — Pantry, list &amp; price matches saved locally</span>
         </div>
       )}
+
+      <PlansModal
+        open={plansModalOpen}
+        currentTier={state.subscriptionTier}
+        onSelectTier={handleSelectSubscriptionTier}
+        onClose={() => setPlansModalOpen(false)}
+      />
     </div>
   );
 }

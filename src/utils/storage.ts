@@ -4,6 +4,7 @@ import type {
   GroundedSource,
   LiveSearchMode,
   StoreBanner,
+  SubscriptionTier,
 } from '../types';
 
 export const APP_STATE_KEY = 'hh_app_state_v1';
@@ -18,6 +19,7 @@ export interface ExactSearchQuotaInfo {
   limit: number;
   remaining: number;
   dateKey: string;
+  isUnlimited?: boolean;
 }
 
 export interface CachedPostalDealsEntry {
@@ -42,8 +44,19 @@ function normalizeLiveMode(raw: unknown): LiveSearchMode {
   return 'live_search';
 }
 
-export function getExactSearchQuota(): ExactSearchQuotaInfo {
+export function getExactSearchQuota(
+  tier: SubscriptionTier = 'free'
+): ExactSearchQuotaInfo {
   const today = getTodayISO();
+  if (tier === 'pro') {
+    return {
+      usedToday: 0,
+      limit: DAILY_EXACT_SEARCH_CAP,
+      remaining: 999,
+      dateKey: today,
+      isUnlimited: true,
+    };
+  }
   try {
     const raw = window.localStorage.getItem(EXACT_QUOTA_KEY);
     if (!raw) {
@@ -52,6 +65,7 @@ export function getExactSearchQuota(): ExactSearchQuotaInfo {
         limit: DAILY_EXACT_SEARCH_CAP,
         remaining: DAILY_EXACT_SEARCH_CAP,
         dateKey: today,
+        isUnlimited: false,
       };
     }
     const parsed = JSON.parse(raw) as { dateKey?: string; usedToday?: number };
@@ -61,6 +75,7 @@ export function getExactSearchQuota(): ExactSearchQuotaInfo {
         limit: DAILY_EXACT_SEARCH_CAP,
         remaining: DAILY_EXACT_SEARCH_CAP,
         dateKey: today,
+        isUnlimited: false,
       };
     }
     const usedToday = Math.max(0, Math.floor(parsed.usedToday));
@@ -69,6 +84,7 @@ export function getExactSearchQuota(): ExactSearchQuotaInfo {
       limit: DAILY_EXACT_SEARCH_CAP,
       remaining: Math.max(0, DAILY_EXACT_SEARCH_CAP - usedToday),
       dateKey: today,
+      isUnlimited: false,
     };
   } catch {
     return {
@@ -76,6 +92,7 @@ export function getExactSearchQuota(): ExactSearchQuotaInfo {
       limit: DAILY_EXACT_SEARCH_CAP,
       remaining: DAILY_EXACT_SEARCH_CAP,
       dateKey: today,
+      isUnlimited: false,
     };
   }
 }
@@ -341,6 +358,7 @@ export function createDefaultState(): AppState {
     liveSearchSources: [],
     liveDealsSyncedPostalCode: null,
     liveSearchMode: null,
+    subscriptionTier: 'free',
     itemPriceCapActive: false,
     itemPriceCap: 5,
     customStaples: [],
@@ -466,6 +484,10 @@ export function loadAppState(): AppState {
             parsed.liveSearchMode === 'estimated_regional')
         ? parsed.liveSearchMode
         : null,
+      subscriptionTier:
+        parsed.subscriptionTier === 'essential' || parsed.subscriptionTier === 'pro'
+          ? parsed.subscriptionTier
+          : 'free',
       itemPriceCapActive: typeof parsed.itemPriceCapActive === 'boolean' ? parsed.itemPriceCapActive : false,
       itemPriceCap: typeof parsed.itemPriceCap === 'number' && parsed.itemPriceCap > 0 ? parsed.itemPriceCap : defaults.itemPriceCap,
       customStaples: Array.isArray(parsed.customStaples) ? parsed.customStaples : [],

@@ -34,6 +34,7 @@ interface DealsScreenProps {
   onUpdatePostalCode: (postalCode: string) => void;
   onSearchLiveDeals: (postalCode?: string, refresh?: boolean) => Promise<void>;
   onOpenFlyers: () => void;
+  onOpenPlans: () => void;
   onSelectHomeStore: (store: StoreBanner) => void;
   onToggleAcceptedBanner: (banner: StoreBanner) => void;
   onMarkWeekShopped: () => void;
@@ -98,6 +99,7 @@ export const DealsScreen: React.FC<DealsScreenProps> = ({
   onUpdatePostalCode,
   onSearchLiveDeals,
   onOpenFlyers,
+  onOpenPlans,
   onSelectHomeStore,
   onToggleAcceptedBanner,
   onMarkWeekShopped,
@@ -186,9 +188,23 @@ export const DealsScreen: React.FC<DealsScreenProps> = ({
               CAD ${state.monthlySavingsTotal.toFixed(2)} saved this month
             </p>
           </div>
-          <span className="rounded-xl bg-[#FFFFFF] px-3 py-1.5 text-xs font-semibold text-[#2F4234] tabular-nums">
-            {state.shoppingHistory.length} / 8 weeks logged
-          </span>
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={onOpenPlans}
+              title="View Ontario household plans & comb quota"
+              className="rounded-full border border-[#E6DFD3] bg-[#FFFFFF] px-2.5 py-1 text-[11px] font-semibold text-[#2F4234] transition-colors hover:bg-[#FAF7F2] tabular-nums"
+            >
+              {exactQuota.isUnlimited
+                ? 'Unlimited combs (Pro)'
+                : `${exactQuota.remaining} ${
+                    exactQuota.remaining === 1 ? 'comb' : 'combs'
+                  } left`}
+            </button>
+            <span className="rounded-xl bg-[#FFFFFF] px-3 py-1.5 text-xs font-semibold text-[#2F4234] tabular-nums">
+              {state.shoppingHistory.length} / 8 weeks logged
+            </span>
+          </div>
         </div>
       </section>
 

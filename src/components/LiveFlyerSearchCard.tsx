@@ -104,13 +104,17 @@ export const LiveFlyerSearchCard: React.FC<LiveFlyerSearchCardProps> = ({
             {exactQuota && (
               <span
                 className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-semibold tabular-nums ${
-                  exactQuota.remaining > 0
+                  exactQuota.isUnlimited
+                    ? 'bg-[#E6EDE7] text-[#2F4234]'
+                    : exactQuota.remaining > 0
                     ? 'bg-[#FAF7F2] border border-[#E6DFD3] text-[#2F4234]'
                     : 'bg-[#F3E5CF] text-[#5C431E]'
                 }`}
               >
                 <span>
-                  {exactQuota.remaining} / {exactQuota.limit} free exact searches left today
+                  {exactQuota.isUnlimited
+                    ? 'Pro · Unlimited live combs'
+                    : `${exactQuota.remaining} / ${exactQuota.limit} free exact searches left today`}
                 </span>
               </span>
             )}
@@ -159,12 +163,17 @@ export const LiveFlyerSearchCard: React.FC<LiveFlyerSearchCardProps> = ({
             <span>{searching ? loadingLabel : actionLabel}</span>
           </button>
 
-          {hasSyncedDeals && (!exactQuota || exactQuota.remaining > 0) && (
+          {hasSyncedDeals &&
+            (!exactQuota || exactQuota.isUnlimited || exactQuota.remaining > 0) && (
             <button
               type="button"
               disabled={searching}
               onClick={() => void onSearchLiveDeals(postalInput, true)}
-              title="Refresh exact flyer deals (uses 1 of 3 daily exact searches)"
+              title={
+                exactQuota?.isUnlimited
+                  ? 'Refresh exact flyer deals (Pro unlimited)'
+                  : 'Refresh exact flyer deals (uses 1 of 3 daily exact searches)'
+              }
               aria-label="Refresh flyer deals"
               className="inline-flex min-h-[42px] items-center gap-1 rounded-xl border border-[#E6DFD3] bg-[#FAF7F2] px-3 text-xs font-semibold text-[#262522] transition-colors hover:bg-[#EFE9DF] disabled:opacity-50"
             >
