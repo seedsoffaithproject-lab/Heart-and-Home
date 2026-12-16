@@ -11,6 +11,7 @@ import {
   WifiOff,
 } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
+import { Analytics } from '@vercel/analytics/react';
 import { DealsScreen } from './components/DealsScreen';
 import { FavoritesScreen } from './components/FavoritesScreen';
 import { FlyersScreen } from './components/FlyersScreen';
@@ -1584,6 +1585,7 @@ export default function App() {
         onSelectTier={handleSelectSubscriptionTier}
         onClose={() => setPlansModalOpen(false)}
       />
+      <Analytics />
     </div>
   );
 }
