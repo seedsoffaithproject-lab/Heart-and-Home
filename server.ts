@@ -990,7 +990,7 @@ function inferCityAreaFromPostal(compactPostal: string): string {
   if (p2 === 'N3') return 'Cambridge & Brantford, Ontario';
   if (p2 === 'N5' || p2 === 'N6') return 'London, Ontario';
   if (p2 === 'N8' || p2 === 'N9') return 'Windsor-Essex, Ontario';
-  if (p2 === 'N4' || p2 === 'N7') return 'Southwestern Ontario';
+  if (p1 === 'N') return 'Southwestern Ontario';
   if (p2 === 'K1' || p2 === 'K2' || p2 === 'K4') return 'Ottawa, Ontario';
   if (p2 === 'K7') return 'Kingston, Ontario';
   if (p2 === 'K8' || p2 === 'K9') return 'Belleville & Peterborough, Ontario';
