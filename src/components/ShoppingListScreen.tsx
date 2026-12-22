@@ -279,9 +279,12 @@ export const ShoppingListScreen: React.FC<ShoppingListScreenProps> = ({
           (a, b) => a.salePrice - b.salePrice
         )
       : [];
-    const dealsByBanner = new Map<StoreBanner, Deal>(
-      stapleDeals.map((d) => [d.banner, d])
-    );
+    const dealsByBanner = new Map<StoreBanner, Deal>();
+    for (const d of stapleDeals) {
+      if (!dealsByBanner.has(d.banner)) {
+        dealsByBanner.set(d.banner, d);
+      }
+    }
     const bestDeal = stapleDeals[0] ?? null;
     const regEstimate = !item.isCustom
       ? getRegularPriceEstimate(item.staple.id, activeDeals)
@@ -467,12 +470,14 @@ export const ShoppingListScreen: React.FC<ShoppingListScreenProps> = ({
             }
             className="min-h-[32px] max-w-full rounded-lg border border-[#E6DFD3] bg-[#FAF7F2] px-2.5 text-xs font-semibold text-[#262522] focus:border-[#5E7563] focus:outline-none"
           >
-            {stapleDeals.map((d, idx) => (
-              <option key={d.banner} value={d.banner}>
-                {d.banner} — ${d.salePrice.toFixed(2)}
-                {idx === 0 ? ' (Best deal)' : ''}
-              </option>
-            ))}
+            {Array.from(dealsByBanner.values())
+              .sort((a, b) => a.salePrice - b.salePrice)
+              .map((d, idx) => (
+                <option key={d.id} value={d.banner}>
+                  {d.storeDisplayName ?? d.banner} — ${d.salePrice.toFixed(2)}
+                  {idx === 0 ? ' (Best deal)' : ''}
+                </option>
+              ))}
             {ALL_BANNERS.filter((b) => !dealsByBanner.has(b)).map((b) => (
               <option key={b} value={b}>
                 {b}
@@ -481,13 +486,13 @@ export const ShoppingListScreen: React.FC<ShoppingListScreenProps> = ({
             ))}
             <option value="__any__">
               {item.priceMatchDeal
-                ? `Price-match ${item.priceMatchDeal.banner} ($${item.priceMatchDeal.salePrice.toFixed(2)})`
+                ? `Price-match ${item.priceMatchDeal.storeDisplayName ?? item.priceMatchDeal.banner} ($${item.priceMatchDeal.salePrice.toFixed(2)})`
                 : `${state.homeStore} / Best Match ($${item.homeStorePrice.toFixed(2)})`}
             </option>
             <option value="__other__">
               {item.customStoreName
                 ? `${item.customStoreName} (Custom store)`
-                : 'Other store (e.g. Sobeys)...'}
+                : 'Other store (e.g. Metro)...'}
             </option>
           </select>
 
@@ -527,7 +532,7 @@ export const ShoppingListScreen: React.FC<ShoppingListScreenProps> = ({
                 type="text"
                 value={otherStoreDraft}
                 onChange={(e) => setOtherStoreDraft(e.target.value)}
-                placeholder="Store name (e.g. Sobeys)"
+                placeholder="Store name (e.g. Metro)"
                 aria-label="Custom store name"
                 className="min-h-[32px] w-40 rounded-lg border border-[#E6DFD3] bg-[#FFFFFF] px-2.5 text-xs text-[#262522] focus:border-[#5E7563] focus:outline-none"
               />

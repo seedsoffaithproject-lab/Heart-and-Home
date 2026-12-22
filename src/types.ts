@@ -14,7 +14,9 @@ export type StoreBanner =
   | 'Food Basics'
   | 'Walmart'
   | 'Giant Tiger'
-  | 'Shoppers Drug Mart';
+  | 'Shoppers Drug Mart'
+  | 'Sobeys'
+  | 'Zehrs';
 
 export type RestockCycle =
   | 'weekly'

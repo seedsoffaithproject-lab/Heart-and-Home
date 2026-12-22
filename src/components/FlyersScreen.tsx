@@ -264,7 +264,7 @@ export const FlyersScreen: React.FC<FlyersScreenProps> = ({
               </span>
             </div>
             <p className="mt-1 text-xs text-[#5B574F]">
-              Compare weekly flyer prices across local supermarkets (No Frills, Food Basics, FreshCo, Metro, Loblaws, Zehrs, Walmart, Giant Tiger, and Shoppers Drug Mart) and pull up full-screen proof for price matching.
+              Compare weekly flyer prices across local supermarkets (No Frills, Food Basics, FreshCo, Sobeys, Metro, Loblaws, Zehrs, Walmart, Giant Tiger, and Shoppers Drug Mart) and pull up full-screen proof for price matching.
             </p>
           </div>
 
@@ -321,7 +321,7 @@ export const FlyersScreen: React.FC<FlyersScreenProps> = ({
           <p className="mb-2 text-xs font-semibold text-[#262522]">
             Official Store Flyers (Open in new tab for cashier price-matching proof):
           </p>
-          <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-6">
+          <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
             {ALL_BANNERS.map((banner) => {
               const displayName =
                 banner === 'Walmart' ? 'Walmart Canada' : banner;

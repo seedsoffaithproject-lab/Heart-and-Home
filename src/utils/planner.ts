@@ -195,6 +195,8 @@ export const STORE_FLYER_URLS: Record<StoreBanner, string> = {
   Walmart: 'https://www.walmart.ca/en/flyer',
   'Giant Tiger': 'https://www.gianttiger.com/pages/flyer',
   'Shoppers Drug Mart': 'https://www.shoppersdrugmart.ca/en/flyer',
+  Sobeys: 'https://www.sobeys.com/en/flyer/',
+  Zehrs: 'https://www.zehrs.ca/print-flyer',
 };
 
 export function getFlippLiveFlyersUrl(postalCode?: string): string {
@@ -243,7 +245,14 @@ export function getHomeStoreDeal(
   deals: Deal[] = DEALS
 ): Deal | null {
   return (
-    deals.find((d) => d.stapleId === stapleId && d.banner === homeStore) ?? null
+    deals.find(
+      (d) =>
+        d.stapleId === stapleId &&
+        (d.storeDisplayName === homeStore ||
+          (!d.storeDisplayName && d.banner === homeStore))
+    ) ??
+    deals.find((d) => d.stapleId === stapleId && d.banner === homeStore) ??
+    null
   );
 }
 

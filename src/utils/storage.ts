@@ -10,9 +10,82 @@ import type {
 export const APP_STATE_KEY = 'hh_app_state_v1';
 export const TOUR_DISMISSED_KEY = 'hh_tour_dismissed';
 export const DEALS_CACHE_KEY = 'hh_postal_deals_cache_v1';
-export const DEALS_CACHE_TTL_MS = 24 * 60 * 60 * 1000;
+export const DEALS_CACHE_TTL_MS = 7 * 24 * 60 * 60 * 1000;
 export const EXACT_QUOTA_KEY = 'hh_exact_search_quota_v1';
 export const DAILY_EXACT_SEARCH_CAP = 3;
+
+const WEEKDAY_INDEX: Record<string, number> = {
+  Sun: 0,
+  Mon: 1,
+  Tue: 2,
+  Wed: 3,
+  Thu: 4,
+  Fri: 5,
+  Sat: 6,
+};
+
+function getTorontoWallClockParts(ms: number): {
+  year: number;
+  month: number;
+  day: number;
+  hour: number;
+  minute: number;
+  second: number;
+  weekday: number;
+} {
+  const parts = new Intl.DateTimeFormat('en-US', {
+    timeZone: 'America/Toronto',
+    weekday: 'short',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+    hour: '2-digit',
+    minute: '2-digit',
+    second: '2-digit',
+    hour12: false,
+  }).formatToParts(new Date(ms));
+
+  const get = (type: string) => parts.find((p) => p.type === type)?.value ?? '0';
+  const rawHour = Number(get('hour'));
+  return {
+    year: Number(get('year')),
+    month: Number(get('month')),
+    day: Number(get('day')),
+    hour: rawHour === 24 ? 0 : rawHour,
+    minute: Number(get('minute')),
+    second: Number(get('second')),
+    weekday: WEEKDAY_INDEX[get('weekday')] ?? 0,
+  };
+}
+
+/**
+ * Returns the UTC timestamp for the next Thursday 00:00 America/Toronto
+ * (Ontario weekly grocery flyer reset), capped at 7 days from nowMs.
+ */
+export function getNextThursdayFlyerResetMs(nowMs = Date.now()): number {
+  const current = getTorontoWallClockParts(nowMs);
+  const daysUntilThu = current.weekday === 4 ? 7 : (4 - current.weekday + 7) % 7;
+
+  // Approximate midnight UTC for target calendar date, then adjust by Toronto offset
+  const targetUtcAsLocal = Date.UTC(
+    current.year,
+    current.month - 1,
+    current.day + daysUntilThu,
+    0,
+    0,
+    0
+  );
+  const offsetAt = (ms: number): number => {
+    const p = getTorontoWallClockParts(ms);
+    return Date.UTC(p.year, p.month - 1, p.day, p.hour, p.minute, p.second) - ms;
+  };
+  let targetMs = targetUtcAsLocal - offsetAt(targetUtcAsLocal);
+  targetMs = targetUtcAsLocal - offsetAt(targetMs);
+
+  const maxMs = nowMs + DEALS_CACHE_TTL_MS;
+  const minMs = nowMs + 5 * 60 * 1000;
+  return Math.min(maxMs, Math.max(minMs, targetMs));
+}
 
 export interface ExactSearchQuotaInfo {
   usedToday: number;
@@ -165,7 +238,7 @@ export function setCachedDealsForPostal(
     }
     map[key] = {
       ...entry,
-      expiresAt: now + DEALS_CACHE_TTL_MS,
+      expiresAt: getNextThursdayFlyerResetMs(now),
     };
     window.localStorage.setItem(DEALS_CACHE_KEY, JSON.stringify(map));
   } catch {
@@ -180,7 +253,18 @@ export const ALL_BANNERS: StoreBanner[] = [
   'Walmart',
   'Giant Tiger',
   'Shoppers Drug Mart',
+  'Sobeys',
+  'Zehrs',
 ];
+
+function createDefaultAcceptedBanners(): Record<StoreBanner, StoreBanner[]> {
+  return Object.fromEntries(
+    ALL_BANNERS.map((banner) => [
+      banner,
+      ALL_BANNERS.filter((other) => other !== banner),
+    ])
+  ) as Record<StoreBanner, StoreBanner[]>;
+}
 
 function getTodayISO(): string {
   const now = new Date();
@@ -292,14 +376,7 @@ export function createDefaultState(): AppState {
     dietaryFilters: [],
     useLeftoversNight: false,
     homeStore: 'No Frills',
-    acceptedBannersByStore: {
-      'No Frills': ['FreshCo', 'Food Basics', 'Walmart', 'Giant Tiger', 'Shoppers Drug Mart'],
-      FreshCo: ['No Frills', 'Food Basics', 'Walmart', 'Giant Tiger', 'Shoppers Drug Mart'],
-      'Food Basics': ['No Frills', 'FreshCo', 'Walmart', 'Giant Tiger', 'Shoppers Drug Mart'],
-      Walmart: ['No Frills', 'FreshCo', 'Food Basics', 'Giant Tiger', 'Shoppers Drug Mart'],
-      'Giant Tiger': ['No Frills', 'FreshCo', 'Food Basics', 'Walmart', 'Shoppers Drug Mart'],
-      'Shoppers Drug Mart': ['No Frills', 'FreshCo', 'Food Basics', 'Walmart', 'Giant Tiger'],
-    },
+    acceptedBannersByStore: createDefaultAcceptedBanners(),
     budgetCap: 60,
     budgetCapActive: false,
     swappedRecipeIds: [],
@@ -419,9 +496,12 @@ export function loadAppState(): AppState {
       typeof parsed.liveDealsLastSynced === 'string'
         ? parsed.liveDealsLastSynced
         : null;
+    const fallbackSyncedMs = fallbackSyncedAt
+      ? new Date(fallbackSyncedAt).getTime()
+      : NaN;
     const fallbackNotExpired =
-      fallbackSyncedAt &&
-      Date.now() - new Date(fallbackSyncedAt).getTime() < DEALS_CACHE_TTL_MS;
+      Number.isFinite(fallbackSyncedMs) &&
+      getNextThursdayFlyerResetMs(fallbackSyncedMs) > Date.now();
 
     return {
       ...defaults,
@@ -430,10 +510,33 @@ export function loadAppState(): AppState {
       cookedLeftovers: Array.isArray(parsed.cookedLeftovers)
         ? parsed.cookedLeftovers
         : defaults.cookedLeftovers,
-      acceptedBannersByStore: {
-        ...defaults.acceptedBannersByStore,
-        ...(parsed.acceptedBannersByStore ?? {}),
-      },
+      acceptedBannersByStore: (() => {
+        const saved = parsed.acceptedBannersByStore ?? ({} as Partial<Record<StoreBanner, StoreBanner[]>>);
+        const missingNewBanners = (['Sobeys', 'Zehrs'] as StoreBanner[]).filter(
+          (b) => !(b in saved)
+        );
+        const merged = { ...defaults.acceptedBannersByStore } as Record<
+          StoreBanner,
+          StoreBanner[]
+        >;
+        for (const banner of ALL_BANNERS) {
+          const savedList = saved[banner];
+          if (Array.isArray(savedList)) {
+            const validList = savedList.filter(
+              (b): b is StoreBanner =>
+                b !== banner && ALL_BANNERS.includes(b as StoreBanner)
+            );
+            const nextList = [...validList];
+            for (const added of missingNewBanners) {
+              if (added !== banner && !nextList.includes(added)) {
+                nextList.push(added);
+              }
+            }
+            merged[banner] = nextList;
+          }
+        }
+        return merged;
+      })(),
       dietaryFilters: sanitizedDietaryFilters,
       swappedRecipeIds: Array.isArray(parsed.swappedRecipeIds) ? parsed.swappedRecipeIds : [],
       shoppingHistory: Array.isArray(parsed.shoppingHistory)

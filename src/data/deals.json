@@ -1898,5 +1898,805 @@
     "regularPrice": 12.49,
     "salePrice": 7.49,
     "validDates": "Thu Dec 10 – Wed Dec 16, 2026"
+  },
+  {
+    "id": "deal-yellow-onions-sb",
+    "stapleId": "yellow-onions",
+    "banner": "Sobeys",
+    "brandName": "Ontario Grown",
+    "exactSizeWeight": "3 lb bag",
+    "regularPrice": 3.65,
+    "salePrice": 1.48,
+    "validDates": "Thu Dec 10 – Wed Dec 16, 2026"
+  },
+  {
+    "id": "deal-yellow-onions-zh",
+    "stapleId": "yellow-onions",
+    "banner": "Zehrs",
+    "brandName": "Ontario Grown",
+    "exactSizeWeight": "3 lb bag",
+    "regularPrice": 3.58,
+    "salePrice": 1.78,
+    "validDates": "Thu Dec 10 – Wed Dec 16, 2026"
+  },
+  {
+    "id": "deal-carrots-sb",
+    "stapleId": "carrots",
+    "banner": "Sobeys",
+    "brandName": "Ontario Grown",
+    "exactSizeWeight": "2 lb bag",
+    "regularPrice": 3.14,
+    "salePrice": 1.61,
+    "validDates": "Thu Dec 10 – Wed Dec 16, 2026"
+  },
+  {
+    "id": "deal-carrots-zh",
+    "stapleId": "carrots",
+    "banner": "Zehrs",
+    "brandName": "Ontario Grown",
+    "exactSizeWeight": "2 lb bag",
+    "regularPrice": 3.08,
+    "salePrice": 1.25,
+    "validDates": "Thu Dec 10 – Wed Dec 16, 2026"
+  },
+  {
+    "id": "deal-celery-zh",
+    "stapleId": "celery",
+    "banner": "Zehrs",
+    "brandName": "Fresh Harvest",
+    "exactSizeWeight": "1 bunch",
+    "regularPrice": 3.57,
+    "salePrice": 1.98,
+    "validDates": "Thu Dec 10 – Wed Dec 16, 2026"
+  },
+  {
+    "id": "deal-green-cabbage-zh",
+    "stapleId": "green-cabbage",
+    "banner": "Zehrs",
+    "brandName": "Ontario Grown",
+    "exactSizeWeight": "1 head",
+    "regularPrice": 4.09,
+    "salePrice": 2.22,
+    "validDates": "Thu Dec 10 – Wed Dec 16, 2026"
+  },
+  {
+    "id": "deal-russet-potatoes-sb",
+    "stapleId": "russet-potatoes",
+    "banner": "Sobeys",
+    "brandName": "Ontario Grown",
+    "exactSizeWeight": "5 lb bag",
+    "regularPrice": 5.24,
+    "salePrice": 2.44,
+    "validDates": "Thu Dec 10 – Wed Dec 16, 2026"
+  },
+  {
+    "id": "deal-russet-potatoes-zh",
+    "stapleId": "russet-potatoes",
+    "banner": "Zehrs",
+    "brandName": "Ontario Grown",
+    "exactSizeWeight": "5 lb bag",
+    "regularPrice": 5.14,
+    "salePrice": 2.34,
+    "validDates": "Thu Dec 10 – Wed Dec 16, 2026"
+  },
+  {
+    "id": "deal-garlic-zh",
+    "stapleId": "garlic",
+    "banner": "Zehrs",
+    "brandName": "Rooster",
+    "exactSizeWeight": "3-pack bulbs",
+    "regularPrice": 1.55,
+    "salePrice": 0.86,
+    "validDates": "Thu Dec 10 – Wed Dec 16, 2026"
+  },
+  {
+    "id": "deal-spinach-sb",
+    "stapleId": "spinach",
+    "banner": "Sobeys",
+    "brandName": "Attitude Fraiche",
+    "exactSizeWeight": "142 g clamshell",
+    "regularPrice": 4.22,
+    "salePrice": 3.04,
+    "validDates": "Thu Dec 10 – Wed Dec 16, 2026"
+  },
+  {
+    "id": "deal-spinach-zh",
+    "stapleId": "spinach",
+    "banner": "Zehrs",
+    "brandName": "Attitude Fraiche",
+    "exactSizeWeight": "142 g clamshell",
+    "regularPrice": 4.14,
+    "salePrice": 2.92,
+    "validDates": "Thu Dec 10 – Wed Dec 16, 2026"
+  },
+  {
+    "id": "deal-bell-peppers-sb",
+    "stapleId": "bell-peppers",
+    "banner": "Sobeys",
+    "brandName": "Ontario Greenhouse",
+    "exactSizeWeight": "3-pack",
+    "regularPrice": 5.22,
+    "salePrice": 3.5,
+    "validDates": "Thu Dec 10 – Wed Dec 16, 2026"
+  },
+  {
+    "id": "deal-bell-peppers-zh",
+    "stapleId": "bell-peppers",
+    "banner": "Zehrs",
+    "brandName": "Ontario Greenhouse",
+    "exactSizeWeight": "3-pack",
+    "regularPrice": 5.12,
+    "salePrice": 3.36,
+    "validDates": "Thu Dec 10 – Wed Dec 16, 2026"
+  },
+  {
+    "id": "deal-lemons-sb",
+    "stapleId": "lemons",
+    "banner": "Sobeys",
+    "brandName": "Sunkist",
+    "exactSizeWeight": "2 lb bag",
+    "regularPrice": 4.22,
+    "salePrice": 2.78,
+    "validDates": "Thu Dec 10 – Wed Dec 16, 2026"
+  },
+  {
+    "id": "deal-extra-firm-tofu-sb",
+    "stapleId": "extra-firm-tofu",
+    "banner": "Sobeys",
+    "brandName": "Sunrise",
+    "exactSizeWeight": "454 g block",
+    "regularPrice": 3.16,
+    "salePrice": 2.31,
+    "validDates": "Thu Dec 10 – Wed Dec 16, 2026"
+  },
+  {
+    "id": "deal-eggs-sb",
+    "stapleId": "eggs",
+    "banner": "Sobeys",
+    "brandName": "Burnbrae Farms",
+    "exactSizeWeight": "1 dozen",
+    "regularPrice": 4.56,
+    "salePrice": 2.96,
+    "validDates": "Thu Dec 10 – Wed Dec 16, 2026"
+  },
+  {
+    "id": "deal-eggs-zh",
+    "stapleId": "eggs",
+    "banner": "Zehrs",
+    "brandName": "Burnbrae Farms",
+    "exactSizeWeight": "1 dozen",
+    "regularPrice": 4.48,
+    "salePrice": 3.49,
+    "validDates": "Thu Dec 10 – Wed Dec 16, 2026"
+  },
+  {
+    "id": "deal-milk-sb",
+    "stapleId": "milk",
+    "banner": "Sobeys",
+    "brandName": "Neilson",
+    "exactSizeWeight": "4 L bags",
+    "regularPrice": 6.67,
+    "salePrice": 6.34,
+    "validDates": "Thu Dec 10 – Wed Dec 16, 2026"
+  },
+  {
+    "id": "deal-milk-zh",
+    "stapleId": "milk",
+    "banner": "Zehrs",
+    "brandName": "Neilson",
+    "exactSizeWeight": "4 L bags",
+    "regularPrice": 6.54,
+    "salePrice": 6.11,
+    "validDates": "Thu Dec 10 – Wed Dec 16, 2026"
+  },
+  {
+    "id": "deal-butter-sb",
+    "stapleId": "butter",
+    "banner": "Sobeys",
+    "brandName": "Lactantia",
+    "exactSizeWeight": "454 g block",
+    "regularPrice": 7.94,
+    "salePrice": 5.4,
+    "validDates": "Thu Dec 10 – Wed Dec 16, 2026"
+  },
+  {
+    "id": "deal-butter-zh",
+    "stapleId": "butter",
+    "banner": "Zehrs",
+    "brandName": "Lactantia",
+    "exactSizeWeight": "454 g block",
+    "regularPrice": 7.79,
+    "salePrice": 5.2,
+    "validDates": "Thu Dec 10 – Wed Dec 16, 2026"
+  },
+  {
+    "id": "deal-cheddar-cheese-sb",
+    "stapleId": "cheddar-cheese",
+    "banner": "Sobeys",
+    "brandName": "Armstrong",
+    "exactSizeWeight": "400 g bar",
+    "regularPrice": 7.36,
+    "salePrice": 4.78,
+    "validDates": "Thu Dec 10 – Wed Dec 16, 2026"
+  },
+  {
+    "id": "deal-cheddar-cheese-zh",
+    "stapleId": "cheddar-cheese",
+    "banner": "Zehrs",
+    "brandName": "Armstrong",
+    "exactSizeWeight": "400 g bar",
+    "regularPrice": 7.22,
+    "salePrice": 3.89,
+    "validDates": "Thu Dec 10 – Wed Dec 16, 2026"
+  },
+  {
+    "id": "deal-plain-yogurt-sb",
+    "stapleId": "plain-yogurt",
+    "banner": "Sobeys",
+    "brandName": "Liberté",
+    "exactSizeWeight": "750 g tub",
+    "regularPrice": 6.88,
+    "salePrice": 5.4,
+    "validDates": "Thu Dec 10 – Wed Dec 16, 2026"
+  },
+  {
+    "id": "deal-plain-yogurt-zh",
+    "stapleId": "plain-yogurt",
+    "banner": "Zehrs",
+    "brandName": "Liberté",
+    "exactSizeWeight": "750 g tub",
+    "regularPrice": 6.75,
+    "salePrice": 5.2,
+    "validDates": "Thu Dec 10 – Wed Dec 16, 2026"
+  },
+  {
+    "id": "deal-sour-cream-sb",
+    "stapleId": "sour-cream",
+    "banner": "Sobeys",
+    "brandName": "Gay Lea",
+    "exactSizeWeight": "500 mL tub",
+    "regularPrice": 3.7,
+    "salePrice": 2.17,
+    "validDates": "Thu Dec 10 – Wed Dec 16, 2026"
+  },
+  {
+    "id": "deal-sour-cream-zh",
+    "stapleId": "sour-cream",
+    "banner": "Zehrs",
+    "brandName": "Gay Lea",
+    "exactSizeWeight": "500 mL tub",
+    "regularPrice": 3.63,
+    "salePrice": 2.58,
+    "validDates": "Thu Dec 10 – Wed Dec 16, 2026"
+  },
+  {
+    "id": "deal-chicken-thighs-sb",
+    "stapleId": "chicken-thighs",
+    "banner": "Sobeys",
+    "brandName": "Maple Leaf",
+    "exactSizeWeight": "900 g pack",
+    "regularPrice": 12.53,
+    "salePrice": 8.35,
+    "validDates": "Thu Dec 10 – Wed Dec 16, 2026"
+  },
+  {
+    "id": "deal-chicken-thighs-zh",
+    "stapleId": "chicken-thighs",
+    "banner": "Zehrs",
+    "brandName": "Maple Leaf",
+    "exactSizeWeight": "900 g pack",
+    "regularPrice": 12.3,
+    "salePrice": 8.05,
+    "validDates": "Thu Dec 10 – Wed Dec 16, 2026"
+  },
+  {
+    "id": "deal-chicken-drumsticks-zh",
+    "stapleId": "chicken-drumsticks",
+    "banner": "Zehrs",
+    "brandName": "No Name",
+    "exactSizeWeight": "1.2 kg family pack",
+    "regularPrice": 9.34,
+    "salePrice": 4.89,
+    "validDates": "Thu Dec 10 – Wed Dec 16, 2026"
+  },
+  {
+    "id": "deal-ground-beef-sb",
+    "stapleId": "ground-beef",
+    "banner": "Sobeys",
+    "brandName": "No Name",
+    "exactSizeWeight": "900 g pack",
+    "regularPrice": 12.1,
+    "salePrice": 8.94,
+    "validDates": "Thu Dec 10 – Wed Dec 16, 2026"
+  },
+  {
+    "id": "deal-ground-beef-zh",
+    "stapleId": "ground-beef",
+    "banner": "Zehrs",
+    "brandName": "No Name",
+    "exactSizeWeight": "900 g pack",
+    "regularPrice": 11.87,
+    "salePrice": 8.62,
+    "validDates": "Thu Dec 10 – Wed Dec 16, 2026"
+  },
+  {
+    "id": "deal-chicken-breasts-sb",
+    "stapleId": "chicken-breasts",
+    "banner": "Sobeys",
+    "brandName": "Maple Leaf",
+    "exactSizeWeight": "800 g pack",
+    "regularPrice": 13.71,
+    "salePrice": 9.5,
+    "validDates": "Thu Dec 10 – Wed Dec 16, 2026"
+  },
+  {
+    "id": "deal-chicken-breasts-zh",
+    "stapleId": "chicken-breasts",
+    "banner": "Zehrs",
+    "brandName": "Maple Leaf",
+    "exactSizeWeight": "800 g pack",
+    "regularPrice": 13.45,
+    "salePrice": 9.17,
+    "validDates": "Thu Dec 10 – Wed Dec 16, 2026"
+  },
+  {
+    "id": "deal-mild-sausages-sb",
+    "stapleId": "mild-sausages",
+    "banner": "Sobeys",
+    "brandName": "Marc Angelo",
+    "exactSizeWeight": "500 g pack",
+    "regularPrice": 6.88,
+    "salePrice": 3.95,
+    "validDates": "Thu Dec 10 – Wed Dec 16, 2026"
+  },
+  {
+    "id": "deal-long-grain-rice-sb",
+    "stapleId": "long-grain-rice",
+    "banner": "Sobeys",
+    "brandName": "Dainty",
+    "exactSizeWeight": "2 kg bag",
+    "regularPrice": 6.29,
+    "salePrice": 4.22,
+    "validDates": "Thu Dec 10 – Wed Dec 16, 2026"
+  },
+  {
+    "id": "deal-long-grain-rice-zh",
+    "stapleId": "long-grain-rice",
+    "banner": "Zehrs",
+    "brandName": "Dainty",
+    "exactSizeWeight": "2 kg bag",
+    "regularPrice": 6.17,
+    "salePrice": 3.42,
+    "validDates": "Thu Dec 10 – Wed Dec 16, 2026"
+  },
+  {
+    "id": "deal-spaghetti-pasta-sb",
+    "stapleId": "spaghetti-pasta",
+    "banner": "Sobeys",
+    "brandName": "Barilla",
+    "exactSizeWeight": "900 g pack",
+    "regularPrice": 3.99,
+    "salePrice": 2.42,
+    "validDates": "Thu Dec 10 – Wed Dec 16, 2026"
+  },
+  {
+    "id": "deal-spaghetti-pasta-zh",
+    "stapleId": "spaghetti-pasta",
+    "banner": "Zehrs",
+    "brandName": "Barilla",
+    "exactSizeWeight": "900 g pack",
+    "regularPrice": 3.92,
+    "salePrice": 2.33,
+    "validDates": "Thu Dec 10 – Wed Dec 16, 2026"
+  },
+  {
+    "id": "deal-black-beans-sb",
+    "stapleId": "black-beans",
+    "banner": "Sobeys",
+    "brandName": "Unico",
+    "exactSizeWeight": "540 mL can",
+    "regularPrice": 2.08,
+    "salePrice": 1.5,
+    "validDates": "Thu Dec 10 – Wed Dec 16, 2026"
+  },
+  {
+    "id": "deal-black-beans-zh",
+    "stapleId": "black-beans",
+    "banner": "Zehrs",
+    "brandName": "Unico",
+    "exactSizeWeight": "540 mL can",
+    "regularPrice": 2.04,
+    "salePrice": 1.44,
+    "validDates": "Thu Dec 10 – Wed Dec 16, 2026"
+  },
+  {
+    "id": "deal-chickpeas-zh",
+    "stapleId": "chickpeas",
+    "banner": "Zehrs",
+    "brandName": "Unico",
+    "exactSizeWeight": "540 mL can",
+    "regularPrice": 2.03,
+    "salePrice": 1.44,
+    "validDates": "Thu Dec 10 – Wed Dec 16, 2026"
+  },
+  {
+    "id": "deal-red-lentils-sb",
+    "stapleId": "red-lentils",
+    "banner": "Sobeys",
+    "brandName": "Cedar",
+    "exactSizeWeight": "900 g bag",
+    "regularPrice": 3.69,
+    "salePrice": 1.97,
+    "validDates": "Thu Dec 10 – Wed Dec 16, 2026"
+  },
+  {
+    "id": "deal-red-lentils-zh",
+    "stapleId": "red-lentils",
+    "banner": "Zehrs",
+    "brandName": "Cedar",
+    "exactSizeWeight": "900 g bag",
+    "regularPrice": 3.62,
+    "salePrice": 1.95,
+    "validDates": "Thu Dec 10 – Wed Dec 16, 2026"
+  },
+  {
+    "id": "deal-diced-tomatoes-sb",
+    "stapleId": "diced-tomatoes",
+    "banner": "Sobeys",
+    "brandName": "Unico",
+    "exactSizeWeight": "796 mL can",
+    "regularPrice": 2.61,
+    "salePrice": 1.6,
+    "validDates": "Thu Dec 10 – Wed Dec 16, 2026"
+  },
+  {
+    "id": "deal-diced-tomatoes-zh",
+    "stapleId": "diced-tomatoes",
+    "banner": "Zehrs",
+    "brandName": "Unico",
+    "exactSizeWeight": "796 mL can",
+    "regularPrice": 2.56,
+    "salePrice": 1.53,
+    "validDates": "Thu Dec 10 – Wed Dec 16, 2026"
+  },
+  {
+    "id": "deal-vegetable-broth-sb",
+    "stapleId": "vegetable-broth",
+    "banner": "Sobeys",
+    "brandName": "Campbell's",
+    "exactSizeWeight": "900 mL carton",
+    "regularPrice": 3.14,
+    "salePrice": 2.09,
+    "validDates": "Thu Dec 10 – Wed Dec 16, 2026"
+  },
+  {
+    "id": "deal-vegetable-broth-zh",
+    "stapleId": "vegetable-broth",
+    "banner": "Zehrs",
+    "brandName": "Campbell's",
+    "exactSizeWeight": "900 mL carton",
+    "regularPrice": 3.08,
+    "salePrice": 2.01,
+    "validDates": "Thu Dec 10 – Wed Dec 16, 2026"
+  },
+  {
+    "id": "deal-flour-tortillas-sb",
+    "stapleId": "flour-tortillas",
+    "banner": "Sobeys",
+    "brandName": "Old El Paso",
+    "exactSizeWeight": "610 g (10-pack)",
+    "regularPrice": 4.75,
+    "salePrice": 3.49,
+    "validDates": "Thu Dec 10 – Wed Dec 16, 2026"
+  },
+  {
+    "id": "deal-flour-tortillas-zh",
+    "stapleId": "flour-tortillas",
+    "banner": "Zehrs",
+    "brandName": "Old El Paso",
+    "exactSizeWeight": "610 g (10-pack)",
+    "regularPrice": 4.66,
+    "salePrice": 3.35,
+    "validDates": "Thu Dec 10 – Wed Dec 16, 2026"
+  },
+  {
+    "id": "deal-tortilla-chips-sb",
+    "stapleId": "tortilla-chips",
+    "banner": "Sobeys",
+    "brandName": "Tostitos",
+    "exactSizeWeight": "275 g bag",
+    "regularPrice": 5.09,
+    "salePrice": 2.76,
+    "validDates": "Thu Dec 10 – Wed Dec 16, 2026"
+  },
+  {
+    "id": "deal-frozen-peas-sb",
+    "stapleId": "frozen-peas",
+    "banner": "Sobeys",
+    "brandName": "Green Giant",
+    "exactSizeWeight": "750 g bag",
+    "regularPrice": 3.99,
+    "salePrice": 2.45,
+    "validDates": "Thu Dec 10 – Wed Dec 16, 2026"
+  },
+  {
+    "id": "deal-frozen-peas-zh",
+    "stapleId": "frozen-peas",
+    "banner": "Zehrs",
+    "brandName": "Green Giant",
+    "exactSizeWeight": "750 g bag",
+    "regularPrice": 3.91,
+    "salePrice": 2.35,
+    "validDates": "Thu Dec 10 – Wed Dec 16, 2026"
+  },
+  {
+    "id": "deal-frozen-mixed-veg-sb",
+    "stapleId": "frozen-mixed-veg",
+    "banner": "Sobeys",
+    "brandName": "Green Giant",
+    "exactSizeWeight": "750 g bag",
+    "regularPrice": 3.96,
+    "salePrice": 2.45,
+    "validDates": "Thu Dec 10 – Wed Dec 16, 2026"
+  },
+  {
+    "id": "deal-frozen-mixed-veg-zh",
+    "stapleId": "frozen-mixed-veg",
+    "banner": "Zehrs",
+    "brandName": "Green Giant",
+    "exactSizeWeight": "750 g bag",
+    "regularPrice": 3.89,
+    "salePrice": 2.35,
+    "validDates": "Thu Dec 10 – Wed Dec 16, 2026"
+  },
+  {
+    "id": "deal-frozen-corn-zh",
+    "stapleId": "frozen-corn",
+    "banner": "Zehrs",
+    "brandName": "No Name",
+    "exactSizeWeight": "750 g bag",
+    "regularPrice": 3.41,
+    "salePrice": 1.93,
+    "validDates": "Thu Dec 10 – Wed Dec 16, 2026"
+  },
+  {
+    "id": "deal-frozen-broccoli-sb",
+    "stapleId": "frozen-broccoli",
+    "banner": "Sobeys",
+    "brandName": "Green Giant",
+    "exactSizeWeight": "500 g bag",
+    "regularPrice": 3.7,
+    "salePrice": 2.45,
+    "validDates": "Thu Dec 10 – Wed Dec 16, 2026"
+  },
+  {
+    "id": "deal-toilet-paper-sb",
+    "stapleId": "toilet-paper",
+    "banner": "Sobeys",
+    "brandName": "Royale",
+    "exactSizeWeight": "12-roll pack",
+    "regularPrice": 13.82,
+    "salePrice": 6.41,
+    "validDates": "Thu Dec 10 – Wed Dec 16, 2026"
+  },
+  {
+    "id": "deal-toilet-paper-zh",
+    "stapleId": "toilet-paper",
+    "banner": "Zehrs",
+    "brandName": "Royale",
+    "exactSizeWeight": "12-roll pack",
+    "regularPrice": 13.56,
+    "salePrice": 7.46,
+    "validDates": "Thu Dec 10 – Wed Dec 16, 2026"
+  },
+  {
+    "id": "deal-paper-towels-sb",
+    "stapleId": "paper-towels",
+    "banner": "Sobeys",
+    "brandName": "SpongeTowels",
+    "exactSizeWeight": "6-roll pack",
+    "regularPrice": 11.75,
+    "salePrice": 6.91,
+    "validDates": "Thu Dec 10 – Wed Dec 16, 2026"
+  },
+  {
+    "id": "deal-paper-towels-zh",
+    "stapleId": "paper-towels",
+    "banner": "Zehrs",
+    "brandName": "SpongeTowels",
+    "exactSizeWeight": "6-roll pack",
+    "regularPrice": 11.53,
+    "salePrice": 6.66,
+    "validDates": "Thu Dec 10 – Wed Dec 16, 2026"
+  },
+  {
+    "id": "deal-facial-tissue-zh",
+    "stapleId": "facial-tissue",
+    "banner": "Zehrs",
+    "brandName": "Scotties",
+    "exactSizeWeight": "6-box bundle",
+    "regularPrice": 9.99,
+    "salePrice": 4.89,
+    "validDates": "Thu Dec 10 – Wed Dec 16, 2026"
+  },
+  {
+    "id": "deal-toothpaste-sb",
+    "stapleId": "toothpaste",
+    "banner": "Sobeys",
+    "brandName": "Colgate",
+    "exactSizeWeight": "120 mL tube",
+    "regularPrice": 3.77,
+    "salePrice": 1.62,
+    "validDates": "Thu Dec 10 – Wed Dec 16, 2026"
+  },
+  {
+    "id": "deal-toothpaste-zh",
+    "stapleId": "toothpaste",
+    "banner": "Zehrs",
+    "brandName": "Colgate",
+    "exactSizeWeight": "120 mL tube",
+    "regularPrice": 3.7,
+    "salePrice": 1.55,
+    "validDates": "Thu Dec 10 – Wed Dec 16, 2026"
+  },
+  {
+    "id": "deal-shampoo-sb",
+    "stapleId": "shampoo",
+    "banner": "Sobeys",
+    "brandName": "Dove",
+    "exactSizeWeight": "400 mL bottle",
+    "regularPrice": 7.05,
+    "salePrice": 4.78,
+    "validDates": "Thu Dec 10 – Wed Dec 16, 2026"
+  },
+  {
+    "id": "deal-dish-soap-sb",
+    "stapleId": "dish-soap",
+    "banner": "Sobeys",
+    "brandName": "Dawn",
+    "exactSizeWeight": "740 mL bottle",
+    "regularPrice": 4.56,
+    "salePrice": 2.78,
+    "validDates": "Thu Dec 10 – Wed Dec 16, 2026"
+  },
+  {
+    "id": "deal-dish-soap-zh",
+    "stapleId": "dish-soap",
+    "banner": "Zehrs",
+    "brandName": "Dawn",
+    "exactSizeWeight": "740 mL bottle",
+    "regularPrice": 4.48,
+    "salePrice": 2.67,
+    "validDates": "Thu Dec 10 – Wed Dec 16, 2026"
+  },
+  {
+    "id": "deal-laundry-detergent-sb",
+    "stapleId": "laundry-detergent",
+    "banner": "Sobeys",
+    "brandName": "Tide",
+    "exactSizeWeight": "2.7 L jug",
+    "regularPrice": 18.09,
+    "salePrice": 10.68,
+    "validDates": "Thu Dec 10 – Wed Dec 16, 2026"
+  },
+  {
+    "id": "deal-laundry-detergent-zh",
+    "stapleId": "laundry-detergent",
+    "banner": "Zehrs",
+    "brandName": "Tide",
+    "exactSizeWeight": "2.7 L jug",
+    "regularPrice": 17.75,
+    "salePrice": 10.31,
+    "validDates": "Thu Dec 10 – Wed Dec 16, 2026"
+  },
+  {
+    "id": "deal-dishwasher-tabs-sb",
+    "stapleId": "dishwasher-tabs",
+    "banner": "Sobeys",
+    "brandName": "Cascade",
+    "exactSizeWeight": "32-count tub",
+    "regularPrice": 14.82,
+    "salePrice": 9.5,
+    "validDates": "Thu Dec 10 – Wed Dec 16, 2026"
+  },
+  {
+    "id": "deal-dishwasher-tabs-zh",
+    "stapleId": "dishwasher-tabs",
+    "banner": "Zehrs",
+    "brandName": "Cascade",
+    "exactSizeWeight": "32-count tub",
+    "regularPrice": 14.54,
+    "salePrice": 9.17,
+    "validDates": "Thu Dec 10 – Wed Dec 16, 2026"
+  },
+  {
+    "id": "deal-all-purpose-cleaner-sb",
+    "stapleId": "all-purpose-cleaner",
+    "banner": "Sobeys",
+    "brandName": "Lysol",
+    "exactSizeWeight": "946 mL spray",
+    "regularPrice": 5.82,
+    "salePrice": 3.24,
+    "validDates": "Thu Dec 10 – Wed Dec 16, 2026"
+  },
+  {
+    "id": "deal-disinfecting-wipes-sb",
+    "stapleId": "disinfecting-wipes",
+    "banner": "Sobeys",
+    "brandName": "Lysol",
+    "exactSizeWeight": "75-count canister",
+    "regularPrice": 7.14,
+    "salePrice": 4.81,
+    "validDates": "Thu Dec 10 – Wed Dec 16, 2026"
+  },
+  {
+    "id": "deal-disinfecting-wipes-zh",
+    "stapleId": "disinfecting-wipes",
+    "banner": "Zehrs",
+    "brandName": "Lysol",
+    "exactSizeWeight": "75-count canister",
+    "regularPrice": 7.01,
+    "salePrice": 4.63,
+    "validDates": "Thu Dec 10 – Wed Dec 16, 2026"
+  },
+  {
+    "id": "deal-garbage-bags-sb",
+    "stapleId": "garbage-bags",
+    "banner": "Sobeys",
+    "brandName": "Glad",
+    "exactSizeWeight": "40-count box",
+    "regularPrice": 12.12,
+    "salePrice": 8.22,
+    "validDates": "Thu Dec 10 – Wed Dec 16, 2026"
+  },
+  {
+    "id": "deal-garbage-bags-zh",
+    "stapleId": "garbage-bags",
+    "banner": "Zehrs",
+    "brandName": "Glad",
+    "exactSizeWeight": "40-count box",
+    "regularPrice": 11.89,
+    "salePrice": 6.74,
+    "validDates": "Thu Dec 10 – Wed Dec 16, 2026"
+  },
+  {
+    "id": "deal-aluminum-foil-zh",
+    "stapleId": "aluminum-foil",
+    "banner": "Zehrs",
+    "brandName": "Alcan",
+    "exactSizeWeight": "37.5 sq ft roll",
+    "regularPrice": 5.71,
+    "salePrice": 3.81,
+    "validDates": "Thu Dec 10 – Wed Dec 16, 2026"
+  },
+  {
+    "id": "deal-dry-pet-food-sb",
+    "stapleId": "dry-pet-food",
+    "banner": "Sobeys",
+    "brandName": "Purina",
+    "exactSizeWeight": "3.5 kg bag",
+    "regularPrice": 20.12,
+    "salePrice": 14.81,
+    "validDates": "Thu Dec 10 – Wed Dec 16, 2026"
+  },
+  {
+    "id": "deal-dry-pet-food-zh",
+    "stapleId": "dry-pet-food",
+    "banner": "Zehrs",
+    "brandName": "Purina",
+    "exactSizeWeight": "3.5 kg bag",
+    "regularPrice": 19.74,
+    "salePrice": 14.3,
+    "validDates": "Thu Dec 10 – Wed Dec 16, 2026"
+  },
+  {
+    "id": "deal-cat-litter-sb",
+    "stapleId": "cat-litter",
+    "banner": "Sobeys",
+    "brandName": "Arm & Hammer",
+    "exactSizeWeight": "7 kg jug",
+    "regularPrice": 17.12,
+    "salePrice": 13.04,
+    "validDates": "Thu Dec 10 – Wed Dec 16, 2026"
   }
 ]

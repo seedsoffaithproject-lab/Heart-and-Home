@@ -124,7 +124,7 @@ export const LiveFlyerSearchCard: React.FC<LiveFlyerSearchCardProps> = ({
             <span className="font-semibold text-[#262522]">N2H 5A5</span> or Ottawa{' '}
             <span className="font-semibold text-[#262522]">K1P 1J1</span>) and tap{' '}
             <span className="font-semibold text-[#262522]">{actionLabel}</span> for
-            exact local flyer prices across your deals, meal plan, and shopping list (cached 24h free).
+            exact local flyer prices across your deals, meal plan, and shopping list (saved until Thursday's flyer reset).
           </p>
         </div>
 
@@ -217,7 +217,7 @@ export const LiveFlyerSearchCard: React.FC<LiveFlyerSearchCardProps> = ({
               )}
               {state.liveSearchCity ? ` · ${state.liveSearchCity}` : ''}
               {state.liveSearchWeekLabel ? ` · ${state.liveSearchWeekLabel}` : ''}
-              {' '}· Saved 24h locally (reopening or switching tabs uses 0 searches).
+              {' '}· Saved until Thursday&apos;s flyer reset (reopening or switching tabs uses 0 searches).
             </p>
             {state.liveDealsLastSynced && (
               <span className="text-[11px] text-[#5B574F] tabular-nums">

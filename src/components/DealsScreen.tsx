@@ -86,6 +86,16 @@ const getOfficialFlyerLinks = (
     subtitle: 'Official weekly offers & flyers',
     url: STORE_FLYER_URLS['Shoppers Drug Mart'],
   },
+  {
+    label: 'Sobeys Flyer',
+    subtitle: 'Official weekly flyer & deals',
+    url: STORE_FLYER_URLS.Sobeys,
+  },
+  {
+    label: 'Zehrs Flyer',
+    subtitle: 'Official weekly print flyer',
+    url: STORE_FLYER_URLS.Zehrs,
+  },
 ];
 
 type CompareFilter = 'basket' | 'household' | 'all';
@@ -218,8 +228,8 @@ export const DealsScreen: React.FC<DealsScreenProps> = ({
         </div>
 
         <div className="mt-3">
-          <p className="text-xs font-medium text-[#5B574F]">Home store (6 Ontario retailers)</p>
-          <div className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-3">
+          <p className="text-xs font-medium text-[#5B574F]">Home store (8 Ontario retailers)</p>
+          <div className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-4">
             {ALL_BANNERS.map((banner) => {
               const active = state.homeStore === banner;
               return (
@@ -284,10 +294,10 @@ export const DealsScreen: React.FC<DealsScreenProps> = ({
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <h2 className="font-display text-lg font-semibold text-[#262522]">
-              Compare Stores Across 6 Retailers
+              Compare Stores Across 8 Retailers
             </h2>
             <p className="text-xs text-[#5B574F]">
-              Cheapest banner &amp; price across Walmart, No Frills, FreshCo, Food Basics, Giant Tiger, and Shoppers Drug Mart.
+              Cheapest banner &amp; price across Walmart, No Frills, FreshCo, Food Basics, Giant Tiger, Shoppers Drug Mart, Sobeys, and Zehrs.
             </p>
           </div>
 
@@ -468,7 +478,7 @@ export const DealsScreen: React.FC<DealsScreenProps> = ({
           </button>
         </div>
 
-        <div className="mt-4 grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="mt-4 grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
           {getOfficialFlyerLinks(state.postalCode).map((link) => (
             <a
               key={link.label}

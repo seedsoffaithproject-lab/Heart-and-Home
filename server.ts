@@ -15,7 +15,9 @@ type StoreBanner =
   | 'Food Basics'
   | 'Walmart'
   | 'Giant Tiger'
-  | 'Shoppers Drug Mart';
+  | 'Shoppers Drug Mart'
+  | 'Sobeys'
+  | 'Zehrs';
 
 interface StapleRecord {
   id: string;
@@ -84,8 +86,76 @@ interface GeminiLiveSearchCacheEntry {
 }
 
 const PORT = 3000;
-const CACHE_TTL_MS = 24 * 60 * 60 * 1000;
+const CACHE_TTL_MS = 7 * 24 * 60 * 60 * 1000;
 const UPSTREAM_SEARCH_BASE = 'https://backflipp.wishabi.com/flipp/items/search';
+
+const WEEKDAY_INDEX: Record<string, number> = {
+  Sun: 0,
+  Mon: 1,
+  Tue: 2,
+  Wed: 3,
+  Thu: 4,
+  Fri: 5,
+  Sat: 6,
+};
+
+function getTorontoWallClockParts(ms: number): {
+  year: number;
+  month: number;
+  day: number;
+  hour: number;
+  minute: number;
+  second: number;
+  weekday: number;
+} {
+  const parts = new Intl.DateTimeFormat('en-US', {
+    timeZone: 'America/Toronto',
+    weekday: 'short',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+    hour: '2-digit',
+    minute: '2-digit',
+    second: '2-digit',
+    hour12: false,
+  }).formatToParts(new Date(ms));
+
+  const get = (type: string) => parts.find((p) => p.type === type)?.value ?? '0';
+  const rawHour = Number(get('hour'));
+  return {
+    year: Number(get('year')),
+    month: Number(get('month')),
+    day: Number(get('day')),
+    hour: rawHour === 24 ? 0 : rawHour,
+    minute: Number(get('minute')),
+    second: Number(get('second')),
+    weekday: WEEKDAY_INDEX[get('weekday')] ?? 0,
+  };
+}
+
+function getNextThursdayFlyerResetMs(nowMs = Date.now()): number {
+  const current = getTorontoWallClockParts(nowMs);
+  const daysUntilThu = current.weekday === 4 ? 7 : (4 - current.weekday + 7) % 7;
+
+  const targetUtcAsLocal = Date.UTC(
+    current.year,
+    current.month - 1,
+    current.day + daysUntilThu,
+    0,
+    0,
+    0
+  );
+  const offsetAt = (ms: number): number => {
+    const p = getTorontoWallClockParts(ms);
+    return Date.UTC(p.year, p.month - 1, p.day, p.hour, p.minute, p.second) - ms;
+  };
+  let targetMs = targetUtcAsLocal - offsetAt(targetUtcAsLocal);
+  targetMs = targetUtcAsLocal - offsetAt(targetMs);
+
+  const maxMs = nowMs + CACHE_TTL_MS;
+  const minMs = nowMs + 5 * 60 * 1000;
+  return Math.min(maxMs, Math.max(minMs, targetMs));
+}
 const ALLOWED_BANNERS = new Set<StoreBanner>([
   'No Frills',
   'FreshCo',
@@ -93,6 +163,8 @@ const ALLOWED_BANNERS = new Set<StoreBanner>([
   'Walmart',
   'Giant Tiger',
   'Shoppers Drug Mart',
+  'Sobeys',
+  'Zehrs',
 ]);
 
 const OFFICIAL_STORE_FLYER_URLS: Record<StoreBanner, string> = {
@@ -102,6 +174,8 @@ const OFFICIAL_STORE_FLYER_URLS: Record<StoreBanner, string> = {
   Walmart: 'https://www.walmart.ca/flyer',
   'Giant Tiger': 'https://www.gianttiger.com/collections/flyers-and-deals',
   'Shoppers Drug Mart': 'https://www.shoppersdrugmart.ca/en/offers-and-flyers',
+  Sobeys: 'https://www.sobeys.com/en/flyer/',
+  Zehrs: 'https://www.zehrs.ca/en/print-flyer',
 };
 
 const EXTENDED_STORE_FLYER_URLS: Record<string, string> = {
@@ -112,6 +186,7 @@ const EXTENDED_STORE_FLYER_URLS: Record<string, string> = {
   'walmart canada': 'https://www.walmart.ca/flyer',
   'giant tiger': 'https://www.gianttiger.com/collections/flyers-and-deals',
   'shoppers drug mart': 'https://www.shoppersdrugmart.ca/en/offers-and-flyers',
+  sobeys: 'https://www.sobeys.com/en/flyer/',
   metro: 'https://www.metro.ca/en/flyer',
   loblaws: 'https://www.loblaws.ca/en/print-flyer',
   zehrs: 'https://www.zehrs.ca/en/print-flyer',
@@ -713,7 +788,7 @@ async function syncDealsForPostalCode(
   const entry: CacheEntry = {
     postalCode,
     syncedAt: new Date().toISOString(),
-    expiresAt: Date.now() + CACHE_TTL_MS,
+    expiresAt: getNextThursdayFlyerResetMs(),
     liveCount: liveByKey.size,
     deals: merged,
   };
@@ -751,6 +826,7 @@ const SUPPORTED_FLIPP_MERCHANTS = new Set<string>([
   'walmart canada',
   'giant tiger',
   'shoppers drug mart',
+  'sobeys',
   'metro',
   'loblaws',
   'zehrs',
@@ -886,7 +962,7 @@ async function fetchExactFlippDealsForPostal(
     cityArea,
     weekLabel: resolvedWeekLabel,
     syncedAt: new Date().toISOString(),
-    expiresAt: Date.now() + CACHE_TTL_MS,
+    expiresAt: getNextThursdayFlyerResetMs(),
     liveCount: liveDeals.length,
     deals: liveDeals,
     sources: [
@@ -1005,9 +1081,16 @@ function resolveStoreMetadata(rawStore: unknown): {
       defaultFlyerUrl: EXTENDED_STORE_FLYER_URLS.metro,
     };
   }
+  if (lower.includes('sobeys')) {
+    return {
+      banner: 'Sobeys',
+      storeDisplayName: 'Sobeys',
+      defaultFlyerUrl: EXTENDED_STORE_FLYER_URLS.sobeys,
+    };
+  }
   if (lower.includes('zehrs')) {
     return {
-      banner: 'No Frills',
+      banner: 'Zehrs',
       storeDisplayName: 'Zehrs',
       defaultFlyerUrl: EXTENDED_STORE_FLYER_URLS.zehrs,
     };
@@ -1174,6 +1257,7 @@ function parseDealsFromMarkdownText(
     'No Frills',
     'Food Basics',
     'FreshCo',
+    'Sobeys',
     'Metro',
     'Loblaws',
     'Zehrs',
@@ -1267,7 +1351,7 @@ async function runGeminiLiveFlyerSearch(
 
   const prompt = `Search Google for CURRENT weekly grocery flyer deals near Canadian postal code ${displayPostal} (${cityArea}) as of ${todayLabel} (flyer week around ${weekLabel}).
 
-Look for real current-week supermarket flyer specials in ${cityArea} at nearby stores such as No Frills, Food Basics, FreshCo, Metro, Loblaws, Zehrs, Real Canadian Superstore, Walmart, Giant Tiger, and Shoppers Drug Mart.
+Look for real current-week supermarket flyer specials in ${cityArea} at nearby stores such as No Frills, Food Basics, FreshCo, Sobeys, Metro, Loblaws, Zehrs, Real Canadian Superstore, Walmart, Giant Tiger, and Shoppers Drug Mart.
 
 Map as many real flyer deals as possible to the exact Heart and Home catalog IDs below:
 ${stapleCatalogText}
@@ -1282,7 +1366,7 @@ Instructions:
     {
       "stapleId": "exact-id-from-catalog-or-empty-if-none",
       "itemName": "Short staple name (e.g. Boneless Chicken Breasts)",
-      "store": "Store name (No Frills | Food Basics | FreshCo | Metro | Loblaws | Zehrs | Walmart | Giant Tiger | Shoppers Drug Mart)",
+      "store": "Store name (No Frills | Food Basics | FreshCo | Sobeys | Metro | Loblaws | Zehrs | Walmart | Giant Tiger | Shoppers Drug Mart)",
       "brandName": "Brand or flyer brand label",
       "exactSizeWeight": "Package weight/size from flyer (e.g. 800 g, 3 lb bag, 454 g)",
       "salePrice": 4.99,
@@ -1296,7 +1380,7 @@ Instructions:
 }
 3. Include 10 to 24 real current-week flyer deals with approximate salePrice numbers in CAD (> 0). Prioritize discounted proteins, fresh produce, dairy, and pantry ingredients used for family dinners. Never invent fake URLs.`;
 
-  const regionalPrompt = `Using regional Ontario grocery market knowledge for Canadian postal code ${displayPostal} (${cityArea}) around ${weekLabel}, estimate realistic current weekly flyer deals at nearby supermarkets in ${cityArea} (such as No Frills, Food Basics, FreshCo, Metro, Loblaws, Zehrs, Real Canadian Superstore, Walmart, Giant Tiger, and Shoppers Drug Mart).
+  const regionalPrompt = `Using regional Ontario grocery market knowledge for Canadian postal code ${displayPostal} (${cityArea}) around ${weekLabel}, estimate realistic current weekly flyer deals at nearby supermarkets in ${cityArea} (such as No Frills, Food Basics, FreshCo, Sobeys, Metro, Loblaws, Zehrs, Real Canadian Superstore, Walmart, Giant Tiger, and Shoppers Drug Mart).
 
 Map as many deals as possible to the exact Heart and Home catalog IDs below:
 ${stapleCatalogText}
@@ -1310,7 +1394,7 @@ Instructions:
     {
       "stapleId": "exact-id-from-catalog-or-empty-if-none",
       "itemName": "Short staple name (e.g. Boneless Chicken Breasts)",
-      "store": "Store name (No Frills | Food Basics | FreshCo | Metro | Loblaws | Zehrs | Walmart | Giant Tiger | Shoppers Drug Mart)",
+      "store": "Store name (No Frills | Food Basics | FreshCo | Sobeys | Metro | Loblaws | Zehrs | Walmart | Giant Tiger | Shoppers Drug Mart)",
       "brandName": "Typical Ontario flyer brand label",
       "exactSizeWeight": "Package weight/size (e.g. 800 g, 3 lb bag, 454 g)",
       "salePrice": 4.99,
@@ -1556,7 +1640,7 @@ Instructions:
     cityArea: resolvedCityArea,
     weekLabel: resolvedWeekLabel,
     syncedAt: new Date().toISOString(),
-    expiresAt: Date.now() + CACHE_TTL_MS,
+    expiresAt: getNextThursdayFlyerResetMs(),
     liveCount: liveDeals.length,
     deals: liveDeals,
     sources,

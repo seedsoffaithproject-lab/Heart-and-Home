@@ -102,7 +102,8 @@ export const PriceMatchDeck: React.FC<PriceMatchDeckProps> = ({
                   Competing Flyer
                 </p>
                 <p className="mt-0.5 font-display text-3xl font-bold text-[#262522]">
-                  {current.priceMatchDeal.banner}
+                  {current.priceMatchDeal.storeDisplayName ??
+                    current.priceMatchDeal.banner}
                 </p>
               </div>
               <span className="rounded-xl bg-[#E6EDE7] px-3 py-1.5 text-xs font-semibold text-[#2F4234]">

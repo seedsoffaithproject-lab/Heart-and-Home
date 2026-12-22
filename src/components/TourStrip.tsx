@@ -43,14 +43,14 @@ const TOUR_STEPS: TourStep[] = [
   {
     tab: 'deals',
     label: '6 of 7 · Deals',
-    title: 'Compare 6 stores & track monthly savings',
-    body: 'Pick your home store across 6 banners, compare deals side-by-side, open official weekly flyers to price-match, and log bought items.',
+    title: 'Compare 8 stores & track monthly savings',
+    body: 'Pick your home store across 8 banners, compare deals side-by-side, open official weekly flyers to price-match, and log bought items.',
   },
   {
     tab: 'flyers',
     label: '7 of 7 · Flyers',
     title: 'Open live Flipp & official store flyers',
-    body: 'Jump straight to live Flipp flyers for your postal code or any of the 6 official Ontario store flyers, and compare offline deals for cashier price matching.',
+    body: 'Jump straight to live Flipp flyers for your postal code or any of the 8 official Ontario store flyers, and compare offline deals for cashier price matching.',
   },
 ];
 
