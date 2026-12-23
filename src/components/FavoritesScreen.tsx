@@ -11,7 +11,7 @@ import {
   Users,
   Utensils,
 } from 'lucide-react';
-import React, { useMemo, useState } from 'react';
+import React, { useMemo, useRef, useState } from 'react';
 import type { AppState, PlannedDinner, Recipe } from '../types';
 import {
   getRecipeNutritionPerServing,
@@ -26,6 +26,7 @@ import {
   fetchRecipeMetadataFromUrl,
   isSafeHttpUrl,
   normalizeHttpUrl,
+  parseRecipeText,
 } from '../utils/recipeImport';
 import { RecipeSheet } from './RecipeSheet';
 
@@ -83,6 +84,9 @@ export const FavoritesScreen: React.FC<FavoritesScreenProps> = ({
   const [linkExtraIngredients, setLinkExtraIngredients] = useState('');
   const [linkStepsText, setLinkStepsText] = useState('');
   const [linkAddToPlan, setLinkAddToPlan] = useState(false);
+  const [showPasteText, setShowPasteText] = useState(false);
+  const [pastedRecipeText, setPastedRecipeText] = useState('');
+  const lastAutoFetchedUrlRef = useRef<string | null>(null);
 
   const isFullUnlocked = state.demoTrialUnlocked && !state.pausedForTightWeek;
   const unlockedDinners = isFullUnlocked ? dinners : dinners.slice(0, 2);
@@ -136,11 +140,14 @@ export const FavoritesScreen: React.FC<FavoritesScreenProps> = ({
     });
   }, [favoriteRecipes, filterMode, searchQuery, allStaplesMap]);
 
-  const handleFetchLink = async () => {
-    setLinkFeedback(null);
+  const handleFetchLink = async (overrideUrl?: string) => {
+    const targetUrl = (overrideUrl ?? linkUrlInput).trim();
+    if (!targetUrl) return;
+    setLinkFeedback('Reading recipe details automatically...');
     setLinkImporting(true);
+    lastAutoFetchedUrlRef.current = targetUrl;
     try {
-      const draft = await fetchRecipeMetadataFromUrl(linkUrlInput);
+      const draft = await fetchRecipeMetadataFromUrl(targetUrl);
       setLinkUrlInput(draft.sourceUrl);
       if (draft.title) setLinkTitle(draft.title);
       setLinkPrep(String(draft.prepMinutes));
@@ -148,9 +155,13 @@ export const FavoritesScreen: React.FC<FavoritesScreenProps> = ({
       setLinkMatchedStaples(draft.matchedStapleIds);
       setLinkExtraIngredients(draft.extraIngredients.join(', '));
       setLinkStepsText(draft.steps.join('\n'));
+      const totalIngs =
+        draft.matchedStapleIds.length + draft.extraIngredients.length;
       setLinkFeedback(
         draft.warning ??
-          `Imported "${draft.title}" — review below and tap Save to Favorites.`
+          `Imported "${draft.title}" (${totalIngs} ingredient${
+            totalIngs === 1 ? '' : 's'
+          }${draft.steps.length > 0 ? `, ${draft.steps.length} steps` : ''}) — review below and tap Save to Favorites.`
       );
     } catch (err) {
       setLinkFeedback(
@@ -161,6 +172,43 @@ export const FavoritesScreen: React.FC<FavoritesScreenProps> = ({
     } finally {
       setLinkImporting(false);
     }
+  };
+
+  const handleLinkUrlPaste = (e: React.ClipboardEvent<HTMLInputElement>) => {
+    const pasted = e.clipboardData.getData('text').trim();
+    if (!pasted) return;
+    if (/^https?:\/\//i.test(pasted) || /^[a-z0-9-]+\.[a-z]{2,}\//i.test(pasted)) {
+      const normalized = normalizeHttpUrl(pasted);
+      if (normalized && normalized !== lastAutoFetchedUrlRef.current) {
+        window.setTimeout(() => {
+          void handleFetchLink(normalized);
+        }, 0);
+      }
+    }
+  };
+
+  const handleParsePastedText = () => {
+    if (!pastedRecipeText.trim()) return;
+    const draft = parseRecipeText(
+      pastedRecipeText,
+      normalizeHttpUrl(linkUrlInput) ?? ''
+    );
+    if (draft.title) setLinkTitle(draft.title);
+    setLinkPrep(String(draft.prepMinutes));
+    setLinkServings(String(draft.servings));
+    setLinkMatchedStaples(draft.matchedStapleIds);
+    setLinkExtraIngredients(draft.extraIngredients.join(', '));
+    setLinkStepsText(draft.steps.join('\n'));
+    const totalIngs =
+      draft.matchedStapleIds.length + draft.extraIngredients.length;
+    setLinkFeedback(
+      draft.warning ??
+        `Filled "${draft.title}" from pasted text (${totalIngs} ingredient${
+          totalIngs === 1 ? '' : 's'
+        }${draft.steps.length > 0 ? `, ${draft.steps.length} steps` : ''}).`
+    );
+    setPastedRecipeText('');
+    setShowPasteText(false);
   };
 
   const handleSaveLink = (e: React.FormEvent) => {
@@ -207,6 +255,9 @@ export const FavoritesScreen: React.FC<FavoritesScreenProps> = ({
     setLinkExtraIngredients('');
     setLinkStepsText('');
     setLinkFeedback(null);
+    setPastedRecipeText('');
+    setShowPasteText(false);
+    lastAutoFetchedUrlRef.current = null;
     setShowLinkForm(false);
   };
 
@@ -273,7 +324,8 @@ export const FavoritesScreen: React.FC<FavoritesScreenProps> = ({
                 type="url"
                 value={linkUrlInput}
                 onChange={(e) => setLinkUrlInput(e.target.value)}
-                placeholder="https://www.budgetbytes.com/..."
+                onPaste={handleLinkUrlPaste}
+                placeholder="Paste a recipe link — details fill automatically"
                 aria-label="Favorite recipe URL"
                 className="min-h-[42px] flex-1 rounded-xl border border-[#E6DFD3] bg-[#FFFFFF] px-3 text-sm text-[#262522] placeholder:text-[#5B574F] focus:border-[#5E7563] focus:outline-none"
               />
@@ -295,6 +347,45 @@ export const FavoritesScreen: React.FC<FavoritesScreenProps> = ({
               <p className="rounded-xl border border-[#E6DFD3] bg-[#FFFFFF] px-3 py-2 text-xs text-[#5B574F]">
                 {linkFeedback}
               </p>
+            )}
+
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <button
+                type="button"
+                onClick={() => setShowPasteText((prev) => !prev)}
+                aria-expanded={showPasteText}
+                className="text-xs font-semibold text-[#5E7563] underline-offset-2 hover:underline"
+              >
+                {showPasteText
+                  ? 'Hide recipe text box'
+                  : 'Paste recipe text instead'}
+              </button>
+              <span className="text-[11px] text-[#5B574F]">
+                Helpful for paywalled or blocked sites
+              </span>
+            </div>
+
+            {showPasteText && (
+              <div className="space-y-2 rounded-xl border border-[#E6DFD3] bg-[#FFFFFF] p-3">
+                <textarea
+                  rows={5}
+                  value={pastedRecipeText}
+                  onChange={(e) => setPastedRecipeText(e.target.value)}
+                  placeholder="Copy and paste the recipe's title, ingredients, and steps from the webpage here..."
+                  aria-label="Paste recipe text to auto-fill"
+                  className="min-h-[120px] w-full resize-y rounded-xl border border-[#E6DFD3] bg-[#FAF7F2] px-3 py-2 text-sm leading-relaxed text-[#262522] placeholder:text-[#5B574F] focus:border-[#5E7563] focus:bg-[#FFFFFF] focus:outline-none"
+                />
+                <div className="flex justify-end">
+                  <button
+                    type="button"
+                    onClick={handleParsePastedText}
+                    disabled={!pastedRecipeText.trim()}
+                    className="min-h-[38px] rounded-xl bg-[#5E7563] px-3.5 text-xs font-semibold text-white transition-colors hover:bg-[#4B5F50] disabled:opacity-45"
+                  >
+                    Fill from pasted text
+                  </button>
+                </div>
+              </div>
             )}
 
             <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-12">
@@ -352,22 +443,22 @@ export const FavoritesScreen: React.FC<FavoritesScreenProps> = ({
               </p>
             )}
 
-            <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+            <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 sm:items-start">
               <input
                 type="text"
                 value={linkExtraIngredients}
                 onChange={(e) => setLinkExtraIngredients(e.target.value)}
                 placeholder="Ingredients / notes (comma-separated, optional)"
                 aria-label="Extra ingredients"
-                className="min-h-[42px] rounded-xl border border-[#E6DFD3] bg-[#FFFFFF] px-3 text-sm text-[#262522] placeholder:text-[#5B574F] focus:border-[#5E7563] focus:outline-none"
+                className="min-h-[42px] w-full rounded-xl border border-[#E6DFD3] bg-[#FFFFFF] px-3 text-sm text-[#262522] placeholder:text-[#5B574F] focus:border-[#5E7563] focus:outline-none"
               />
               <textarea
-                rows={2}
+                rows={3}
                 value={linkStepsText}
                 onChange={(e) => setLinkStepsText(e.target.value)}
                 placeholder="Steps or personal tweaks (optional)"
                 aria-label="Cooking steps"
-                className="rounded-xl border border-[#E6DFD3] bg-[#FFFFFF] px-3 py-2 text-sm text-[#262522] placeholder:text-[#5B574F] focus:border-[#5E7563] focus:outline-none"
+                className="min-h-[88px] w-full resize-y rounded-xl border border-[#E6DFD3] bg-[#FFFFFF] px-3 py-2.5 text-sm leading-relaxed text-[#262522] placeholder:text-[#5B574F] focus:border-[#5E7563] focus:outline-none"
               />
             </div>
 
