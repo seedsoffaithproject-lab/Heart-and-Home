@@ -5,6 +5,7 @@ import {
   ExternalLink,
   Flame,
   Heart,
+  Layers,
   Link2,
   Lock,
   Plus,
@@ -34,6 +35,7 @@ import {
   normalizeHttpUrl,
   parseRecipeText,
 } from '../utils/recipeImport';
+import { BatchPrepCard } from './BatchPrepCard';
 import { KitchenMealBuilder } from './KitchenMealBuilder';
 import { LiveFlyerSearchCard } from './LiveFlyerSearchCard';
 import { RecipeSheet } from './RecipeSheet';
@@ -68,8 +70,17 @@ interface MealPlanScreenProps {
   onAddLeftover: (
     dishName: string,
     portions: 1 | 2 | 3 | 4,
-    madeOn: string
+    madeOn: string,
+    plannedSlotIndex?: number | null
   ) => void;
+  onAssignLeftoverToSlot?: (id: string, slotIndex: number | null) => void;
+  onAddBatchPrep: (
+    name: string,
+    sourceSlotIndex: number,
+    slotIndexes: number[],
+    stapleId?: string
+  ) => void;
+  onRemoveBatchPrep: (id: string) => void;
   onAddMissingIngredients: (stapleIds: string[]) => number;
   onUnlockDemo: () => void;
   onResumeFromPause: () => void;
@@ -122,6 +133,9 @@ export const MealPlanScreen: React.FC<MealPlanScreenProps> = ({
   onRemoveCustomRecipe,
   onToggleFavoriteRecipe,
   onAddLeftover,
+  onAssignLeftoverToSlot,
+  onAddBatchPrep,
+  onRemoveBatchPrep,
   onAddMissingIngredients,
   onUnlockDemo,
   onResumeFromPause,
@@ -1420,30 +1434,101 @@ export const MealPlanScreen: React.FC<MealPlanScreenProps> = ({
                 )}
               </div>
 
-              {/* Leftover-package solver, live flyer match, or budget swap badges */}
-              {(dinner.finishesBadge || dinner.isBudgetSwap || dinner.liveSaleCount > 0) && (
-                <div className="mt-2.5 flex flex-wrap gap-1.5">
-                  {dinner.liveSaleCount > 0 && (
-                    <span className="inline-block rounded-lg bg-[#E6EDE7] px-2.5 py-1 text-xs font-semibold text-[#2F4234]">
-                      {dinner.liveSaleCount}{' '}
-                      {dinner.liveSaleCount === 1
-                        ? 'discounted flyer ingredient'
-                        : 'discounted flyer ingredients'}
-                    </span>
-                  )}
-                  {dinner.finishesBadge && (
-                    <span className="inline-block rounded-lg bg-[#E6EDE7] px-2.5 py-1 text-xs font-semibold text-[#2F4234]">
-                      {dinner.finishesBadge}
-                    </span>
-                  )}
-                  {dinner.isBudgetSwap && (
-                    <span className="inline-block rounded-lg bg-[#E6EDE7] px-2.5 py-1 text-xs font-semibold text-[#2F4234]">
-                      Budget-friendly pick
-                    </span>
-                  )}
+              {/* Leftover-package solver, assigned leftovers, batch-prep, flyer match, or budget swap badges */}
+              {(() => {
+                const slotLeftovers = state.cookedLeftovers.filter(
+                  (l) => l.plannedSlotIndex === dinner.slotIndex
+                );
+                const slotBatches = (state.batchPrepItems ?? []).filter((b) =>
+                  b.slotIndexes.includes(dinner.slotIndex)
+                );
+                if (
+                  !dinner.finishesBadge &&
+                  !dinner.isBudgetSwap &&
+                  dinner.liveSaleCount === 0 &&
+                  slotLeftovers.length === 0 &&
+                  slotBatches.length === 0
+                ) {
+                  return null;
+                }
+                return (
+                  <div className="mt-2.5 flex flex-wrap gap-1.5">
+                    {slotLeftovers.map((leftover) => (
+                      <span
+                        key={leftover.id}
+                        className="inline-flex items-center gap-1 rounded-lg bg-[#F3E5CF] px-2.5 py-1 text-xs font-semibold text-[#5C431E]"
+                      >
+                        <UtensilsCrossed className="h-3 w-3 shrink-0" aria-hidden="true" />
+                        <span>
+                          Uses leftover: {leftover.dishName} ({leftover.portions}{' '}
+                          {leftover.portions === 1 ? 'ptn' : 'ptns'})
+                        </span>
+                      </span>
+                    ))}
+                    {slotBatches.map((batch) => {
+                      const isCook = batch.sourceSlotIndex === dinner.slotIndex;
+                      const others = batch.slotIndexes
+                        .filter((s) => s !== dinner.slotIndex)
+                        .map((s) => `D${s + 1}`)
+                        .join(', ');
+                      return (
+                        <span
+                          key={batch.id}
+                          className="inline-flex items-center gap-1 rounded-lg bg-[#E6EDE7] px-2.5 py-1 text-xs font-semibold text-[#2F4234]"
+                        >
+                          <Layers className="h-3 w-3 shrink-0" aria-hidden="true" />
+                          <span>
+                            {isCook
+                              ? `Batch-cook ${batch.name} (for D${dinner.slotIndex + 1} + ${others})`
+                              : `Reuses ${batch.name} (from Dinner ${batch.sourceSlotIndex + 1})`}
+                          </span>
+                        </span>
+                      );
+                    })}
+                    {dinner.liveSaleCount > 0 && (
+                      <span className="inline-block rounded-lg bg-[#E6EDE7] px-2.5 py-1 text-xs font-semibold text-[#2F4234]">
+                        {dinner.liveSaleCount}{' '}
+                        {dinner.liveSaleCount === 1
+                          ? 'discounted flyer ingredient'
+                          : 'discounted flyer ingredients'}
+                      </span>
+                    )}
+                    {dinner.finishesBadge && (
+                      <span className="inline-block rounded-lg bg-[#E6EDE7] px-2.5 py-1 text-xs font-semibold text-[#2F4234]">
+                        {dinner.finishesBadge}
+                      </span>
+                    )}
+                    {dinner.isBudgetSwap && (
+                      <span className="inline-block rounded-lg bg-[#E6EDE7] px-2.5 py-1 text-xs font-semibold text-[#2F4234]">
+                        Budget-friendly pick
+                      </span>
+                    )}
+                  </div>
+                );
+              })()}
+            </button>
+
+            {/* Quick clear row if leftovers were assigned to this dinner */}
+            {onAssignLeftoverToSlot &&
+              state.cookedLeftovers.some(
+                (l) => l.plannedSlotIndex === dinner.slotIndex
+              ) && (
+                <div className="mt-2 flex flex-wrap gap-1.5">
+                  {state.cookedLeftovers
+                    .filter((l) => l.plannedSlotIndex === dinner.slotIndex)
+                    .map((leftover) => (
+                      <button
+                        key={`clear-${leftover.id}`}
+                        type="button"
+                        onClick={() => onAssignLeftoverToSlot(leftover.id, null)}
+                        className="inline-flex min-h-[28px] items-center gap-1 rounded-lg border border-[#E6DFD3] bg-[#FAF7F2] px-2 text-[11px] font-medium text-[#5B574F] hover:bg-[#EFE9DF] hover:text-[#262522]"
+                      >
+                        <X className="h-3 w-3" aria-hidden="true" />
+                        <span>Unassign {leftover.dishName}</span>
+                      </button>
+                    ))}
                 </div>
               )}
-            </button>
 
             <div className="mt-4 flex items-center justify-between gap-2 border-t border-[#EFE9DF] pt-3">
               <div className="flex flex-wrap items-center gap-1.5">
@@ -1547,6 +1632,14 @@ export const MealPlanScreen: React.FC<MealPlanScreenProps> = ({
         </section>
       )}
 
+      {/* Shared Batch-Cooking & Component Reuse Card */}
+      <BatchPrepCard
+        state={state}
+        dinners={unlockedDinners}
+        onAddBatchPrep={onAddBatchPrep}
+        onRemoveBatchPrep={onRemoveBatchPrep}
+      />
+
       {state.useLeftoversNight && (
         <div className="rounded-2xl border border-[#E6DFD3] bg-[#FFFFFF] px-4 py-3.5 text-sm text-[#5B574F]">
           <strong className="font-semibold text-[#262522]">
@@ -1558,7 +1651,23 @@ export const MealPlanScreen: React.FC<MealPlanScreenProps> = ({
 
       <RecipeSheet
         recipe={activeSheetRecipe}
+        slotIndex={selectedDinner ? selectedDinner.slotIndex : null}
+        plannedDinnerCount={unlockedDinners.length}
         finishesBadge={selectedDinner?.finishesBadge}
+        batchNotes={
+          selectedDinner
+            ? (state.batchPrepItems ?? []).filter((b) =>
+                b.slotIndexes.includes(selectedDinner.slotIndex)
+              )
+            : []
+        }
+        assignedLeftovers={
+          selectedDinner
+            ? state.cookedLeftovers.filter(
+                (l) => l.plannedSlotIndex === selectedDinner.slotIndex
+              )
+            : []
+        }
         state={state}
         isFavorite={
           activeSheetRecipe ? favoriteSet.has(activeSheetRecipe.id) : false

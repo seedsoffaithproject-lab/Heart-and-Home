@@ -44,7 +44,8 @@ interface FavoritesScreenProps {
   onAddLeftover: (
     dishName: string,
     portions: 1 | 2 | 3 | 4,
-    madeOn: string
+    madeOn: string,
+    plannedSlotIndex?: number | null
   ) => void;
   onAddMissingIngredients: (stapleIds: string[]) => number;
   onOpenMealPlan: () => void;

@@ -60,8 +60,15 @@ interface FoodScreenProps {
     }
   ) => void;
   onRemoveCustomStaple: (id: string) => void;
-  onAddLeftover: (dishName: string, portions: 1 | 2 | 3 | 4, madeOn: string) => void;
+  plannedDinnerCount?: number;
+  onAddLeftover: (
+    dishName: string,
+    portions: 1 | 2 | 3 | 4,
+    madeOn: string,
+    plannedSlotIndex?: number | null
+  ) => void;
   onUpdateLeftoverPortions: (id: string, portions: 1 | 2 | 3 | 4) => void;
+  onAssignLeftoverToSlot?: (id: string, slotIndex: number | null) => void;
   onRemoveLeftover: (id: string) => void;
   onChangeEatSoonThreshold: (days: 3 | 4) => void;
 }
@@ -79,8 +86,10 @@ export const FoodScreen: React.FC<FoodScreenProps> = ({
   onAddCustomStaple,
   onUpdateCustomStaple,
   onRemoveCustomStaple,
+  plannedDinnerCount = 5,
   onAddLeftover,
   onUpdateLeftoverPortions,
+  onAssignLeftoverToSlot,
   onRemoveLeftover,
   onChangeEatSoonThreshold,
 }) => {
@@ -380,13 +389,43 @@ export const FoodScreen: React.FC<FoodScreenProps> = ({
                           Eat soon
                         </span>
                       )}
+                      {typeof item.plannedSlotIndex === 'number' && (
+                        <span className="inline-flex items-center gap-1 rounded-lg bg-[#E6EDE7] px-2 py-0.5 text-xs font-semibold text-[#2F4234]">
+                          Planned for Dinner {item.plannedSlotIndex + 1}
+                        </span>
+                      )}
                     </div>
                     <p className="mt-0.5 text-xs text-[#5B574F]">
                       {renderLeftoverAge(item)} · Made {item.madeOn}
                     </p>
                   </div>
 
-                  <div className="flex items-center gap-2">
+                  <div className="flex flex-wrap items-center gap-2">
+                    {onAssignLeftoverToSlot && plannedDinnerCount > 0 && (
+                      <select
+                        value={
+                          typeof item.plannedSlotIndex === 'number'
+                            ? String(item.plannedSlotIndex)
+                            : ''
+                        }
+                        onChange={(e) => {
+                          const val = e.target.value;
+                          onAssignLeftoverToSlot(
+                            item.id,
+                            val === '' ? null : Number(val)
+                          );
+                        }}
+                        aria-label={`Assign ${item.dishName} leftover to a dinner`}
+                        className="min-h-[36px] rounded-xl border border-[#E6DFD3] bg-[#FAF7F2] px-2.5 text-xs font-semibold text-[#262522] focus:border-[#5E7563] focus:outline-none"
+                      >
+                        <option value="">Fridge only</option>
+                        {Array.from({ length: plannedDinnerCount }, (_, idx) => (
+                          <option key={idx} value={String(idx)}>
+                            Use on Dinner {idx + 1}
+                          </option>
+                        ))}
+                      </select>
+                    )}
                     <div
                       className="inline-flex items-center rounded-xl border border-[#E6DFD3] bg-[#FAF7F2] p-0.5"
                       role="group"

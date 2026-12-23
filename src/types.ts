@@ -140,6 +140,16 @@ export interface CookedLeftover {
   dishName: string;
   portions: 1 | 2 | 3 | 4;
   madeOn: string; // YYYY-MM-DD
+  plannedSlotIndex?: number | null; // 0-based dinner slot index when assigned to a meal later in the week
+  note?: string;
+}
+
+export interface BatchPrepItem {
+  id: string;
+  name: string;
+  stapleId?: string;
+  sourceSlotIndex: number; // 0-based dinner slot where the batch is cooked
+  slotIndexes: number[]; // all 0-based dinner slots sharing this batch
 }
 
 export interface ShoppingHistoryItem {
@@ -205,6 +215,7 @@ export interface AppState {
   avoidIngredients: string[];
   specialDietaryNotes: string;
   watchlistTargets: Record<string, number>;
+  batchPrepItems: BatchPrepItem[];
 }
 
 export interface PlannedDinner {

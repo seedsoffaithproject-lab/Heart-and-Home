@@ -1,4 +1,4 @@
-import type { AppState, StoreBanner } from '../types';
+import type { AppState, BatchPrepItem, StoreBanner } from '../types';
 import {
   ALL_BANNERS,
   createDefaultState,
@@ -117,7 +117,16 @@ export function parseAndValidateBackup(rawText: string): {
         ? rawState.pantry
         : defaults.pantry,
     cookedLeftovers: Array.isArray(rawState.cookedLeftovers)
-      ? rawState.cookedLeftovers
+      ? rawState.cookedLeftovers.map((item) => ({
+          ...item,
+          plannedSlotIndex:
+            typeof item.plannedSlotIndex === 'number' &&
+            Number.isInteger(item.plannedSlotIndex) &&
+            item.plannedSlotIndex >= 0 &&
+            item.plannedSlotIndex < 10
+              ? item.plannedSlotIndex
+              : null,
+        }))
       : defaults.cookedLeftovers,
     homeStore: safeHomeStore,
     acceptedBannersByStore: mergedAccepted,
@@ -171,6 +180,44 @@ export function parseAndValidateBackup(rawText: string): {
         ? rawState.specialDietaryNotes
         : '',
     watchlistTargets: cleanedWatchlist,
+    batchPrepItems: Array.isArray(rawState.batchPrepItems)
+      ? rawState.batchPrepItems
+          .filter(
+            (item): item is BatchPrepItem =>
+              Boolean(item) &&
+              typeof item.id === 'string' &&
+              typeof item.name === 'string' &&
+              item.name.trim().length > 0 &&
+              Array.isArray(item.slotIndexes)
+          )
+          .map((item) => {
+            const validSlots = Array.from(
+              new Set(
+                item.slotIndexes.filter(
+                  (s): s is number =>
+                    typeof s === 'number' &&
+                    Number.isInteger(s) &&
+                    s >= 0 &&
+                    s < 10
+                )
+              )
+            ).sort((a, b) => a - b);
+            const sourceSlotIndex =
+              typeof item.sourceSlotIndex === 'number' &&
+              validSlots.includes(item.sourceSlotIndex)
+                ? item.sourceSlotIndex
+                : (validSlots[0] ?? 0);
+            return {
+              id: item.id,
+              name: item.name.trim().slice(0, 80),
+              stapleId:
+                typeof item.stapleId === 'string' ? item.stapleId : undefined,
+              sourceSlotIndex,
+              slotIndexes: validSlots,
+            };
+          })
+          .filter((item) => item.slotIndexes.length >= 2)
+      : [],
     monthlySavingsMonth:
       typeof rawState.monthlySavingsMonth === 'string'
         ? rawState.monthlySavingsMonth
@@ -194,8 +241,142 @@ export function parseAndValidateBackup(rawText: string): {
   ];
   const watchCount = Object.keys(cleanedWatchlist).length;
   if (watchCount > 0) parts.push(`${watchCount} watchlist targets`);
+  if (restored.batchPrepItems.length > 0) {
+    parts.push(`${restored.batchPrepItems.length} batch plans`);
+  }
   return {
     state: restored,
     summary: `Restored ${parts.join(', ')}.`,
   };
+}
+
+const SYNC_HASH_PREFIX = '#sync=';
+const MAX_SYNC_ENCODED_LEN = 250_000;
+const MAX_SYNC_JSON_LEN = 1_000_000;
+
+function bytesToBase64Url(bytes: Uint8Array): string {
+  let binary = '';
+  const chunk = 0x8000;
+  for (let i = 0; i < bytes.length; i += chunk) {
+    binary += String.fromCharCode(...bytes.subarray(i, i + chunk));
+  }
+  return btoa(binary).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+
+function base64UrlToBytes(input: string): Uint8Array {
+  const normalized = input.replace(/-/g, '+').replace(/_/g, '/');
+  const padded = normalized + '='.repeat((4 - (normalized.length % 4)) % 4);
+  const binary = atob(padded);
+  const out = new Uint8Array(binary.length);
+  for (let i = 0; i < binary.length; i++) {
+    out[i] = binary.charCodeAt(i);
+  }
+  return out;
+}
+
+function buildCompactSyncPayload(state: AppState): string {
+  const { cachedLiveDeals: _omitCached, liveSearchSources: _omitSources, ...portable } = state;
+  const envelope: HeartAndHomeBackupFile = {
+    app: 'Heart and Home',
+    version: 1,
+    exportedAt: new Date().toISOString(),
+    state: {
+      ...portable,
+      cachedLiveDeals: [],
+      liveSearchSources: [],
+    },
+  };
+  return JSON.stringify(envelope);
+}
+
+export async function createDeviceSyncCode(state: AppState): Promise<string> {
+  const json = buildCompactSyncPayload(state);
+  const rawBytes = new TextEncoder().encode(json);
+
+  if (typeof CompressionStream !== 'undefined') {
+    try {
+      const stream = new Blob([rawBytes])
+        .stream()
+        .pipeThrough(new CompressionStream('gzip'));
+      const compressed = new Uint8Array(await new Response(stream).arrayBuffer());
+      return `gz.${bytesToBase64Url(compressed)}`;
+    } catch {
+      // Fallback to uncompressed UTF-8 base64url
+    }
+  }
+
+  return `js.${bytesToBase64Url(rawBytes)}`;
+}
+
+export async function createDeviceSyncLink(state: AppState): Promise<string> {
+  const code = await createDeviceSyncCode(state);
+  const base = `${window.location.origin}${window.location.pathname}`;
+  return `${base}${SYNC_HASH_PREFIX}${code}`;
+}
+
+export async function parseDeviceSyncInput(rawInput: string): Promise<{
+  state: AppState;
+  summary: string;
+}> {
+  const trimmed = rawInput.trim();
+  if (!trimmed) {
+    throw new Error('Paste a Heart and Home sync link or code first.');
+  }
+
+  // Extract payload after #sync= if a full URL or hash was pasted
+  let code = trimmed;
+  const hashIdx = trimmed.indexOf(SYNC_HASH_PREFIX);
+  if (hashIdx !== -1) {
+    code = trimmed.slice(hashIdx + SYNC_HASH_PREFIX.length).trim();
+  }
+
+  if (code.length > MAX_SYNC_ENCODED_LEN) {
+    throw new Error('That sync code is too large to import safely. Use JSON backup instead.');
+  }
+
+  let jsonText: string;
+  if (code.startsWith('gz.')) {
+    if (typeof DecompressionStream === 'undefined') {
+      throw new Error(
+        'This browser cannot decompress sync links. Use Export/Import Backup (.json) instead.'
+      );
+    }
+    try {
+      const bytes = base64UrlToBytes(code.slice(3));
+      const stream = new Blob([bytes.buffer as ArrayBuffer])
+        .stream()
+        .pipeThrough(new DecompressionStream('gzip'));
+      const decompressed = await new Response(stream).text();
+      if (decompressed.length > MAX_SYNC_JSON_LEN) {
+        throw new Error('Sync data exceeded safe size limit.');
+      }
+      jsonText = decompressed;
+    } catch {
+      throw new Error('Could not read that sync link. Make sure the full link or code was copied.');
+    }
+  } else if (code.startsWith('js.')) {
+    try {
+      const bytes = base64UrlToBytes(code.slice(3));
+      jsonText = new TextDecoder('utf-8').decode(bytes);
+      if (jsonText.length > MAX_SYNC_JSON_LEN) {
+        throw new Error('Sync data exceeded safe size limit.');
+      }
+    } catch {
+      throw new Error('Could not read that sync code. Make sure the full code was copied.');
+    }
+  } else {
+    throw new Error('That does not look like a Heart and Home sync link or code.');
+  }
+
+  return parseAndValidateBackup(jsonText);
+}
+
+export async function readPendingSyncFromLocationHash(): Promise<{
+  state: AppState;
+  summary: string;
+} | null> {
+  if (typeof window === 'undefined') return null;
+  const hash = window.location.hash;
+  if (!hash || !hash.startsWith(SYNC_HASH_PREFIX)) return null;
+  return parseDeviceSyncInput(hash);
 }

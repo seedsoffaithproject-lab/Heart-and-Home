@@ -1,6 +1,7 @@
 import {
   Heart,
   HelpCircle,
+  Link2,
   Newspaper,
   Package,
   ShoppingBag,
@@ -47,6 +48,7 @@ import {
   getRegularPriceEstimate,
   isHouseholdAisle,
 } from './utils/planner';
+import { readPendingSyncFromLocationHash } from './utils/backup';
 import { searchLiveFlyerDeals } from './utils/liveDealsApi';
 import {
   type ExactSearchQuotaInfo,
@@ -89,6 +91,42 @@ export default function App() {
   const [exactQuota, setExactQuota] = useState<ExactSearchQuotaInfo>(() =>
     getExactSearchQuota(state.subscriptionTier)
   );
+  const [pendingSync, setPendingSync] = useState<{
+    state: AppState;
+    summary: string;
+  } | null>(null);
+  const [syncHashError, setSyncHashError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!window.location.hash.startsWith('#sync=')) return;
+    let active = true;
+    void readPendingSyncFromLocationHash()
+      .then((result) => {
+        if (!active || !result) return;
+        setPendingSync(result);
+        window.history.replaceState(
+          null,
+          '',
+          `${window.location.pathname}${window.location.search}`
+        );
+      })
+      .catch((err) => {
+        if (!active) return;
+        setSyncHashError(
+          err instanceof Error
+            ? err.message
+            : 'Could not read that device sync link.'
+        );
+        window.history.replaceState(
+          null,
+          '',
+          `${window.location.pathname}${window.location.search}`
+        );
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
   const isOnline = useOnlineStatus();
 
   useEffect(() => {
@@ -466,7 +504,8 @@ export default function App() {
   const handleAddLeftover = (
     dishName: string,
     portions: 1 | 2 | 3 | 4,
-    madeOn: string
+    madeOn: string,
+    plannedSlotIndex: number | null = null
   ) => {
     setState((prev) => ({
       ...prev,
@@ -476,6 +515,7 @@ export default function App() {
           dishName,
           portions,
           madeOn,
+          plannedSlotIndex,
         },
         ...prev.cookedLeftovers,
       ],
@@ -494,10 +534,59 @@ export default function App() {
     }));
   };
 
+  const handleAssignLeftoverToSlot = (
+    id: string,
+    slotIndex: number | null
+  ) => {
+    setState((prev) => ({
+      ...prev,
+      cookedLeftovers: prev.cookedLeftovers.map((item) =>
+        item.id === id ? { ...item, plannedSlotIndex: slotIndex } : item
+      ),
+    }));
+  };
+
   const handleRemoveLeftover = (id: string) => {
     setState((prev) => ({
       ...prev,
       cookedLeftovers: prev.cookedLeftovers.filter((item) => item.id !== id),
+    }));
+  };
+
+  const handleAddBatchPrep = (
+    name: string,
+    sourceSlotIndex: number,
+    slotIndexes: number[],
+    stapleId?: string
+  ) => {
+    const trimmed = name.trim();
+    if (!trimmed) return;
+    const uniqueSlots = Array.from(new Set([sourceSlotIndex, ...slotIndexes]))
+      .filter((s) => Number.isInteger(s) && s >= 0 && s < 10)
+      .sort((a, b) => a - b);
+    if (uniqueSlots.length < 2) return;
+
+    setState((prev) => ({
+      ...prev,
+      batchPrepItems: [
+        {
+          id: `batch-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+          name: trimmed.slice(0, 80),
+          stapleId,
+          sourceSlotIndex: uniqueSlots.includes(sourceSlotIndex)
+            ? sourceSlotIndex
+            : uniqueSlots[0],
+          slotIndexes: uniqueSlots,
+        },
+        ...(prev.batchPrepItems ?? []),
+      ],
+    }));
+  };
+
+  const handleRemoveBatchPrep = (id: string) => {
+    setState((prev) => ({
+      ...prev,
+      batchPrepItems: (prev.batchPrepItems ?? []).filter((b) => b.id !== id),
     }));
   };
 
@@ -1500,6 +1589,61 @@ export default function App() {
 
       {/* Main Content */}
       <main className="mx-auto max-w-5xl px-4 pb-10 pt-4 sm:px-6 sm:pt-6">
+        {pendingSync && (
+          <section
+            role="alertdialog"
+            aria-label="Incoming device sync link"
+            className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#5E7563]/40 bg-[#E6EDE7] px-4 py-3.5 text-sm text-[#2F4234] shadow-[0_1px_2px_rgba(38,37,34,0.04)]"
+          >
+            <div className="flex items-start gap-2.5">
+              <Link2 className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+              <div>
+                <p className="font-semibold">
+                  Sync link ready from another device
+                </p>
+                <p className="text-xs text-[#2F4234]/90">
+                  {pendingSync.summary} Replace the saved data on this device with this snapshot?
+                </p>
+              </div>
+            </div>
+            <div className="flex shrink-0 items-center gap-2">
+              <button
+                type="button"
+                onClick={() => setPendingSync(null)}
+                className="min-h-[38px] rounded-xl border border-[#5E7563]/30 bg-[#FFFFFF] px-3 text-xs font-semibold text-[#262522] hover:bg-[#FAF7F2]"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  handleRestoreBackup(pendingSync.state);
+                  setPendingSync(null);
+                }}
+                className="min-h-[38px] rounded-xl bg-[#5E7563] px-3.5 text-xs font-semibold text-white hover:bg-[#4B5F50]"
+              >
+                Sync now
+              </button>
+            </div>
+          </section>
+        )}
+
+        {syncHashError && (
+          <div
+            role="alert"
+            className="mb-4 flex items-center justify-between gap-3 rounded-2xl border border-[#E6DFD3] bg-[#F3E5CF] px-4 py-3 text-xs font-medium text-[#5C431E]"
+          >
+            <span>{syncHashError}</span>
+            <button
+              type="button"
+              onClick={() => setSyncHashError(null)}
+              className="rounded-lg bg-[#FFFFFF]/80 px-2.5 py-1 text-xs font-semibold text-[#262522]"
+            >
+              Dismiss
+            </button>
+          </div>
+        )}
+
         <TourStrip
           visible={tourVisible}
           stepIndex={tourStep}
@@ -1522,8 +1666,14 @@ export default function App() {
             onAddCustomStaple={handleAddCustomStaple}
             onUpdateCustomStaple={handleUpdateCustomStaple}
             onRemoveCustomStaple={handleRemoveCustomStaple}
+            plannedDinnerCount={
+              state.demoTrialUnlocked && !state.pausedForTightWeek
+                ? dinners.length
+                : Math.min(2, dinners.length)
+            }
             onAddLeftover={handleAddLeftover}
             onUpdateLeftoverPortions={handleUpdateLeftoverPortions}
+            onAssignLeftoverToSlot={handleAssignLeftoverToSlot}
             onRemoveLeftover={handleRemoveLeftover}
             onChangeEatSoonThreshold={handleChangeEatSoonThreshold}
           />
@@ -1569,6 +1719,9 @@ export default function App() {
             onRemoveCustomRecipe={handleRemoveCustomRecipe}
             onToggleFavoriteRecipe={handleToggleFavoriteRecipe}
             onAddLeftover={handleAddLeftover}
+            onAssignLeftoverToSlot={handleAssignLeftoverToSlot}
+            onAddBatchPrep={handleAddBatchPrep}
+            onRemoveBatchPrep={handleRemoveBatchPrep}
             onAddMissingIngredients={handleAddMissingIngredients}
             onUnlockDemo={handleUnlockDemo}
             onResumeFromPause={handleUnlockDemo}

@@ -1,5 +1,6 @@
 import type {
   AppState,
+  BatchPrepItem,
   Deal,
   GroundedSource,
   LiveSearchMode,
@@ -451,6 +452,7 @@ export function createDefaultState(): AppState {
     avoidIngredients: [],
     specialDietaryNotes: '',
     watchlistTargets: {},
+    batchPrepItems: [],
   };
 }
 
@@ -509,7 +511,16 @@ export function loadAppState(): AppState {
       ...parsed,
       pantry: migratedPantry,
       cookedLeftovers: Array.isArray(parsed.cookedLeftovers)
-        ? parsed.cookedLeftovers
+        ? parsed.cookedLeftovers.map((item) => ({
+            ...item,
+            plannedSlotIndex:
+              typeof item.plannedSlotIndex === 'number' &&
+              Number.isInteger(item.plannedSlotIndex) &&
+              item.plannedSlotIndex >= 0 &&
+              item.plannedSlotIndex < 10
+                ? item.plannedSlotIndex
+                : null,
+          }))
         : defaults.cookedLeftovers,
       acceptedBannersByStore: (() => {
         const saved = parsed.acceptedBannersByStore ?? ({} as Partial<Record<StoreBanner, StoreBanner[]>>);
@@ -635,6 +646,44 @@ export function loadAppState(): AppState {
         }
         return cleaned;
       })(),
+      batchPrepItems: Array.isArray(parsed.batchPrepItems)
+        ? parsed.batchPrepItems
+            .filter(
+              (item): item is BatchPrepItem =>
+                Boolean(item) &&
+                typeof item.id === 'string' &&
+                typeof item.name === 'string' &&
+                item.name.trim().length > 0 &&
+                Array.isArray(item.slotIndexes)
+            )
+            .map((item) => {
+              const validSlots = Array.from(
+                new Set(
+                  item.slotIndexes.filter(
+                    (s): s is number =>
+                      typeof s === 'number' &&
+                      Number.isInteger(s) &&
+                      s >= 0 &&
+                      s < 10
+                  )
+                )
+              ).sort((a, b) => a - b);
+              const sourceSlotIndex =
+                typeof item.sourceSlotIndex === 'number' &&
+                validSlots.includes(item.sourceSlotIndex)
+                  ? item.sourceSlotIndex
+                  : (validSlots[0] ?? 0);
+              return {
+                id: item.id,
+                name: item.name.trim().slice(0, 80),
+                stapleId:
+                  typeof item.stapleId === 'string' ? item.stapleId : undefined,
+                sourceSlotIndex,
+                slotIndexes: validSlots,
+              };
+            })
+            .filter((item) => item.slotIndexes.length >= 2)
+        : [],
       monthlySavingsTotal: sameMonth
         ? typeof parsed.monthlySavingsTotal === 'number'
           ? parsed.monthlySavingsTotal

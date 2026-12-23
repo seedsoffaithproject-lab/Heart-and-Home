@@ -4,6 +4,7 @@ import {
   ExternalLink,
   Flame,
   Heart,
+  Layers,
   ShoppingCart,
   Tag,
   Users,
@@ -11,7 +12,7 @@ import {
   X,
 } from 'lucide-react';
 import React, { useEffect, useState } from 'react';
-import type { AppState, Recipe } from '../types';
+import type { AppState, BatchPrepItem, CookedLeftover, Recipe } from '../types';
 import {
   getRecipeNutritionPerServing,
   getRecipeTimeBreakdown,
@@ -27,7 +28,11 @@ import { getTodayDateInput } from '../utils/storage';
 
 interface RecipeSheetProps {
   recipe: Recipe | null;
+  slotIndex?: number | null;
+  plannedDinnerCount?: number;
   finishesBadge?: string | null;
+  batchNotes?: BatchPrepItem[];
+  assignedLeftovers?: CookedLeftover[];
   state: AppState;
   isFavorite?: boolean;
   initialShowNutrition?: boolean;
@@ -35,7 +40,8 @@ interface RecipeSheetProps {
   onAddLeftover?: (
     dishName: string,
     portions: 1 | 2 | 3 | 4,
-    madeOn: string
+    madeOn: string,
+    plannedSlotIndex?: number | null
   ) => void;
   onAddMissingIngredients?: (stapleIds: string[]) => number;
   onClose: () => void;
@@ -45,7 +51,11 @@ const SERVING_PRESETS = [2, 4, 6] as const;
 
 export const RecipeSheet: React.FC<RecipeSheetProps> = ({
   recipe,
+  slotIndex = null,
+  plannedDinnerCount = 5,
   finishesBadge,
+  batchNotes = [],
+  assignedLeftovers = [],
   state,
   isFavorite = false,
   initialShowNutrition = false,
@@ -59,6 +69,7 @@ export const RecipeSheet: React.FC<RecipeSheetProps> = ({
     recipe?.servings ?? 4
   );
   const [showLeftoverPicker, setShowLeftoverPicker] = useState(false);
+  const [leftoverTargetSlot, setLeftoverTargetSlot] = useState<string>('');
   const [leftoverSavedMsg, setLeftoverSavedMsg] = useState<string | null>(null);
   const [addedMissingMsg, setAddedMissingMsg] = useState<string | null>(null);
 
@@ -66,6 +77,7 @@ export const RecipeSheet: React.FC<RecipeSheetProps> = ({
     setShowNutrition(initialShowNutrition);
     setScaledServings(recipe?.servings ?? 4);
     setShowLeftoverPicker(false);
+    setLeftoverTargetSlot('');
     setLeftoverSavedMsg(null);
     setAddedMissingMsg(null);
   }, [recipe?.id, recipe?.servings, initialShowNutrition]);
@@ -94,10 +106,15 @@ export const RecipeSheet: React.FC<RecipeSheetProps> = ({
 
   const handleSaveLeftover = (portions: 1 | 2 | 3 | 4) => {
     if (!onAddLeftover) return;
-    onAddLeftover(recipe.title, portions, getTodayDateInput());
+    const assignedSlot =
+      leftoverTargetSlot === '' ? null : Number(leftoverTargetSlot);
+    onAddLeftover(recipe.title, portions, getTodayDateInput(), assignedSlot);
     setShowLeftoverPicker(false);
+    setLeftoverTargetSlot('');
     setLeftoverSavedMsg(
-      `Saved ${portions} leftover ${portions === 1 ? 'portion' : 'portions'} to your Food tab.`
+      assignedSlot !== null
+        ? `Saved ${portions} ${portions === 1 ? 'portion' : 'portions'} and assigned to Dinner ${assignedSlot + 1}.`
+        : `Saved ${portions} leftover ${portions === 1 ? 'portion' : 'portions'} to your Food tab.`
     );
   };
 
@@ -248,6 +265,39 @@ export const RecipeSheet: React.FC<RecipeSheetProps> = ({
             </div>
           )}
 
+          {(batchNotes.length > 0 || assignedLeftovers.length > 0) && (
+            <div className="space-y-1.5 rounded-xl border border-[#E6DFD3] bg-[#E6EDE7]/70 px-3.5 py-2.5 text-xs text-[#2F4234]">
+              {assignedLeftovers.map((leftover) => (
+                <p key={leftover.id} className="flex items-center gap-1.5 font-semibold">
+                  <UtensilsCrossed className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                  <span>
+                    Uses leftover: {leftover.dishName} ({leftover.portions}{' '}
+                    {leftover.portions === 1 ? 'portion' : 'portions'})
+                  </span>
+                </p>
+              ))}
+              {batchNotes.map((batch) => {
+                const isCookDay =
+                  typeof slotIndex === 'number' &&
+                  batch.sourceSlotIndex === slotIndex;
+                const otherSlots = batch.slotIndexes
+                  .filter((s) => s !== slotIndex)
+                  .map((s) => `Dinner ${s + 1}`)
+                  .join(', ');
+                return (
+                  <p key={batch.id} className="flex items-center gap-1.5 font-semibold">
+                    <Layers className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                    <span>
+                      {isCookDay
+                        ? `Batch-cook ${batch.name} today — save extra for ${otherSlots}`
+                        : `Reuses ${batch.name} cooked with Dinner ${batch.sourceSlotIndex + 1}`}
+                    </span>
+                  </p>
+                );
+              })}
+            </div>
+          )}
+
           {/* Quick Meal Controls: Serving Scaler + Nutrition + Save Leftovers */}
           <div className="space-y-2.5">
             <div className="flex flex-wrap items-center gap-2">
@@ -332,17 +382,36 @@ export const RecipeSheet: React.FC<RecipeSheetProps> = ({
             )}
 
             {showLeftoverPicker && onAddLeftover && (
-              <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#E6DFD3] bg-[#FAF7F2] px-3.5 py-2.5">
-                <p className="text-xs font-semibold text-[#262522]">
-                  How many portions to save to your Food tab?
-                </p>
-                <div className="flex items-center gap-1.5">
+              <div className="space-y-2.5 rounded-xl border border-[#E6DFD3] bg-[#FAF7F2] px-3.5 py-3">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <p className="text-xs font-semibold text-[#262522]">
+                    Save portions to fridge (and optionally assign to a later dinner):
+                  </p>
+                  {plannedDinnerCount > 1 && (
+                    <select
+                      value={leftoverTargetSlot}
+                      onChange={(e) => setLeftoverTargetSlot(e.target.value)}
+                      aria-label="Assign leftover to a later dinner"
+                      className="min-h-[34px] rounded-lg border border-[#E6DFD3] bg-[#FFFFFF] px-2 text-xs font-semibold text-[#262522] focus:border-[#5E7563] focus:outline-none"
+                    >
+                      <option value="">Fridge shelf only</option>
+                      {Array.from({ length: plannedDinnerCount }, (_, idx) =>
+                        idx === slotIndex ? null : (
+                          <option key={idx} value={String(idx)}>
+                            Use on Dinner {idx + 1}
+                          </option>
+                        )
+                      )}
+                    </select>
+                  )}
+                </div>
+                <div className="flex flex-wrap items-center gap-1.5">
                   {([1, 2, 3, 4] as const).map((p) => (
                     <button
                       key={p}
                       type="button"
                       onClick={() => handleSaveLeftover(p)}
-                      className="min-h-[34px] min-w-[44px] rounded-lg bg-[#5E7563] px-2.5 text-xs font-semibold text-white transition-colors hover:bg-[#4B5F50] tabular-nums"
+                      className="min-h-[34px] min-w-[48px] rounded-lg bg-[#5E7563] px-2.5 text-xs font-semibold text-white transition-colors hover:bg-[#4B5F50] tabular-nums"
                     >
                       {p} {p === 1 ? 'ptn' : 'ptns'}
                     </button>
