@@ -1787,6 +1787,7 @@ export default function App() {
             onSwapMeal={handleSwapMeal}
             onSelectRecipeForSlot={handleSelectRecipeForSlot}
             onSetDinnerServings={handleSetDinnerServings}
+            onToggleHaveIt={handleToggleHaveIt}
             onAddCustomRecipe={handleAddCustomRecipe}
             onRemoveCustomRecipe={handleRemoveCustomRecipe}
             onToggleFavoriteRecipe={handleToggleFavoriteRecipe}

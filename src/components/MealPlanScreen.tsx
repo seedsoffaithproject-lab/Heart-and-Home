@@ -1,5 +1,7 @@
 import {
+  AlertTriangle,
   BookOpen,
+  Check,
   ChevronDown,
   ChevronRight,
   ChevronUp,
@@ -15,6 +17,7 @@ import {
   Repeat2,
   Search,
   ShieldAlert,
+  ShoppingCart,
   Trash2,
   UtensilsCrossed,
   X,
@@ -68,6 +71,7 @@ interface MealPlanScreenProps {
     servings?: 2 | 4 | 6
   ) => void;
   onSetDinnerServings: (slotIndex: number, servings: 2 | 4 | 6) => void;
+  onToggleHaveIt: (stapleId: string) => void;
   onAddCustomRecipe: (
     recipe: Omit<Recipe, 'id' | 'isCustom'>,
     addToSlotIndex: number | null,
@@ -145,6 +149,7 @@ export const MealPlanScreen: React.FC<MealPlanScreenProps> = ({
   onSwapMeal,
   onSelectRecipeForSlot,
   onSetDinnerServings,
+  onToggleHaveIt,
   onAddCustomRecipe,
   onRemoveCustomRecipe,
   onToggleFavoriteRecipe,
@@ -175,6 +180,12 @@ export const MealPlanScreen: React.FC<MealPlanScreenProps> = ({
     'all'
   );
   const [browseTag, setBrowseTag] = useState<string>('All');
+  const [recipeSort, setRecipeSort] = useState<'pantry' | 'ready' | 'az'>(
+    'pantry'
+  );
+  const [expandedMissingIds, setExpandedMissingIds] = useState<Set<string>>(
+    () => new Set()
+  );
   const [targetSlot, setTargetSlot] = useState<number>(0);
   const [assignServings, setAssignServings] = useState<2 | 4 | 6>(4);
   const [assignMultiNight, setAssignMultiNight] = useState(false);
@@ -240,12 +251,95 @@ export const MealPlanScreen: React.FC<MealPlanScreenProps> = ({
     [allRecipes]
   );
 
+  const shoppingListStapleIds = useMemo(
+    () =>
+      new Set(
+        state.shoppingList
+          .map((item) => item.stapleId)
+          .filter((id): id is string => Boolean(id))
+      ),
+    [state.shoppingList]
+  );
+
+  const pantryMatchByRecipeId = useMemo(() => {
+    const map = new Map<
+      string,
+      {
+        haveCount: number;
+        useSoonCount: number;
+        totalTracked: number;
+        matchRatio: number;
+        missingStaples: Array<{ id: string; name: string; inList: boolean }>;
+      }
+    >();
+    for (const r of allRecipes) {
+      let haveCount = 0;
+      let useSoonCount = 0;
+      const missingStaples: Array<{ id: string; name: string; inList: boolean }> =
+        [];
+      const seen = new Set<string>();
+      for (const id of r.stapleIds) {
+        if (seen.has(id)) continue;
+        seen.add(id);
+        const staple = allStaplesMap[id];
+        if (!staple) continue;
+        const entry = state.pantry[id];
+        if (entry?.haveIt) {
+          haveCount += 1;
+          if (entry.useSoon) useSoonCount += 1;
+        } else {
+          missingStaples.push({
+            id,
+            name: staple.name,
+            inList: shoppingListStapleIds.has(id),
+          });
+        }
+      }
+      const totalTracked = haveCount + missingStaples.length;
+      const matchRatio = totalTracked > 0 ? haveCount / totalTracked : 0;
+      map.set(r.id, {
+        haveCount,
+        useSoonCount,
+        totalTracked,
+        matchRatio,
+        missingStaples,
+      });
+    }
+    return map;
+  }, [allRecipes, allStaplesMap, state.pantry, shoppingListStapleIds]);
+
+  const readyNowCount = useMemo(() => {
+    let count = 0;
+    for (const stats of pantryMatchByRecipeId.values()) {
+      if (stats.totalTracked > 0 && stats.missingStaples.length === 0) {
+        count += 1;
+      }
+    }
+    return count;
+  }, [pantryMatchByRecipeId]);
+
+  const recommendedCount = useMemo(() => {
+    let count = 0;
+    for (const stats of pantryMatchByRecipeId.values()) {
+      if (stats.totalTracked > 0 && stats.matchRatio >= 0.5) {
+        count += 1;
+      }
+    }
+    return count;
+  }, [pantryMatchByRecipeId]);
+
   const searchResults = useMemo(() => {
     const q = recipeSearch.trim().toLowerCase();
-    return allRecipes.filter((r) => {
+    const filtered = allRecipes.filter((r) => {
       if (sourceFilter === 'preset' && r.isCustom) return false;
       if (sourceFilter === 'custom' && !r.isCustom) return false;
       if (browseTag !== 'All' && !r.tags.includes(browseTag)) return false;
+      if (recipeSort === 'ready') {
+        const stats = pantryMatchByRecipeId.get(r.id);
+        if (!stats || stats.totalTracked === 0 || stats.missingStaples.length > 0) {
+          return false;
+        }
+      }
       if (!q) return true;
       if (r.title.toLowerCase().includes(q)) return true;
       if (r.tags.some((t) => t.toLowerCase().includes(q))) return true;
@@ -263,7 +357,34 @@ export const MealPlanScreen: React.FC<MealPlanScreenProps> = ({
       }
       return false;
     });
-  }, [allRecipes, allStaplesMap, recipeSearch, sourceFilter, browseTag]);
+
+    if (recipeSort === 'az') {
+      return [...filtered].sort((a, b) => a.title.localeCompare(b.title));
+    }
+
+    return [...filtered].sort((a, b) => {
+      const sa = pantryMatchByRecipeId.get(a.id);
+      const sb = pantryMatchByRecipeId.get(b.id);
+      const ratioDiff = (sb?.matchRatio ?? 0) - (sa?.matchRatio ?? 0);
+      if (Math.abs(ratioDiff) > 0.001) return ratioDiff;
+      const missingDiff =
+        (sa?.missingStaples.length ?? 99) - (sb?.missingStaples.length ?? 99);
+      if (missingDiff !== 0) return missingDiff;
+      const useSoonDiff = (sb?.useSoonCount ?? 0) - (sa?.useSoonCount ?? 0);
+      if (useSoonDiff !== 0) return useSoonDiff;
+      const haveDiff = (sb?.haveCount ?? 0) - (sa?.haveCount ?? 0);
+      if (haveDiff !== 0) return haveDiff;
+      return a.title.localeCompare(b.title);
+    });
+  }, [
+    allRecipes,
+    allStaplesMap,
+    recipeSearch,
+    sourceFilter,
+    browseTag,
+    recipeSort,
+    pantryMatchByRecipeId,
+  ]);
 
   const handleAssignRecipeFromTab = (recipe: Recipe) => {
     const primarySlot = Math.min(targetSlot, availableSlotsCount - 1);
@@ -1095,6 +1216,42 @@ export const MealPlanScreen: React.FC<MealPlanScreenProps> = ({
                 </span>
               </div>
 
+              <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="Recommend recipes from pantry">
+                <span className="mr-0.5 text-[11px] font-semibold text-[#5B574F]">
+                  Sort:
+                </span>
+                {(
+                  [
+                    {
+                      id: 'pantry',
+                      label:
+                        recommendedCount > 0
+                          ? `Pantry match (${recommendedCount})`
+                          : 'Pantry match',
+                    },
+                    { id: 'ready', label: `Ready now (${readyNowCount})` },
+                    { id: 'az', label: 'A–Z' },
+                  ] as const
+                ).map((opt) => {
+                  const active = recipeSort === opt.id;
+                  return (
+                    <button
+                      key={opt.id}
+                      type="button"
+                      aria-pressed={active}
+                      onClick={() => setRecipeSort(opt.id)}
+                      className={`min-h-[30px] rounded-full px-3 text-[11px] font-semibold transition-colors whitespace-nowrap tabular-nums ${
+                        active
+                          ? 'bg-[#2F4234] text-white'
+                          : 'border border-[#E6DFD3] bg-[#FFFFFF] text-[#5B574F] hover:text-[#262522]'
+                      }`}
+                    >
+                      {opt.label}
+                    </button>
+                  );
+                })}
+              </div>
+
               <div className="flex gap-1.5 overflow-x-auto pb-1">
                 {BROWSE_TAG_OPTIONS.map((tag) => {
                   const active = browseTag === tag;
@@ -1119,22 +1276,127 @@ export const MealPlanScreen: React.FC<MealPlanScreenProps> = ({
 
             {searchResults.length === 0 ? (
               <p className="rounded-xl border border-dashed border-[#E6DFD3] bg-[#FAF7F2] px-3 py-4 text-center text-xs text-[#5B574F]">
-                {sourceFilter === 'custom' && customCount === 0
-                  ? 'You have not added any custom recipes yet. Tap "Add custom recipe" or "Paste recipe link" above.'
-                  : 'No recipes matched your search or filter. Try another ingredient or switch filters.'}
+                {recipeSort === 'ready'
+                  ? 'No recipes have 100% of their ingredients in your pantry yet. Switch to "Pantry match" to see recipes missing just 1–2 items.'
+                  : sourceFilter === 'custom' && customCount === 0
+                    ? 'You have not added any custom recipes yet. Tap "Add custom recipe" or "Paste recipe link" above.'
+                    : 'No recipes matched your search or filter. Try another ingredient or switch filters.'}
               </p>
             ) : (
-              <ul className="max-h-96 divide-y divide-[#E6DFD3] overflow-y-auto rounded-xl border border-[#E6DFD3] bg-[#FAF7F2]/60">
+              <ul className="max-h-[28rem] divide-y divide-[#E6DFD3] overflow-y-auto rounded-xl border border-[#E6DFD3] bg-[#FAF7F2]/60">
                 {searchResults.map((recipe) => {
                   const inPlan = plannedIds.has(recipe.id);
                   const allowed = isRecipeAllowedByRestrictions(recipe, state);
+                  const match = pantryMatchByRecipeId.get(recipe.id);
+                  const missingStaples = match?.missingStaples ?? [];
+                  const totalTracked = match?.totalTracked ?? 0;
+                  const haveCount = match?.haveCount ?? 0;
+                  const useSoonCount = match?.useSoonCount ?? 0;
+                  const isReady = totalTracked > 0 && missingStaples.length === 0;
+                  const isMissingExpanded = expandedMissingIds.has(recipe.id);
+                  const visibleMissing = isMissingExpanded
+                    ? missingStaples
+                    : missingStaples.slice(0, 3);
+                  const hiddenMissingCount = Math.max(
+                    0,
+                    missingStaples.length - visibleMissing.length
+                  );
+                  const missingNotOnListIds = missingStaples
+                    .filter((m) => !m.inList)
+                    .map((m) => m.id);
+
                   return (
                     <li
                       key={recipe.id}
-                      className="flex flex-wrap items-center justify-between gap-2 bg-[#FFFFFF] px-3 py-2.5"
+                      className="space-y-2 bg-[#FFFFFF] px-3 py-2.5"
                     >
-                      <div className="min-w-0 flex-1">
-                        <div className="flex flex-wrap items-center gap-1.5">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <div className="min-w-0 flex-1">
+                          <div className="flex flex-wrap items-center gap-1.5">
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setSelectedDinner(null);
+                                setOpenNutritionOnSheet(false);
+                                setPreviewRecipe(recipe);
+                              }}
+                              className="text-left text-sm font-semibold text-[#262522] hover:text-[#5E7563]"
+                            >
+                              {recipe.title}
+                            </button>
+                            <span className="rounded-md bg-[#EFE9DF] px-1.5 py-0.5 text-[10px] font-semibold text-[#5B574F]">
+                              {recipe.isCustom ? 'My Recipe' : 'Preset'}
+                            </span>
+                            {isReady && (
+                              <span className="inline-flex items-center gap-0.5 rounded-md bg-[#E6EDE7] px-1.5 py-0.5 text-[10px] font-semibold text-[#2F4234]">
+                                <Check className="h-2.5 w-2.5" aria-hidden="true" />
+                                <span>Ready from pantry</span>
+                              </span>
+                            )}
+                            {!isReady && totalTracked > 0 && (
+                              <span className="rounded-md bg-[#F3E5CF]/80 px-1.5 py-0.5 text-[10px] font-semibold text-[#5C431E] tabular-nums">
+                                {haveCount}/{totalTracked} in pantry
+                              </span>
+                            )}
+                            {useSoonCount > 0 && (
+                              <span className="rounded-md bg-[#F3E5CF] px-1.5 py-0.5 text-[10px] font-semibold text-[#5C431E] tabular-nums">
+                                Uses {useSoonCount} Use soon
+                              </span>
+                            )}
+                            {isSafeHttpUrl(recipe.sourceUrl) && (
+                              <a
+                                href={recipe.sourceUrl}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="inline-flex items-center gap-0.5 rounded-md bg-[#E6EDE7] px-1.5 py-0.5 text-[10px] font-semibold text-[#2F4234] hover:underline"
+                              >
+                                <span>Link</span>
+                                <ExternalLink className="h-2.5 w-2.5" aria-hidden="true" />
+                              </a>
+                            )}
+                            {inPlan && (
+                              <span className="rounded-md bg-[#E6EDE7] px-1.5 py-0.5 text-[10px] font-semibold text-[#2F4234]">
+                                In this week
+                              </span>
+                            )}
+                            {!allowed && (
+                              <span className="rounded-md bg-[#F3E5CF] px-1.5 py-0.5 text-[10px] font-semibold text-[#5C431E]">
+                                Matches restriction
+                              </span>
+                            )}
+                          </div>
+                          <p className="text-xs text-[#5B574F] tabular-nums">
+                            {getRecipeTimeBreakdown(recipe).shortLabel} ·{' '}
+                            {recipe.servings} servings
+                            {recipe.tags.filter((t) => t !== 'All-Purpose').length > 0
+                              ? ` · ${recipe.tags
+                                  .filter((t) => t !== 'All-Purpose')
+                                  .join(', ')}`
+                              : ''}
+                          </p>
+                        </div>
+
+                        <div className="flex shrink-0 items-center gap-1.5">
+                          <button
+                            type="button"
+                            onClick={() => onToggleFavoriteRecipe(recipe.id)}
+                            aria-pressed={favoriteSet.has(recipe.id)}
+                            aria-label={
+                              favoriteSet.has(recipe.id)
+                                ? `Remove ${recipe.title} from favorites`
+                                : `Save ${recipe.title} to favorites`
+                            }
+                            className={`flex h-[36px] w-[36px] items-center justify-center rounded-xl transition-colors ${
+                              favoriteSet.has(recipe.id)
+                                ? 'bg-[#F3E5CF] text-[#5C431E]'
+                                : 'border border-[#E6DFD3] bg-[#FAF7F2] text-[#5B574F] hover:text-[#262522]'
+                            }`}
+                          >
+                            <Heart
+                              className="h-3.5 w-3.5"
+                              fill={favoriteSet.has(recipe.id) ? 'currentColor' : 'none'}
+                            />
+                          </button>
                           <button
                             type="button"
                             onClick={() => {
@@ -1142,96 +1404,126 @@ export const MealPlanScreen: React.FC<MealPlanScreenProps> = ({
                               setOpenNutritionOnSheet(false);
                               setPreviewRecipe(recipe);
                             }}
-                            className="text-left text-sm font-semibold text-[#262522] hover:text-[#5E7563]"
+                            className="min-h-[36px] rounded-xl border border-[#E6DFD3] bg-[#FAF7F2] px-2.5 text-xs font-semibold text-[#262522] hover:bg-[#EFE9DF]"
                           >
-                            {recipe.title}
+                            View
                           </button>
-                          <span className="rounded-md bg-[#EFE9DF] px-1.5 py-0.5 text-[10px] font-semibold text-[#5B574F]">
-                            {recipe.isCustom ? 'My Recipe' : 'Preset'}
-                          </span>
-                          {isSafeHttpUrl(recipe.sourceUrl) && (
-                            <a
-                              href={recipe.sourceUrl}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="inline-flex items-center gap-0.5 rounded-md bg-[#E6EDE7] px-1.5 py-0.5 text-[10px] font-semibold text-[#2F4234] hover:underline"
-                            >
-                              <span>Link</span>
-                              <ExternalLink className="h-2.5 w-2.5" aria-hidden="true" />
-                            </a>
-                          )}
-                          {inPlan && (
-                            <span className="rounded-md bg-[#E6EDE7] px-1.5 py-0.5 text-[10px] font-semibold text-[#2F4234]">
-                              In this week
-                            </span>
-                          )}
-                          {!allowed && (
-                            <span className="rounded-md bg-[#F3E5CF] px-1.5 py-0.5 text-[10px] font-semibold text-[#5C431E]">
-                              Matches restriction
-                            </span>
-                          )}
-                        </div>
-                        <p className="text-xs text-[#5B574F] tabular-nums">
-                          {getRecipeTimeBreakdown(recipe).shortLabel} ·{' '}
-                          {recipe.servings} servings
-                          {recipe.tags.filter((t) => t !== 'All-Purpose').length > 0
-                            ? ` · ${recipe.tags
-                                .filter((t) => t !== 'All-Purpose')
-                                .join(', ')}`
-                            : ''}
-                        </p>
-                      </div>
-
-                      <div className="flex shrink-0 items-center gap-1.5">
-                        <button
-                          type="button"
-                          onClick={() => onToggleFavoriteRecipe(recipe.id)}
-                          aria-pressed={favoriteSet.has(recipe.id)}
-                          aria-label={
-                            favoriteSet.has(recipe.id)
-                              ? `Remove ${recipe.title} from favorites`
-                              : `Save ${recipe.title} to favorites`
-                          }
-                          className={`flex h-[36px] w-[36px] items-center justify-center rounded-xl transition-colors ${
-                            favoriteSet.has(recipe.id)
-                              ? 'bg-[#F3E5CF] text-[#5C431E]'
-                              : 'border border-[#E6DFD3] bg-[#FAF7F2] text-[#5B574F] hover:text-[#262522]'
-                          }`}
-                        >
-                          <Heart
-                            className="h-3.5 w-3.5"
-                            fill={favoriteSet.has(recipe.id) ? 'currentColor' : 'none'}
-                          />
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setSelectedDinner(null);
-                            setOpenNutritionOnSheet(false);
-                            setPreviewRecipe(recipe);
-                          }}
-                          className="min-h-[36px] rounded-xl border border-[#E6DFD3] bg-[#FAF7F2] px-2.5 text-xs font-semibold text-[#262522] hover:bg-[#EFE9DF]"
-                        >
-                          View
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => handleAssignRecipeFromTab(recipe)}
-                          className="min-h-[36px] rounded-xl bg-[#5E7563] px-3 text-xs font-semibold text-white transition-colors hover:bg-[#4B5F50] whitespace-nowrap"
-                        >
-                          {assignButtonLabel}
-                        </button>
-                        {recipe.isCustom && (
                           <button
                             type="button"
-                            onClick={() => onRemoveCustomRecipe(recipe.id)}
-                            aria-label={`Remove ${recipe.title}`}
-                            className="flex h-[36px] w-[36px] items-center justify-center rounded-xl bg-[#EFE9DF] text-[#5B574F] hover:bg-[#E6DFD3] hover:text-[#262522]"
+                            onClick={() => handleAssignRecipeFromTab(recipe)}
+                            className="min-h-[36px] rounded-xl bg-[#5E7563] px-3 text-xs font-semibold text-white transition-colors hover:bg-[#4B5F50] whitespace-nowrap"
                           >
-                            <Trash2 className="h-3.5 w-3.5" />
+                            {assignButtonLabel}
                           </button>
-                        )}
+                          {recipe.isCustom && (
+                            <button
+                              type="button"
+                              onClick={() => onRemoveCustomRecipe(recipe.id)}
+                              aria-label={`Remove ${recipe.title}`}
+                              className="flex h-[36px] w-[36px] items-center justify-center rounded-xl bg-[#EFE9DF] text-[#5B574F] hover:bg-[#E6DFD3] hover:text-[#262522]"
+                            >
+                              <Trash2 className="h-3.5 w-3.5" />
+                            </button>
+                          )}
+                        </div>
                       </div>
+
+                      {/* Flashing missing pantry ingredients strip with quick actions */}
+                      {missingStaples.length > 0 && (
+                        <div className="rounded-xl border border-[#E5C996] bg-[#FAF2E4] px-2.5 py-2">
+                          <div className="flex flex-wrap items-center justify-between gap-2">
+                            <p className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-[#5C431E]">
+                              <span
+                                className="h-2 w-2 rounded-full bg-[#C98422] animate-pulse"
+                                aria-hidden="true"
+                              />
+                              <AlertTriangle
+                                className="h-3.5 w-3.5 shrink-0 text-[#9B6214]"
+                                aria-hidden="true"
+                              />
+                              <span>
+                                Missing from pantry ({missingStaples.length})
+                              </span>
+                            </p>
+
+                            {missingNotOnListIds.length > 1 && (
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  onAddMissingIngredients(missingNotOnListIds)
+                                }
+                                className="inline-flex min-h-[26px] items-center gap-1 rounded-lg bg-[#5E7563] px-2 text-[11px] font-semibold text-white transition-colors hover:bg-[#4B5F50] whitespace-nowrap"
+                              >
+                                <ShoppingCart
+                                  className="h-3 w-3"
+                                  aria-hidden="true"
+                                />
+                                <span>
+                                  Add all {missingNotOnListIds.length} to list
+                                </span>
+                              </button>
+                            )}
+                          </div>
+
+                          <div className="mt-1.5 flex flex-wrap gap-1.5">
+                            {visibleMissing.map((item) => (
+                              <div
+                                key={item.id}
+                                className="inline-flex flex-wrap items-center gap-1 rounded-lg border border-[#E5C996] bg-[#FFFFFF] px-2 py-1 text-[11px]"
+                              >
+                                <span className="font-semibold text-[#262522]">
+                                  {item.name}
+                                </span>
+                                <button
+                                  type="button"
+                                  onClick={() => onToggleHaveIt(item.id)}
+                                  className="min-h-[24px] rounded-md bg-[#EFE9DF] px-1.5 font-semibold text-[#262522] transition-colors hover:bg-[#E6EDE7] hover:text-[#2F4234]"
+                                >
+                                  Have it
+                                </button>
+                                {item.inList ? (
+                                  <span className="inline-flex min-h-[24px] items-center gap-0.5 rounded-md bg-[#E6EDE7] px-1.5 font-semibold text-[#2F4234]">
+                                    <Check className="h-2.5 w-2.5" aria-hidden="true" />
+                                    <span>On list</span>
+                                  </span>
+                                ) : (
+                                  <button
+                                    type="button"
+                                    onClick={() =>
+                                      onAddMissingIngredients([item.id])
+                                    }
+                                    className="min-h-[24px] rounded-md bg-[#5E7563] px-1.5 font-semibold text-white transition-colors hover:bg-[#4B5F50]"
+                                  >
+                                    Add to list
+                                  </button>
+                                )}
+                              </div>
+                            ))}
+
+                            {(hiddenMissingCount > 0 || isMissingExpanded) && (
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  setExpandedMissingIds((prev) => {
+                                    const next = new Set(prev);
+                                    if (next.has(recipe.id)) {
+                                      next.delete(recipe.id);
+                                    } else {
+                                      next.add(recipe.id);
+                                    }
+                                    return next;
+                                  })
+                                }
+                                className="inline-flex min-h-[28px] items-center rounded-lg px-2 text-[11px] font-semibold text-[#5C431E] underline-offset-2 hover:underline"
+                              >
+                                {isMissingExpanded
+                                  ? 'Show fewer'
+                                  : `+${hiddenMissingCount} more`}
+                              </button>
+                            )}
+                          </div>
+                        </div>
+                      )}
                     </li>
                   );
                 })}
