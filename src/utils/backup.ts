@@ -4,6 +4,7 @@ import {
   createDefaultState,
   getCurrentMonthKey,
   getTodayDateInput,
+  sanitizeDinnerServings,
 } from './storage';
 
 export interface HeartAndHomeBackupFile {
@@ -219,6 +220,7 @@ export function parseAndValidateBackup(rawText: string): {
           })
           .filter((item) => item.slotIndexes.length >= 2)
       : [],
+    dinnerServingsBySlot: sanitizeDinnerServings(rawState.dinnerServingsBySlot),
     monthlySavingsMonth:
       typeof rawState.monthlySavingsMonth === 'string'
         ? rawState.monthlySavingsMonth

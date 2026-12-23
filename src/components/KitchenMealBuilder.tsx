@@ -3,11 +3,11 @@ import {
   BookmarkPlus,
   Check,
   ChefHat,
+  ChevronDown,
+  ChevronUp,
   Clock,
   RefreshCw,
   Shuffle,
-  Utensils,
-  X,
 } from 'lucide-react';
 import React, { useMemo, useState } from 'react';
 import type { AppState, PlannedDinner, Recipe } from '../types';
@@ -117,78 +117,68 @@ export const KitchenMealBuilder: React.FC<KitchenMealBuilderProps> = ({
 
   return (
     <section
-      aria-label="Create a Meal From My Kitchen"
-      className="rounded-2xl border border-[#E6DFD3] bg-[#FFFFFF] p-4 shadow-[0_1px_2px_rgba(38,37,34,0.04)]"
+      aria-labelledby="kitchen-builder-heading"
+      className="rounded-2xl border border-[#E6DFD3] bg-[#FFFFFF] shadow-[0_1px_2px_rgba(38,37,34,0.04)] overflow-hidden"
     >
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div className="min-w-0">
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-[#E6EDE7] text-[#5E7563]">
-              <ChefHat className="h-4 w-4" aria-hidden="true" />
-            </span>
-            <h2 className="font-display text-lg font-semibold text-[#262522]">
-              Create a Meal From My Kitchen
-            </h2>
-            {inventory.useSoonTotal > 0 && (
-              <span className="rounded-lg bg-[#F3E5CF] px-2 py-0.5 text-[11px] font-semibold text-[#5C431E]">
-                {inventory.useSoonTotal} Use soon ready
-              </span>
-            )}
-          </div>
-          <p className="mt-1 text-xs text-[#5B574F]">
-            Assembles 2–3 realistic meals offline using only the{' '}
-            <strong className="font-semibold text-[#262522]">
-              {inventory.totalOwnedFood} food items
-            </strong>{' '}
-            currently on hand in your Food tab — prioritizing Use soon ingredients.
-          </p>
-        </div>
-
-        <div className="flex flex-wrap shrink-0 items-center gap-2">
-          {isOpen && meals.length > 0 && (
-            <button
-              type="button"
-              onClick={() => setShuffleSeed((s) => s + 1)}
-              className="inline-flex min-h-[42px] items-center gap-1.5 rounded-xl border border-[#E6DFD3] bg-[#EFE9DF] px-3.5 text-xs font-semibold text-[#262522] transition-colors hover:bg-[#E6DFD3] whitespace-nowrap"
-            >
-              <Shuffle className="h-3.5 w-3.5 text-[#5E7563]" aria-hidden="true" />
-              <span>Shuffle Combination</span>
-            </button>
-          )}
-
-          <button
-            type="button"
-            onClick={() => {
-              if (!isOpen) {
-                setIsOpen(true);
-              } else {
-                setIsOpen(false);
-              }
-            }}
-            aria-expanded={isOpen}
-            className={`inline-flex min-h-[42px] items-center gap-1.5 rounded-xl px-4 text-xs font-semibold transition-colors whitespace-nowrap ${
-              isOpen
-                ? 'border border-[#E6DFD3] bg-[#FAF7F2] text-[#262522] hover:bg-[#EFE9DF]'
-                : 'bg-[#5E7563] text-white hover:bg-[#4B5F50]'
-            }`}
+      {/* Collapsed dropdown trigger — matches Recipes and Cook Once, Reuse Later */}
+      <button
+        type="button"
+        onClick={() => setIsOpen((prev) => !prev)}
+        aria-expanded={isOpen}
+        aria-controls="kitchen-builder-panel"
+        className="flex min-h-[56px] w-full items-center justify-between gap-3 px-4 py-3.5 text-left transition-colors hover:bg-[#FAF7F2]"
+      >
+        <div className="flex min-w-0 items-center gap-2.5">
+          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-[#E6EDE7] text-[#2F4234]">
+            <ChefHat className="h-4 w-4" aria-hidden="true" />
+          </span>
+          <h2
+            id="kitchen-builder-heading"
+            className="truncate font-display text-base font-semibold text-[#262522]"
           >
-            {isOpen ? (
-              <>
-                <X className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>Hide Kitchen Ideas</span>
-              </>
-            ) : (
-              <>
-                <Utensils className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>Build From What I Have</span>
-              </>
-            )}
-          </button>
+            Build From What I Have
+          </h2>
+          {inventory.useSoonTotal > 0 && (
+            <span className="shrink-0 rounded-full bg-[#F3E5CF] px-2 py-0.5 text-[11px] font-semibold text-[#5C431E] tabular-nums">
+              {inventory.useSoonTotal} Use soon
+            </span>
+          )}
         </div>
-      </div>
+
+        <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#EFE9DF] text-[#5B574F]">
+          {isOpen ? (
+            <ChevronUp className="h-4 w-4" aria-hidden="true" />
+          ) : (
+            <ChevronDown className="h-4 w-4" aria-hidden="true" />
+          )}
+        </span>
+      </button>
 
       {isOpen && (
-        <div className="mt-4 space-y-4 border-t border-[#EFE9DF] pt-4">
+        <div
+          id="kitchen-builder-panel"
+          className="space-y-4 border-t border-[#EFE9DF] px-4 pb-4 pt-3.5"
+        >
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <p className="text-xs text-[#5B574F]">
+              Assembles 2–3 realistic meals offline using only the{' '}
+              <strong className="font-semibold text-[#262522]">
+                {inventory.totalOwnedFood} food items
+              </strong>{' '}
+              currently on hand in your Food tab — prioritizing Use soon ingredients.
+            </p>
+            {meals.length > 0 && (
+              <button
+                type="button"
+                onClick={() => setShuffleSeed((s) => s + 1)}
+                className="inline-flex min-h-[38px] shrink-0 items-center gap-1.5 rounded-xl border border-[#E6DFD3] bg-[#EFE9DF] px-3 text-xs font-semibold text-[#262522] transition-colors hover:bg-[#E6DFD3] whitespace-nowrap"
+              >
+                <Shuffle className="h-3.5 w-3.5 text-[#5E7563]" aria-hidden="true" />
+                <span>Shuffle Combination</span>
+              </button>
+            )}
+          </div>
+
           {/* Owned Kitchen Inventory by Role */}
           <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-4">
             {renderRoleList('Proteins', inventory.proteins)}

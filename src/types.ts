@@ -217,6 +217,7 @@ export interface AppState {
   specialDietaryNotes: string;
   watchlistTargets: Record<string, number>;
   batchPrepItems: BatchPrepItem[];
+  dinnerServingsBySlot: Record<number, 2 | 4 | 6>;
 }
 
 export interface PlannedDinner {

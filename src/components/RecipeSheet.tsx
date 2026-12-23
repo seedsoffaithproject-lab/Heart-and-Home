@@ -37,6 +37,8 @@ interface RecipeSheetProps {
   state: AppState;
   isFavorite?: boolean;
   initialShowNutrition?: boolean;
+  initialServings?: 2 | 4 | 6 | null;
+  onChangeServings?: (servings: 2 | 4 | 6) => void;
   onToggleFavorite?: (recipeId: string) => void;
   onAddLeftover?: (
     dishName: string,
@@ -66,6 +68,8 @@ export const RecipeSheet: React.FC<RecipeSheetProps> = ({
   state,
   isFavorite = false,
   initialShowNutrition = false,
+  initialServings = null,
+  onChangeServings,
   onToggleFavorite,
   onAddLeftover,
   onRepeatDinnerForSlots,
@@ -74,7 +78,7 @@ export const RecipeSheet: React.FC<RecipeSheetProps> = ({
 }) => {
   const [showNutrition, setShowNutrition] = useState(initialShowNutrition);
   const [scaledServings, setScaledServings] = useState<number>(
-    recipe?.servings ?? 4
+    initialServings ?? recipe?.servings ?? 4
   );
   const [showLeftoverPicker, setShowLeftoverPicker] = useState(false);
   const [leftoverTargetSlot, setLeftoverTargetSlot] = useState<string>('');
@@ -86,7 +90,7 @@ export const RecipeSheet: React.FC<RecipeSheetProps> = ({
 
   useEffect(() => {
     setShowNutrition(initialShowNutrition);
-    setScaledServings(recipe?.servings ?? 4);
+    setScaledServings(initialServings ?? recipe?.servings ?? 4);
     setShowLeftoverPicker(false);
     setLeftoverTargetSlot('');
     setLeftoverSavedMsg(null);
@@ -94,7 +98,7 @@ export const RecipeSheet: React.FC<RecipeSheetProps> = ({
     setRepeatSelectedSlots([]);
     setRepeatSavedMsg(null);
     setAddedMissingMsg(null);
-  }, [recipe?.id, recipe?.servings, initialShowNutrition]);
+  }, [recipe?.id, recipe?.servings, initialServings, initialShowNutrition]);
 
   if (!recipe) return null;
 
@@ -337,7 +341,10 @@ export const RecipeSheet: React.FC<RecipeSheetProps> = ({
                     <button
                       key={count}
                       type="button"
-                      onClick={() => setScaledServings(count)}
+                      onClick={() => {
+                        setScaledServings(count);
+                        onChangeServings?.(count);
+                      }}
                       aria-pressed={active}
                       className={`min-h-[30px] min-w-[30px] rounded-full px-2.5 text-xs font-bold tabular-nums transition-colors ${
                         active

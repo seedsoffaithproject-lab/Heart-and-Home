@@ -453,7 +453,25 @@ export function createDefaultState(): AppState {
     specialDietaryNotes: '',
     watchlistTargets: {},
     batchPrepItems: [],
+    dinnerServingsBySlot: {},
   };
+}
+
+export function sanitizeDinnerServings(raw: unknown): Record<number, 2 | 4 | 6> {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return {};
+  const cleaned: Record<number, 2 | 4 | 6> = {};
+  for (const [k, v] of Object.entries(raw as Record<string, unknown>)) {
+    const slot = Number(k);
+    if (
+      Number.isInteger(slot) &&
+      slot >= 0 &&
+      slot < 10 &&
+      (v === 2 || v === 4 || v === 6)
+    ) {
+      cleaned[slot] = v;
+    }
+  }
+  return cleaned;
 }
 
 export function loadAppState(): AppState {
@@ -685,6 +703,7 @@ export function loadAppState(): AppState {
             })
             .filter((item) => item.slotIndexes.length >= 2)
         : [],
+      dinnerServingsBySlot: sanitizeDinnerServings(parsed.dinnerServingsBySlot),
       monthlySavingsTotal: sameMonth
         ? typeof parsed.monthlySavingsTotal === 'number'
           ? parsed.monthlySavingsTotal

@@ -605,9 +605,17 @@ export default function App() {
       const remaining = (prev.batchPrepItems ?? []).filter(
         (b) => !(b.isFullMeal && b.sourceSlotIndex === sourceSlotIndex)
       );
+      const sourceServings = prev.dinnerServingsBySlot?.[sourceSlotIndex];
+      const nextServings = sourceServings
+        ? {
+            ...(prev.dinnerServingsBySlot ?? {}),
+            ...Object.fromEntries(uniqueSlots.map((slot) => [slot, sourceServings])),
+          }
+        : prev.dinnerServingsBySlot ?? {};
       return {
         ...prev,
         swappedRecipeIds: nextSwaps,
+        dinnerServingsBySlot: nextServings,
         batchPrepItems: [
           {
             id: `meal-repeat-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
@@ -829,7 +837,21 @@ export default function App() {
     });
   };
 
-  const handleSelectRecipeForSlot = (recipeId: string, slotIndex: number) => {
+  const handleSetDinnerServings = (slotIndex: number, servings: 2 | 4 | 6) => {
+    setState((prev) => ({
+      ...prev,
+      dinnerServingsBySlot: {
+        ...(prev.dinnerServingsBySlot ?? {}),
+        [slotIndex]: servings,
+      },
+    }));
+  };
+
+  const handleSelectRecipeForSlot = (
+    recipeId: string,
+    slotIndex: number,
+    servings?: 2 | 4 | 6
+  ) => {
     setState((prev) => {
       const nextSwaps = dinners.map((d) =>
         d.recipe.id === recipeId ? '' : d.recipe.id
@@ -838,6 +860,14 @@ export default function App() {
       return {
         ...prev,
         swappedRecipeIds: nextSwaps,
+        ...(servings
+          ? {
+              dinnerServingsBySlot: {
+                ...(prev.dinnerServingsBySlot ?? {}),
+                [slotIndex]: servings,
+              },
+            }
+          : {}),
       };
     });
   };
@@ -1756,6 +1786,7 @@ export default function App() {
             onToggleLeftoversNight={handleToggleLeftoversNight}
             onSwapMeal={handleSwapMeal}
             onSelectRecipeForSlot={handleSelectRecipeForSlot}
+            onSetDinnerServings={handleSetDinnerServings}
             onAddCustomRecipe={handleAddCustomRecipe}
             onRemoveCustomRecipe={handleRemoveCustomRecipe}
             onToggleFavoriteRecipe={handleToggleFavoriteRecipe}
