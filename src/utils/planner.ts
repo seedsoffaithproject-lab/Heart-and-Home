@@ -711,7 +711,7 @@ export function buildMealPlan(state: AppState): {
     const overrideId = state.swappedRecipeIds[i];
     if (overrideId) {
       const found = allRecipesList.find((r) => r.id === overrideId);
-      if (found && !chosenIds.has(found.id)) {
+      if (found) {
         chosen[i] = found;
         chosenIds.add(found.id);
       }

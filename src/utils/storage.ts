@@ -680,6 +680,7 @@ export function loadAppState(): AppState {
                   typeof item.stapleId === 'string' ? item.stapleId : undefined,
                 sourceSlotIndex,
                 slotIndexes: validSlots,
+                isFullMeal: Boolean(item.isFullMeal),
               };
             })
             .filter((item) => item.slotIndexes.length >= 2)

@@ -214,6 +214,7 @@ export function parseAndValidateBackup(rawText: string): {
                 typeof item.stapleId === 'string' ? item.stapleId : undefined,
               sourceSlotIndex,
               slotIndexes: validSlots,
+              isFullMeal: Boolean(item.isFullMeal),
             };
           })
           .filter((item) => item.slotIndexes.length >= 2)

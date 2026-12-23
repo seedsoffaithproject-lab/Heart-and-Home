@@ -5,6 +5,7 @@ import {
   Flame,
   Heart,
   Layers,
+  Repeat2,
   ShoppingCart,
   Tag,
   Users,
@@ -43,6 +44,12 @@ interface RecipeSheetProps {
     madeOn: string,
     plannedSlotIndex?: number | null
   ) => void;
+  onRepeatDinnerForSlots?: (
+    recipeId: string,
+    recipeTitle: string,
+    sourceSlotIndex: number,
+    slotIndexes: number[]
+  ) => void;
   onAddMissingIngredients?: (stapleIds: string[]) => number;
   onClose: () => void;
 }
@@ -61,6 +68,7 @@ export const RecipeSheet: React.FC<RecipeSheetProps> = ({
   initialShowNutrition = false,
   onToggleFavorite,
   onAddLeftover,
+  onRepeatDinnerForSlots,
   onAddMissingIngredients,
   onClose,
 }) => {
@@ -71,6 +79,9 @@ export const RecipeSheet: React.FC<RecipeSheetProps> = ({
   const [showLeftoverPicker, setShowLeftoverPicker] = useState(false);
   const [leftoverTargetSlot, setLeftoverTargetSlot] = useState<string>('');
   const [leftoverSavedMsg, setLeftoverSavedMsg] = useState<string | null>(null);
+  const [showRepeatPicker, setShowRepeatPicker] = useState(false);
+  const [repeatSelectedSlots, setRepeatSelectedSlots] = useState<number[]>([]);
+  const [repeatSavedMsg, setRepeatSavedMsg] = useState<string | null>(null);
   const [addedMissingMsg, setAddedMissingMsg] = useState<string | null>(null);
 
   useEffect(() => {
@@ -79,6 +90,9 @@ export const RecipeSheet: React.FC<RecipeSheetProps> = ({
     setShowLeftoverPicker(false);
     setLeftoverTargetSlot('');
     setLeftoverSavedMsg(null);
+    setShowRepeatPicker(false);
+    setRepeatSelectedSlots([]);
+    setRepeatSavedMsg(null);
     setAddedMissingMsg(null);
   }, [recipe?.id, recipe?.servings, initialShowNutrition]);
 
@@ -286,11 +300,19 @@ export const RecipeSheet: React.FC<RecipeSheetProps> = ({
                   .join(', ');
                 return (
                   <p key={batch.id} className="flex items-center gap-1.5 font-semibold">
-                    <Layers className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                    {batch.isFullMeal ? (
+                      <Repeat2 className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                    ) : (
+                      <Layers className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                    )}
                     <span>
-                      {isCookDay
-                        ? `Batch-cook ${batch.name} today — save extra for ${otherSlots}`
-                        : `Reuses ${batch.name} cooked with Dinner ${batch.sourceSlotIndex + 1}`}
+                      {batch.isFullMeal
+                        ? isCookDay
+                          ? `Cook double today — serves ${otherSlots} too`
+                          : `Leftover dinner — made with Dinner ${batch.sourceSlotIndex + 1}`
+                        : isCookDay
+                          ? `Batch-cook ${batch.name} today — save extra for ${otherSlots}`
+                          : `Reuses ${batch.name} cooked with Dinner ${batch.sourceSlotIndex + 1}`}
                     </span>
                   </p>
                 );
@@ -355,6 +377,7 @@ export const RecipeSheet: React.FC<RecipeSheetProps> = ({
                   type="button"
                   onClick={() => {
                     setShowLeftoverPicker((prev) => !prev);
+                    setShowRepeatPicker(false);
                     setLeftoverSavedMsg(null);
                   }}
                   aria-expanded={showLeftoverPicker}
@@ -371,7 +394,100 @@ export const RecipeSheet: React.FC<RecipeSheetProps> = ({
                   <span>Save leftovers</span>
                 </button>
               )}
+
+              {onRepeatDinnerForSlots &&
+                typeof slotIndex === 'number' &&
+                plannedDinnerCount > 1 && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setShowRepeatPicker((prev) => !prev);
+                      setShowLeftoverPicker(false);
+                      setRepeatSavedMsg(null);
+                    }}
+                    aria-expanded={showRepeatPicker}
+                    className={`inline-flex min-h-[38px] items-center gap-1.5 rounded-full border px-3.5 text-xs font-semibold transition-colors ${
+                      showRepeatPicker
+                        ? 'border-[#5E7563] bg-[#E6EDE7] text-[#2F4234]'
+                        : 'border-[#E6DFD3] bg-[#FAF7F2] text-[#262522] hover:bg-[#EFE9DF]'
+                    }`}
+                  >
+                    <Repeat2
+                      className="h-3.5 w-3.5 text-[#5E7563]"
+                      aria-hidden="true"
+                    />
+                    <span>Make for multiple nights</span>
+                  </button>
+                )}
             </div>
+
+            {showRepeatPicker &&
+              onRepeatDinnerForSlots &&
+              typeof slotIndex === 'number' && (
+                <div className="space-y-2.5 rounded-xl border border-[#E6DFD3] bg-[#FAF7F2] px-3.5 py-3">
+                  <p className="text-xs font-semibold text-[#262522]">
+                    Also serve <strong>{recipe.title}</strong> on:
+                  </p>
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    {Array.from({ length: plannedDinnerCount }, (_, idx) =>
+                      idx === slotIndex ? null : (
+                        <button
+                          key={idx}
+                          type="button"
+                          onClick={() =>
+                            setRepeatSelectedSlots((prev) =>
+                              prev.includes(idx)
+                                ? prev.filter((s) => s !== idx)
+                                : [...prev, idx].sort((a, b) => a - b)
+                            )
+                          }
+                          aria-pressed={repeatSelectedSlots.includes(idx)}
+                          className={`min-h-[34px] rounded-lg px-3 text-xs font-semibold transition-colors ${
+                            repeatSelectedSlots.includes(idx)
+                              ? 'bg-[#5E7563] text-white'
+                              : 'border border-[#E6DFD3] bg-[#FFFFFF] text-[#5B574F] hover:text-[#262522]'
+                          }`}
+                        >
+                          Dinner {idx + 1}
+                        </button>
+                      )
+                    )}
+                    <button
+                      type="button"
+                      disabled={repeatSelectedSlots.length === 0}
+                      onClick={() => {
+                        const allSlots = [slotIndex, ...repeatSelectedSlots].sort(
+                          (a, b) => a - b
+                        );
+                        onRepeatDinnerForSlots(
+                          recipe.id,
+                          recipe.title,
+                          slotIndex,
+                          allSlots
+                        );
+                        setRepeatSavedMsg(
+                          `Set Dinner ${allSlots.map((s) => s + 1).join(' & ')} to share this meal.`
+                        );
+                        setShowRepeatPicker(false);
+                        setRepeatSelectedSlots([]);
+                      }}
+                      className="min-h-[34px] rounded-lg bg-[#5E7563] px-3.5 text-xs font-semibold text-white transition-colors hover:bg-[#4B5F50] disabled:opacity-45"
+                    >
+                      Save
+                    </button>
+                  </div>
+                </div>
+              )}
+
+            {repeatSavedMsg && (
+              <p
+                role="status"
+                className="flex items-center gap-1.5 rounded-xl bg-[#E6EDE7] px-3 py-2 text-xs font-semibold text-[#2F4234]"
+              >
+                <Check className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                <span>{repeatSavedMsg}</span>
+              </p>
+            )}
 
             {isScaled && (
               <p className="rounded-xl bg-[#FAF7F2] border border-[#E6DFD3] px-3 py-2 text-xs text-[#5B574F]">

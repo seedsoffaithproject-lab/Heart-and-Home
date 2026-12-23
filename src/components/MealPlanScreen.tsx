@@ -10,6 +10,7 @@ import {
   Lock,
   Plus,
   RefreshCw,
+  Repeat2,
   Search,
   ShieldAlert,
   Trash2,
@@ -78,7 +79,14 @@ interface MealPlanScreenProps {
     name: string,
     sourceSlotIndex: number,
     slotIndexes: number[],
-    stapleId?: string
+    stapleId?: string,
+    isFullMeal?: boolean
+  ) => void;
+  onRepeatDinnerForSlots: (
+    recipeId: string,
+    recipeTitle: string,
+    sourceSlotIndex: number,
+    slotIndexes: number[]
   ) => void;
   onRemoveBatchPrep: (id: string) => void;
   onAddMissingIngredients: (stapleIds: string[]) => number;
@@ -135,6 +143,7 @@ export const MealPlanScreen: React.FC<MealPlanScreenProps> = ({
   onAddLeftover,
   onAssignLeftoverToSlot,
   onAddBatchPrep,
+  onRepeatDinnerForSlots,
   onRemoveBatchPrep,
   onAddMissingIngredients,
   onUnlockDemo,
@@ -1476,11 +1485,19 @@ export const MealPlanScreen: React.FC<MealPlanScreenProps> = ({
                           key={batch.id}
                           className="inline-flex items-center gap-1 rounded-lg bg-[#E6EDE7] px-2.5 py-1 text-xs font-semibold text-[#2F4234]"
                         >
-                          <Layers className="h-3 w-3 shrink-0" aria-hidden="true" />
+                          {batch.isFullMeal ? (
+                            <Repeat2 className="h-3 w-3 shrink-0" aria-hidden="true" />
+                          ) : (
+                            <Layers className="h-3 w-3 shrink-0" aria-hidden="true" />
+                          )}
                           <span>
-                            {isCook
-                              ? `Batch-cook ${batch.name} (for D${dinner.slotIndex + 1} + ${others})`
-                              : `Reuses ${batch.name} (from Dinner ${batch.sourceSlotIndex + 1})`}
+                            {batch.isFullMeal
+                              ? isCook
+                                ? `Cook double for D${dinner.slotIndex + 1} + ${others}`
+                                : `Same meal as Dinner ${batch.sourceSlotIndex + 1}`
+                              : isCook
+                                ? `Batch-cook ${batch.name} (for D${dinner.slotIndex + 1} + ${others})`
+                                : `Reuses ${batch.name} (from Dinner ${batch.sourceSlotIndex + 1})`}
                           </span>
                         </span>
                       );
@@ -1637,6 +1654,7 @@ export const MealPlanScreen: React.FC<MealPlanScreenProps> = ({
         state={state}
         dinners={unlockedDinners}
         onAddBatchPrep={onAddBatchPrep}
+        onRepeatDinnerForSlots={onRepeatDinnerForSlots}
         onRemoveBatchPrep={onRemoveBatchPrep}
       />
 
@@ -1675,6 +1693,7 @@ export const MealPlanScreen: React.FC<MealPlanScreenProps> = ({
         initialShowNutrition={openNutritionOnSheet}
         onToggleFavorite={onToggleFavoriteRecipe}
         onAddLeftover={onAddLeftover}
+        onRepeatDinnerForSlots={onRepeatDinnerForSlots}
         onAddMissingIngredients={onAddMissingIngredients}
         onClose={() => {
           setSelectedDinner(null);

@@ -150,6 +150,7 @@ export interface BatchPrepItem {
   stapleId?: string;
   sourceSlotIndex: number; // 0-based dinner slot where the batch is cooked
   slotIndexes: number[]; // all 0-based dinner slots sharing this batch
+  isFullMeal?: boolean; // true when one whole dinner is doubled across multiple nights
 }
 
 export interface ShoppingHistoryItem {

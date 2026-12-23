@@ -557,7 +557,8 @@ export default function App() {
     name: string,
     sourceSlotIndex: number,
     slotIndexes: number[],
-    stapleId?: string
+    stapleId?: string,
+    isFullMeal = false
   ) => {
     const trimmed = name.trim();
     if (!trimmed) return;
@@ -577,10 +578,50 @@ export default function App() {
             ? sourceSlotIndex
             : uniqueSlots[0],
           slotIndexes: uniqueSlots,
+          isFullMeal,
         },
         ...(prev.batchPrepItems ?? []),
       ],
     }));
+  };
+
+  const handleRepeatDinnerForSlots = (
+    recipeId: string,
+    recipeTitle: string,
+    sourceSlotIndex: number,
+    slotIndexes: number[]
+  ) => {
+    const uniqueSlots = Array.from(new Set([sourceSlotIndex, ...slotIndexes]))
+      .filter((s) => Number.isInteger(s) && s >= 0 && s < 10)
+      .sort((a, b) => a - b);
+    if (uniqueSlots.length < 2) return;
+
+    setState((prev) => {
+      const nextSwaps = [...prev.swappedRecipeIds];
+      for (const slot of uniqueSlots) {
+        nextSwaps[slot] = recipeId;
+      }
+      // Replace any earlier full-meal batch link covering the same source slot
+      const remaining = (prev.batchPrepItems ?? []).filter(
+        (b) => !(b.isFullMeal && b.sourceSlotIndex === sourceSlotIndex)
+      );
+      return {
+        ...prev,
+        swappedRecipeIds: nextSwaps,
+        batchPrepItems: [
+          {
+            id: `meal-repeat-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+            name: recipeTitle.slice(0, 80),
+            sourceSlotIndex: uniqueSlots.includes(sourceSlotIndex)
+              ? sourceSlotIndex
+              : uniqueSlots[0],
+            slotIndexes: uniqueSlots,
+            isFullMeal: true,
+          },
+          ...remaining,
+        ],
+      };
+    });
   };
 
   const handleRemoveBatchPrep = (id: string) => {
@@ -1721,6 +1762,7 @@ export default function App() {
             onAddLeftover={handleAddLeftover}
             onAssignLeftoverToSlot={handleAssignLeftoverToSlot}
             onAddBatchPrep={handleAddBatchPrep}
+            onRepeatDinnerForSlots={handleRepeatDinnerForSlots}
             onRemoveBatchPrep={handleRemoveBatchPrep}
             onAddMissingIngredients={handleAddMissingIngredients}
             onUnlockDemo={handleUnlockDemo}
