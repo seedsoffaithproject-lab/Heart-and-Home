@@ -1,4 +1,4 @@
-const CACHE_NAME = 'heart-and-home-v2';
+const CACHE_NAME = 'heart-and-home-v3';
 const APP_SHELL_URLS = [
   '/',
   '/manifest.json',
@@ -46,7 +46,7 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
 
-  // Keep live flyer API calls network-only; localStorage handles offline deals
+  // Keep live API calls network-only; localStorage handles offline data
   if (url.pathname.startsWith('/api/')) return;
 
   // Skip Vite dev internal endpoints so dev mode never caches module transforms
@@ -58,9 +58,15 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
+  // Always check the network freshly for page navigations so new deployments load right away
+  const networkFetch =
+    request.mode === 'navigate'
+      ? fetch(new Request(request.url, { cache: 'no-store' }))
+      : fetch(request);
+
   // Network-first with cache fallback for navigation and static assets
   event.respondWith(
-    fetch(request)
+    networkFetch
       .then((response) => {
         if (response && response.status === 200 && response.type === 'basic') {
           const copy = response.clone();
