@@ -1216,8 +1216,8 @@ export const MealPlanScreen: React.FC<MealPlanScreenProps> = ({
                 </span>
               </div>
 
-              <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="Recommend recipes from pantry">
-                <span className="mr-0.5 text-[11px] font-semibold text-[#5B574F]">
+              <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5" role="group" aria-label="Recommend recipes from pantry">
+                <span className="shrink-0 text-[11px] font-semibold text-[#5B574F]">
                   Sort:
                 </span>
                 {(
@@ -1240,7 +1240,7 @@ export const MealPlanScreen: React.FC<MealPlanScreenProps> = ({
                       type="button"
                       aria-pressed={active}
                       onClick={() => setRecipeSort(opt.id)}
-                      className={`min-h-[30px] rounded-full px-3 text-[11px] font-semibold transition-colors whitespace-nowrap tabular-nums ${
+                      className={`min-h-[30px] shrink-0 rounded-full px-2.5 text-[11px] font-semibold transition-colors whitespace-nowrap tabular-nums ${
                         active
                           ? 'bg-[#2F4234] text-white'
                           : 'border border-[#E6DFD3] bg-[#FFFFFF] text-[#5B574F] hover:text-[#262522]'
@@ -1308,39 +1308,40 @@ export const MealPlanScreen: React.FC<MealPlanScreenProps> = ({
                   return (
                     <li
                       key={recipe.id}
-                      className="space-y-2 bg-[#FFFFFF] px-3 py-2.5"
+                      className="space-y-2.5 bg-[#FFFFFF] p-3.5"
                     >
-                      <div className="flex flex-wrap items-center justify-between gap-2">
-                        <div className="min-w-0 flex-1">
-                          <div className="flex flex-wrap items-center gap-1.5">
-                            <button
-                              type="button"
-                              onClick={() => {
-                                setSelectedDinner(null);
-                                setOpenNutritionOnSheet(false);
-                                setPreviewRecipe(recipe);
-                              }}
-                              className="text-left text-sm font-semibold text-[#262522] hover:text-[#5E7563]"
-                            >
-                              {recipe.title}
-                            </button>
-                            <span className="rounded-md bg-[#EFE9DF] px-1.5 py-0.5 text-[10px] font-semibold text-[#5B574F]">
+                      <div className="flex flex-col gap-2.5 sm:flex-row sm:items-start sm:justify-between sm:gap-3">
+                        <div className="w-full min-w-0 sm:flex-1">
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setSelectedDinner(null);
+                              setOpenNutritionOnSheet(false);
+                              setPreviewRecipe(recipe);
+                            }}
+                            className="block w-full text-left text-sm font-semibold leading-snug text-[#262522] hover:text-[#5E7563]"
+                          >
+                            {recipe.title}
+                          </button>
+
+                          <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
+                            <span className="rounded-md bg-[#EFE9DF] px-2 py-0.5 text-[10px] font-semibold text-[#5B574F] whitespace-nowrap">
                               {recipe.isCustom ? 'My Recipe' : 'Preset'}
                             </span>
                             {isReady && (
-                              <span className="inline-flex items-center gap-0.5 rounded-md bg-[#E6EDE7] px-1.5 py-0.5 text-[10px] font-semibold text-[#2F4234]">
-                                <Check className="h-2.5 w-2.5" aria-hidden="true" />
+                              <span className="inline-flex items-center gap-0.5 rounded-md bg-[#E6EDE7] px-2 py-0.5 text-[10px] font-semibold text-[#2F4234] whitespace-nowrap">
+                                <Check className="h-2.5 w-2.5 shrink-0" aria-hidden="true" />
                                 <span>Ready from pantry</span>
                               </span>
                             )}
                             {!isReady && totalTracked > 0 && (
-                              <span className="rounded-md bg-[#F3E5CF]/80 px-1.5 py-0.5 text-[10px] font-semibold text-[#5C431E] tabular-nums">
+                              <span className="rounded-md bg-[#F3E5CF]/80 px-2 py-0.5 text-[10px] font-semibold text-[#5C431E] tabular-nums whitespace-nowrap">
                                 {haveCount}/{totalTracked} in pantry
                               </span>
                             )}
                             {useSoonCount > 0 && (
-                              <span className="rounded-md bg-[#F3E5CF] px-1.5 py-0.5 text-[10px] font-semibold text-[#5C431E] tabular-nums">
-                                Uses {useSoonCount} Use soon
+                              <span className="rounded-md bg-[#F3E5CF] px-2 py-0.5 text-[10px] font-semibold text-[#5C431E] tabular-nums whitespace-nowrap">
+                                {useSoonCount} Use soon
                               </span>
                             )}
                             {isSafeHttpUrl(recipe.sourceUrl) && (
@@ -1348,24 +1349,25 @@ export const MealPlanScreen: React.FC<MealPlanScreenProps> = ({
                                 href={recipe.sourceUrl}
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                className="inline-flex items-center gap-0.5 rounded-md bg-[#E6EDE7] px-1.5 py-0.5 text-[10px] font-semibold text-[#2F4234] hover:underline"
+                                className="inline-flex items-center gap-0.5 rounded-md bg-[#E6EDE7] px-2 py-0.5 text-[10px] font-semibold text-[#2F4234] hover:underline whitespace-nowrap"
                               >
                                 <span>Link</span>
-                                <ExternalLink className="h-2.5 w-2.5" aria-hidden="true" />
+                                <ExternalLink className="h-2.5 w-2.5 shrink-0" aria-hidden="true" />
                               </a>
                             )}
                             {inPlan && (
-                              <span className="rounded-md bg-[#E6EDE7] px-1.5 py-0.5 text-[10px] font-semibold text-[#2F4234]">
+                              <span className="rounded-md bg-[#E6EDE7] px-2 py-0.5 text-[10px] font-semibold text-[#2F4234] whitespace-nowrap">
                                 In this week
                               </span>
                             )}
                             {!allowed && (
-                              <span className="rounded-md bg-[#F3E5CF] px-1.5 py-0.5 text-[10px] font-semibold text-[#5C431E]">
+                              <span className="rounded-md bg-[#F3E5CF] px-2 py-0.5 text-[10px] font-semibold text-[#5C431E] whitespace-nowrap">
                                 Matches restriction
                               </span>
                             )}
                           </div>
-                          <p className="text-xs text-[#5B574F] tabular-nums">
+
+                          <p className="mt-1.5 text-xs leading-relaxed text-[#5B574F] tabular-nums">
                             {getRecipeTimeBreakdown(recipe).shortLabel} ·{' '}
                             {recipe.servings} servings
                             {recipe.tags.filter((t) => t !== 'All-Purpose').length > 0
@@ -1376,7 +1378,7 @@ export const MealPlanScreen: React.FC<MealPlanScreenProps> = ({
                           </p>
                         </div>
 
-                        <div className="flex shrink-0 items-center gap-1.5">
+                        <div className="flex w-full flex-wrap items-center gap-1.5 sm:w-auto sm:shrink-0 sm:flex-nowrap sm:justify-end">
                           <button
                             type="button"
                             onClick={() => onToggleFavoriteRecipe(recipe.id)}
@@ -1386,7 +1388,7 @@ export const MealPlanScreen: React.FC<MealPlanScreenProps> = ({
                                 ? `Remove ${recipe.title} from favorites`
                                 : `Save ${recipe.title} to favorites`
                             }
-                            className={`flex h-[36px] w-[36px] items-center justify-center rounded-xl transition-colors ${
+                            className={`flex h-[36px] w-[36px] shrink-0 items-center justify-center rounded-xl transition-colors ${
                               favoriteSet.has(recipe.id)
                                 ? 'bg-[#F3E5CF] text-[#5C431E]'
                                 : 'border border-[#E6DFD3] bg-[#FAF7F2] text-[#5B574F] hover:text-[#262522]'
@@ -1404,14 +1406,14 @@ export const MealPlanScreen: React.FC<MealPlanScreenProps> = ({
                               setOpenNutritionOnSheet(false);
                               setPreviewRecipe(recipe);
                             }}
-                            className="min-h-[36px] rounded-xl border border-[#E6DFD3] bg-[#FAF7F2] px-2.5 text-xs font-semibold text-[#262522] hover:bg-[#EFE9DF]"
+                            className="min-h-[36px] shrink-0 rounded-xl border border-[#E6DFD3] bg-[#FAF7F2] px-3 text-xs font-semibold text-[#262522] hover:bg-[#EFE9DF] whitespace-nowrap"
                           >
                             View
                           </button>
                           <button
                             type="button"
                             onClick={() => handleAssignRecipeFromTab(recipe)}
-                            className="min-h-[36px] rounded-xl bg-[#5E7563] px-3 text-xs font-semibold text-white transition-colors hover:bg-[#4B5F50] whitespace-nowrap"
+                            className="min-h-[36px] flex-1 sm:flex-none rounded-xl bg-[#5E7563] px-3 text-xs font-semibold text-white transition-colors hover:bg-[#4B5F50] whitespace-nowrap"
                           >
                             {assignButtonLabel}
                           </button>
@@ -1420,7 +1422,7 @@ export const MealPlanScreen: React.FC<MealPlanScreenProps> = ({
                               type="button"
                               onClick={() => onRemoveCustomRecipe(recipe.id)}
                               aria-label={`Remove ${recipe.title}`}
-                              className="flex h-[36px] w-[36px] items-center justify-center rounded-xl bg-[#EFE9DF] text-[#5B574F] hover:bg-[#E6DFD3] hover:text-[#262522]"
+                              className="flex h-[36px] w-[36px] shrink-0 items-center justify-center rounded-xl bg-[#EFE9DF] text-[#5B574F] hover:bg-[#E6DFD3] hover:text-[#262522]"
                             >
                               <Trash2 className="h-3.5 w-3.5" />
                             </button>
@@ -1465,38 +1467,40 @@ export const MealPlanScreen: React.FC<MealPlanScreenProps> = ({
                             )}
                           </div>
 
-                          <div className="mt-1.5 flex flex-wrap gap-1.5">
+                          <div className="mt-2 flex flex-col gap-1.5 sm:flex-row sm:flex-wrap">
                             {visibleMissing.map((item) => (
                               <div
                                 key={item.id}
-                                className="inline-flex flex-wrap items-center gap-1 rounded-lg border border-[#E5C996] bg-[#FFFFFF] px-2 py-1 text-[11px]"
+                                className="flex w-full items-center justify-between gap-2 rounded-lg border border-[#E5C996] bg-[#FFFFFF] px-2.5 py-1.5 text-[11px] sm:w-auto sm:inline-flex"
                               >
-                                <span className="font-semibold text-[#262522]">
+                                <span className="min-w-0 truncate font-semibold text-[#262522]">
                                   {item.name}
                                 </span>
-                                <button
-                                  type="button"
-                                  onClick={() => onToggleHaveIt(item.id)}
-                                  className="min-h-[24px] rounded-md bg-[#EFE9DF] px-1.5 font-semibold text-[#262522] transition-colors hover:bg-[#E6EDE7] hover:text-[#2F4234]"
-                                >
-                                  Have it
-                                </button>
-                                {item.inList ? (
-                                  <span className="inline-flex min-h-[24px] items-center gap-0.5 rounded-md bg-[#E6EDE7] px-1.5 font-semibold text-[#2F4234]">
-                                    <Check className="h-2.5 w-2.5" aria-hidden="true" />
-                                    <span>On list</span>
-                                  </span>
-                                ) : (
+                                <div className="flex shrink-0 items-center gap-1">
                                   <button
                                     type="button"
-                                    onClick={() =>
-                                      onAddMissingIngredients([item.id])
-                                    }
-                                    className="min-h-[24px] rounded-md bg-[#5E7563] px-1.5 font-semibold text-white transition-colors hover:bg-[#4B5F50]"
+                                    onClick={() => onToggleHaveIt(item.id)}
+                                    className="min-h-[26px] rounded-md bg-[#EFE9DF] px-2 font-semibold text-[#262522] transition-colors hover:bg-[#E6EDE7] hover:text-[#2F4234] whitespace-nowrap"
                                   >
-                                    Add to list
+                                    Have it
                                   </button>
-                                )}
+                                  {item.inList ? (
+                                    <span className="inline-flex min-h-[26px] items-center gap-0.5 rounded-md bg-[#E6EDE7] px-2 font-semibold text-[#2F4234] whitespace-nowrap">
+                                      <Check className="h-2.5 w-2.5 shrink-0" aria-hidden="true" />
+                                      <span>On list</span>
+                                    </span>
+                                  ) : (
+                                    <button
+                                      type="button"
+                                      onClick={() =>
+                                        onAddMissingIngredients([item.id])
+                                      }
+                                      className="min-h-[26px] rounded-md bg-[#5E7563] px-2 font-semibold text-white transition-colors hover:bg-[#4B5F50] whitespace-nowrap"
+                                    >
+                                      Add to list
+                                    </button>
+                                  )}
+                                </div>
                               </div>
                             ))}
 
@@ -1514,7 +1518,7 @@ export const MealPlanScreen: React.FC<MealPlanScreenProps> = ({
                                     return next;
                                   })
                                 }
-                                className="inline-flex min-h-[28px] items-center rounded-lg px-2 text-[11px] font-semibold text-[#5C431E] underline-offset-2 hover:underline"
+                                className="inline-flex min-h-[28px] items-center self-start rounded-lg px-2 text-[11px] font-semibold text-[#5C431E] underline-offset-2 hover:underline whitespace-nowrap"
                               >
                                 {isMissingExpanded
                                   ? 'Show fewer'
