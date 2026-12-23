@@ -151,7 +151,7 @@ function cleanMarkdownLine(line: string): string {
 
 function cleanSiteSuffix(title: string): string {
   return title
-    .replace(/\s*[|\u2013\u2014-]\s*[^|\u2013\u2014-]{2,40}$/, '')
+    .replace(/\s*(?:[|\u2013\u2014]|\s-\s)\s*[^|\u2013\u2014]{2,40}$/, '')
     .trim();
 }
 

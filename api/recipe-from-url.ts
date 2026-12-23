@@ -357,7 +357,7 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
     const rawFallbackTitle = stripTagsAndDecode(
       ogTitleMatch?.[1] ?? twitterTitleMatch?.[1] ?? htmlTitleMatch?.[1] ?? ''
     )
-      .replace(/\s*[|\u2013\u2014-]\s*[^|\u2013\u2014-]{2,40}$/, '')
+      .replace(/\s*(?:[|\u2013\u2014]|\s-\s)\s*[^|\u2013\u2014]{2,40}$/, '')
       .trim();
     const fallbackTitle = rawFallbackTitle || titleFromUrlPath(result.finalUrl);
 

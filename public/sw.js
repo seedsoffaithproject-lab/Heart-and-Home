@@ -1,4 +1,4 @@
-const CACHE_NAME = 'heart-and-home-v1';
+const CACHE_NAME = 'heart-and-home-v2';
 const APP_SHELL_URLS = [
   '/',
   '/manifest.json',
