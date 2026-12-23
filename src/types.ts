@@ -101,12 +101,24 @@ export interface Deal {
   clippingImageUrl?: string;
 }
 
+export interface NutritionInfo {
+  calories: number;
+  proteinG: number;
+  carbsG: number;
+  fatG: number;
+  fiberG: number;
+  sodiumMg: number;
+}
+
 export interface Recipe {
   id: string;
   title: string;
   tags: string[];
   servings: number;
   prepMinutes: number;
+  activePrepMinutes?: number;
+  cookMinutes?: number;
+  nutritionPerServing?: NutritionInfo;
   stapleIds: string[];
   customIngredients?: string[];
   leftoverPartnerStapleId: string | null;

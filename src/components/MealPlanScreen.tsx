@@ -3,6 +3,7 @@ import {
   ChevronRight,
   Clock,
   ExternalLink,
+  Flame,
   Heart,
   Link2,
   Lock,
@@ -16,6 +17,10 @@ import {
 } from 'lucide-react';
 import React, { useMemo, useState } from 'react';
 import type { AppState, DietaryTag, PlannedDinner, Recipe } from '../types';
+import {
+  getRecipeNutritionPerServing,
+  getRecipeTimeBreakdown,
+} from '../utils/nutrition';
 import {
   DIETARY_RESTRICTION_OPTIONS,
   getAllRecipes,
@@ -104,6 +109,7 @@ export const MealPlanScreen: React.FC<MealPlanScreenProps> = ({
     null
   );
   const [previewRecipe, setPreviewRecipe] = useState<Recipe | null>(null);
+  const [openNutritionOnSheet, setOpenNutritionOnSheet] = useState(false);
   const [showTrialPrompt, setShowTrialPrompt] = useState(false);
 
   // Dietary restrictions & allergies drawer
@@ -1100,8 +1106,9 @@ export const MealPlanScreen: React.FC<MealPlanScreenProps> = ({
                             </span>
                           )}
                         </div>
-                        <p className="text-xs text-[#5B574F]">
-                          {recipe.prepMinutes} min · {recipe.servings} servings
+                        <p className="text-xs text-[#5B574F] tabular-nums">
+                          {getRecipeTimeBreakdown(recipe).shortLabel} ·{' '}
+                          {recipe.servings} servings
                           {recipe.tags.filter((t) => t !== 'All-Purpose')
                             .length > 0
                             ? ` · ${recipe.tags
@@ -1136,6 +1143,7 @@ export const MealPlanScreen: React.FC<MealPlanScreenProps> = ({
                           type="button"
                           onClick={() => {
                             setSelectedDinner(null);
+                            setOpenNutritionOnSheet(false);
                             setPreviewRecipe(recipe);
                           }}
                           className="min-h-[36px] rounded-xl border border-[#E6DFD3] bg-[#FAF7F2] px-2.5 text-xs font-semibold text-[#262522] hover:bg-[#EFE9DF]"
@@ -1222,6 +1230,7 @@ export const MealPlanScreen: React.FC<MealPlanScreenProps> = ({
               type="button"
               onClick={() => {
                 setPreviewRecipe(null);
+                setOpenNutritionOnSheet(false);
                 setSelectedDinner(dinner);
               }}
               className="group w-full text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#5E7563]"
@@ -1256,7 +1265,7 @@ export const MealPlanScreen: React.FC<MealPlanScreenProps> = ({
               <div className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-[#5B574F] tabular-nums">
                 <span className="inline-flex items-center gap-1">
                   <Clock className="h-3.5 w-3.5" aria-hidden="true" />
-                  {dinner.recipe.prepMinutes} min
+                  {getRecipeTimeBreakdown(dinner.recipe).shortLabel}
                 </span>
                 <span aria-hidden="true">·</span>
                 <span>{dinner.recipe.servings} servings</span>
@@ -1304,17 +1313,35 @@ export const MealPlanScreen: React.FC<MealPlanScreenProps> = ({
             </button>
 
             <div className="mt-4 flex items-center justify-between gap-2 border-t border-[#EFE9DF] pt-3">
-              <div className="flex items-center gap-1.5">
+              <div className="flex flex-wrap items-center gap-1.5">
                 <button
                   type="button"
                   onClick={() => {
                     setPreviewRecipe(null);
+                    setOpenNutritionOnSheet(false);
                     setSelectedDinner(dinner);
                   }}
                   className="min-h-[40px] rounded-xl px-2.5 text-xs font-semibold text-[#5E7563] hover:bg-[#E6EDE7]"
                 >
                   View recipe &amp; steps
                 </button>
+                {getRecipeNutritionPerServing(dinner.recipe) && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setPreviewRecipe(null);
+                      setOpenNutritionOnSheet(true);
+                      setSelectedDinner(dinner);
+                    }}
+                    className="inline-flex min-h-[38px] items-center gap-1 rounded-xl border border-[#E6DFD3] bg-[#FAF7F2] px-2.5 text-xs font-semibold text-[#262522] transition-colors hover:bg-[#EFE9DF]"
+                  >
+                    <Flame
+                      className="h-3.5 w-3.5 text-[#5E7563]"
+                      aria-hidden="true"
+                    />
+                    <span>Nutrition</span>
+                  </button>
+                )}
                 <button
                   type="button"
                   onClick={() => onToggleFavoriteRecipe(dinner.recipe.id)}
@@ -1403,10 +1430,12 @@ export const MealPlanScreen: React.FC<MealPlanScreenProps> = ({
         isFavorite={
           activeSheetRecipe ? favoriteSet.has(activeSheetRecipe.id) : false
         }
+        initialShowNutrition={openNutritionOnSheet}
         onToggleFavorite={onToggleFavoriteRecipe}
         onClose={() => {
           setSelectedDinner(null);
           setPreviewRecipe(null);
+          setOpenNutritionOnSheet(false);
         }}
       />
     </div>

@@ -4,7 +4,17 @@
     "title": "Sheet-Pan Herb Chicken & Roasted Potatoes",
     "tags": ["All-Purpose", "Gluten-Free", "Kid-Friendly"],
     "servings": 4,
-    "prepMinutes": 35,
+    "prepMinutes": 50,
+    "activePrepMinutes": 15,
+    "cookMinutes": 35,
+    "nutritionPerServing": {
+      "calories": 470,
+      "proteinG": 31,
+      "carbsG": 40,
+      "fatG": 20,
+      "fiberG": 5,
+      "sodiumMg": 480
+    },
     "stapleIds": ["chicken-drumsticks", "russet-potatoes", "carrots", "yellow-onions", "garlic"],
     "leftoverPartnerStapleId": "russet-potatoes",
     "steps": [
@@ -20,7 +30,17 @@
     "title": "Warming Red Lentil, Carrot & Celery Soup",
     "tags": ["All-Purpose", "Vegetarian", "Gluten-Free", "Kid-Friendly"],
     "servings": 4,
-    "prepMinutes": 30,
+    "prepMinutes": 35,
+    "activePrepMinutes": 10,
+    "cookMinutes": 25,
+    "nutritionPerServing": {
+      "calories": 330,
+      "proteinG": 18,
+      "carbsG": 52,
+      "fatG": 5,
+      "fiberG": 14,
+      "sodiumMg": 560
+    },
     "stapleIds": ["red-lentils", "carrots", "celery", "yellow-onions", "vegetable-broth", "diced-tomatoes"],
     "leftoverPartnerStapleId": "celery",
     "steps": [
@@ -36,7 +56,17 @@
     "title": "Savory Ground Beef & Cabbage Rice Skillet",
     "tags": ["All-Purpose", "Gluten-Free", "Kid-Friendly"],
     "servings": 4,
-    "prepMinutes": 25,
+    "prepMinutes": 30,
+    "activePrepMinutes": 10,
+    "cookMinutes": 20,
+    "nutritionPerServing": {
+      "calories": 520,
+      "proteinG": 26,
+      "carbsG": 55,
+      "fatG": 21,
+      "fiberG": 5,
+      "sodiumMg": 420
+    },
     "stapleIds": ["ground-beef", "green-cabbage", "yellow-onions", "carrots", "long-grain-rice", "garlic"],
     "leftoverPartnerStapleId": "green-cabbage",
     "steps": [
@@ -52,7 +82,17 @@
     "title": "Budget Egg & Frozen-Veg Fried Rice",
     "tags": ["All-Purpose", "Vegetarian", "Gluten-Free", "Kid-Friendly"],
     "servings": 4,
-    "prepMinutes": 20,
+    "prepMinutes": 25,
+    "activePrepMinutes": 10,
+    "cookMinutes": 15,
+    "nutritionPerServing": {
+      "calories": 445,
+      "proteinG": 16,
+      "carbsG": 62,
+      "fatG": 14,
+      "fiberG": 4,
+      "sodiumMg": 380
+    },
     "stapleIds": ["eggs", "long-grain-rice", "frozen-mixed-veg", "yellow-onions", "garlic"],
     "leftoverPartnerStapleId": "yellow-onions",
     "steps": [
@@ -68,7 +108,17 @@
     "title": "Cozy Chickpea, Tomato & Spinach Skillet",
     "tags": ["All-Purpose", "Vegetarian", "Gluten-Free"],
     "servings": 4,
-    "prepMinutes": 25,
+    "prepMinutes": 28,
+    "activePrepMinutes": 10,
+    "cookMinutes": 18,
+    "nutritionPerServing": {
+      "calories": 395,
+      "proteinG": 12,
+      "carbsG": 68,
+      "fatG": 8,
+      "fiberG": 9,
+      "sodiumMg": 410
+    },
     "stapleIds": ["chickpeas", "diced-tomatoes", "spinach", "yellow-onions", "garlic", "long-grain-rice"],
     "leftoverPartnerStapleId": "yellow-onions",
     "steps": [
@@ -84,7 +134,17 @@
     "title": "Black Bean, Corn & Tortilla Crunch Bowls",
     "tags": ["All-Purpose", "Vegetarian", "Gluten-Free", "Kid-Friendly"],
     "servings": 4,
-    "prepMinutes": 20,
+    "prepMinutes": 25,
+    "activePrepMinutes": 10,
+    "cookMinutes": 15,
+    "nutritionPerServing": {
+      "calories": 560,
+      "proteinG": 20,
+      "carbsG": 70,
+      "fatG": 22,
+      "fiberG": 9,
+      "sodiumMg": 610
+    },
     "stapleIds": ["black-beans", "frozen-corn", "long-grain-rice", "cheddar-cheese", "sour-cream", "tortilla-chips"],
     "leftoverPartnerStapleId": null,
     "steps": [
@@ -101,6 +161,16 @@
     "tags": ["All-Purpose", "Gluten-Free", "Kid-Friendly"],
     "servings": 4,
     "prepMinutes": 35,
+    "activePrepMinutes": 15,
+    "cookMinutes": 20,
+    "nutritionPerServing": {
+      "calories": 490,
+      "proteinG": 36,
+      "carbsG": 57,
+      "fatG": 12,
+      "fiberG": 3,
+      "sodiumMg": 420
+    },
     "stapleIds": ["chicken-breasts", "plain-yogurt", "lemons", "garlic", "long-grain-rice", "frozen-peas"],
     "leftoverPartnerStapleId": null,
     "steps": [
@@ -115,7 +185,17 @@
     "title": "Mild Sausage, Pepper & Tomato Spaghetti",
     "tags": ["All-Purpose", "Kid-Friendly"],
     "servings": 4,
-    "prepMinutes": 30,
+    "prepMinutes": 32,
+    "activePrepMinutes": 10,
+    "cookMinutes": 22,
+    "nutritionPerServing": {
+      "calories": 610,
+      "proteinG": 25,
+      "carbsG": 69,
+      "fatG": 25,
+      "fiberG": 6,
+      "sodiumMg": 740
+    },
     "stapleIds": ["mild-sausages", "spaghetti-pasta", "bell-peppers", "yellow-onions", "diced-tomatoes", "garlic"],
     "leftoverPartnerStapleId": "yellow-onions",
     "steps": [
@@ -130,7 +210,17 @@
     "title": "Crispy Sheet-Pan Tofu & Broccoli Bowls",
     "tags": ["All-Purpose", "Vegetarian", "Gluten-Free"],
     "servings": 4,
-    "prepMinutes": 30,
+    "prepMinutes": 35,
+    "activePrepMinutes": 10,
+    "cookMinutes": 25,
+    "nutritionPerServing": {
+      "calories": 430,
+      "proteinG": 17,
+      "carbsG": 59,
+      "fatG": 14,
+      "fiberG": 6,
+      "sodiumMg": 360
+    },
     "stapleIds": ["extra-firm-tofu", "frozen-broccoli", "carrots", "long-grain-rice", "garlic"],
     "leftoverPartnerStapleId": "carrots",
     "steps": [
@@ -146,7 +236,17 @@
     "title": "Skillet Potato, Spinach & Cheddar Frittata",
     "tags": ["All-Purpose", "Vegetarian", "Gluten-Free", "Kid-Friendly"],
     "servings": 4,
-    "prepMinutes": 30,
+    "prepMinutes": 34,
+    "activePrepMinutes": 12,
+    "cookMinutes": 22,
+    "nutritionPerServing": {
+      "calories": 455,
+      "proteinG": 24,
+      "carbsG": 31,
+      "fatG": 26,
+      "fiberG": 4,
+      "sodiumMg": 560
+    },
     "stapleIds": ["eggs", "russet-potatoes", "spinach", "cheddar-cheese", "yellow-onions", "milk"],
     "leftoverPartnerStapleId": "russet-potatoes",
     "steps": [
@@ -161,7 +261,17 @@
     "title": "Homestyle Chicken, Celery & Carrot Pot",
     "tags": ["All-Purpose", "Kid-Friendly"],
     "servings": 4,
-    "prepMinutes": 35,
+    "prepMinutes": 38,
+    "activePrepMinutes": 12,
+    "cookMinutes": 26,
+    "nutritionPerServing": {
+      "calories": 435,
+      "proteinG": 29,
+      "carbsG": 46,
+      "fatG": 14,
+      "fiberG": 4,
+      "sodiumMg": 620
+    },
     "stapleIds": ["chicken-thighs", "celery", "carrots", "yellow-onions", "vegetable-broth", "spaghetti-pasta"],
     "leftoverPartnerStapleId": "celery",
     "steps": [
@@ -176,7 +286,17 @@
     "title": "Hearty Cabbage, Potato & Lentil Pot",
     "tags": ["All-Purpose", "Vegetarian", "Gluten-Free"],
     "servings": 4,
-    "prepMinutes": 35,
+    "prepMinutes": 37,
+    "activePrepMinutes": 12,
+    "cookMinutes": 25,
+    "nutritionPerServing": {
+      "calories": 345,
+      "proteinG": 16,
+      "carbsG": 58,
+      "fatG": 5,
+      "fiberG": 12,
+      "sodiumMg": 540
+    },
     "stapleIds": ["green-cabbage", "russet-potatoes", "red-lentils", "carrots", "celery", "vegetable-broth"],
     "leftoverPartnerStapleId": "green-cabbage",
     "steps": [
@@ -192,6 +312,16 @@
     "tags": ["All-Purpose", "Kid-Friendly"],
     "servings": 4,
     "prepMinutes": 25,
+    "activePrepMinutes": 10,
+    "cookMinutes": 15,
+    "nutritionPerServing": {
+      "calories": 620,
+      "proteinG": 33,
+      "carbsG": 46,
+      "fatG": 33,
+      "fiberG": 7,
+      "sodiumMg": 780
+    },
     "stapleIds": ["ground-beef", "black-beans", "flour-tortillas", "cheddar-cheese", "bell-peppers", "sour-cream"],
     "leftoverPartnerStapleId": null,
     "steps": [
@@ -206,7 +336,17 @@
     "title": "Quick Chicken & Corn Soft Tacos",
     "tags": ["All-Purpose", "Gluten-Free", "Kid-Friendly"],
     "servings": 4,
-    "prepMinutes": 25,
+    "prepMinutes": 27,
+    "activePrepMinutes": 12,
+    "cookMinutes": 15,
+    "nutritionPerServing": {
+      "calories": 455,
+      "proteinG": 32,
+      "carbsG": 42,
+      "fatG": 17,
+      "fiberG": 6,
+      "sodiumMg": 510
+    },
     "stapleIds": ["chicken-breasts", "corn-tortillas", "frozen-corn", "green-cabbage", "cheddar-cheese", "lemons"],
     "leftoverPartnerStapleId": "green-cabbage",
     "steps": [
@@ -221,7 +361,17 @@
     "title": "Butter, Garlic & Sweet Pea Spaghetti",
     "tags": ["All-Purpose", "Vegetarian", "Kid-Friendly"],
     "servings": 4,
-    "prepMinutes": 20,
+    "prepMinutes": 22,
+    "activePrepMinutes": 8,
+    "cookMinutes": 14,
+    "nutritionPerServing": {
+      "calories": 515,
+      "proteinG": 18,
+      "carbsG": 68,
+      "fatG": 19,
+      "fiberG": 6,
+      "sodiumMg": 410
+    },
     "stapleIds": ["spaghetti-pasta", "frozen-peas", "butter", "garlic", "cheddar-cheese", "lemons"],
     "leftoverPartnerStapleId": null,
     "steps": [

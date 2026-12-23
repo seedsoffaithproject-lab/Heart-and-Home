@@ -1,6 +1,7 @@
 import {
   Clock,
   ExternalLink,
+  Flame,
   Heart,
   Link2,
   Plus,
@@ -12,6 +13,10 @@ import {
 } from 'lucide-react';
 import React, { useMemo, useState } from 'react';
 import type { AppState, PlannedDinner, Recipe } from '../types';
+import {
+  getRecipeNutritionPerServing,
+  getRecipeTimeBreakdown,
+} from '../utils/nutrition';
 import {
   getAllRecipes,
   getAllStaplesMap,
@@ -53,6 +58,7 @@ export const FavoritesScreen: React.FC<FavoritesScreenProps> = ({
   const [filterMode, setFilterMode] = useState<FavoritesFilter>('all');
   const [targetSlot, setTargetSlot] = useState<number>(0);
   const [previewRecipe, setPreviewRecipe] = useState<Recipe | null>(null);
+  const [openNutritionOnSheet, setOpenNutritionOnSheet] = useState(false);
   const [assignedFeedbackId, setAssignedFeedbackId] = useState<string | null>(
     null
   );
@@ -552,7 +558,10 @@ export const FavoritesScreen: React.FC<FavoritesScreenProps> = ({
 
                   <button
                     type="button"
-                    onClick={() => setPreviewRecipe(recipe)}
+                    onClick={() => {
+                      setOpenNutritionOnSheet(false);
+                      setPreviewRecipe(recipe);
+                    }}
                     className="mt-1.5 block w-full text-left"
                   >
                     <h2 className="font-display text-lg font-semibold leading-snug text-[#262522] hover:text-[#5E7563]">
@@ -563,7 +572,7 @@ export const FavoritesScreen: React.FC<FavoritesScreenProps> = ({
                   <div className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-[#5B574F] tabular-nums">
                     <span className="inline-flex items-center gap-1">
                       <Clock className="h-3.5 w-3.5" aria-hidden="true" />
-                      {recipe.prepMinutes} min
+                      {getRecipeTimeBreakdown(recipe).shortLabel}
                     </span>
                     <span aria-hidden="true">·</span>
                     <span className="inline-flex items-center gap-1">
@@ -591,14 +600,33 @@ export const FavoritesScreen: React.FC<FavoritesScreenProps> = ({
                 </div>
 
                 <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-[#EFE9DF] pt-3">
-                  <div className="flex items-center gap-2">
+                  <div className="flex flex-wrap items-center gap-1.5">
                     <button
                       type="button"
-                      onClick={() => setPreviewRecipe(recipe)}
+                      onClick={() => {
+                        setOpenNutritionOnSheet(false);
+                        setPreviewRecipe(recipe);
+                      }}
                       className="min-h-[38px] rounded-xl px-2.5 text-xs font-semibold text-[#5E7563] hover:bg-[#E6EDE7]"
                     >
                       View recipe
                     </button>
+                    {getRecipeNutritionPerServing(recipe) && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setOpenNutritionOnSheet(true);
+                          setPreviewRecipe(recipe);
+                        }}
+                        className="inline-flex min-h-[36px] items-center gap-1 rounded-xl border border-[#E6DFD3] bg-[#FAF7F2] px-2.5 text-xs font-semibold text-[#262522] transition-colors hover:bg-[#EFE9DF]"
+                      >
+                        <Flame
+                          className="h-3.5 w-3.5 text-[#5E7563]"
+                          aria-hidden="true"
+                        />
+                        <span>Nutrition</span>
+                      </button>
+                    )}
                     {safeUrl && (
                       <a
                         href={safeUrl}
@@ -640,8 +668,12 @@ export const FavoritesScreen: React.FC<FavoritesScreenProps> = ({
             ? (state.favoriteRecipeIds ?? []).includes(previewRecipe.id)
             : false
         }
+        initialShowNutrition={openNutritionOnSheet}
         onToggleFavorite={onToggleFavoriteRecipe}
-        onClose={() => setPreviewRecipe(null)}
+        onClose={() => {
+          setPreviewRecipe(null);
+          setOpenNutritionOnSheet(false);
+        }}
       />
     </div>
   );

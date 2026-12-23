@@ -275,7 +275,7 @@ export const KitchenMealBuilder: React.FC<KitchenMealBuilderProps> = ({
                         <div className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-[#5B574F] tabular-nums">
                           <span className="inline-flex items-center gap-1">
                             <Clock className="h-3.5 w-3.5" aria-hidden="true" />
-                            {meal.prepMinutes} min
+                            Prep {meal.prepMinutes} min
                           </span>
                           <span aria-hidden="true">·</span>
                           <span>{meal.servings} servings</span>

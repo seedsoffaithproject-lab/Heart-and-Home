@@ -1,6 +1,19 @@
-import { Check, Clock, ExternalLink, Heart, Tag, Users, X } from 'lucide-react';
-import React from 'react';
+import {
+  Check,
+  Clock,
+  ExternalLink,
+  Flame,
+  Heart,
+  Tag,
+  Users,
+  X,
+} from 'lucide-react';
+import React, { useEffect, useState } from 'react';
 import type { AppState, Recipe } from '../types';
+import {
+  getRecipeNutritionPerServing,
+  getRecipeTimeBreakdown,
+} from '../utils/nutrition';
 import {
   getActiveDeals,
   getAllStaplesMap,
@@ -14,6 +27,7 @@ interface RecipeSheetProps {
   finishesBadge?: string | null;
   state: AppState;
   isFavorite?: boolean;
+  initialShowNutrition?: boolean;
   onToggleFavorite?: (recipeId: string) => void;
   onClose: () => void;
 }
@@ -23,9 +37,16 @@ export const RecipeSheet: React.FC<RecipeSheetProps> = ({
   finishesBadge,
   state,
   isFavorite = false,
+  initialShowNutrition = false,
   onToggleFavorite,
   onClose,
 }) => {
+  const [showNutrition, setShowNutrition] = useState(initialShowNutrition);
+
+  useEffect(() => {
+    setShowNutrition(initialShowNutrition);
+  }, [recipe?.id, initialShowNutrition]);
+
   if (!recipe) return null;
 
   const safeSourceUrl = isSafeHttpUrl(recipe.sourceUrl)
@@ -35,6 +56,8 @@ export const RecipeSheet: React.FC<RecipeSheetProps> = ({
   const allStaplesMap = getAllStaplesMap(state);
   const activeDeals = getActiveDeals(state);
   const customExtras = recipe.customIngredients ?? [];
+  const timeInfo = getRecipeTimeBreakdown(recipe);
+  const nutrition = getRecipeNutritionPerServing(recipe);
 
   return (
     <div
@@ -80,9 +103,12 @@ export const RecipeSheet: React.FC<RecipeSheetProps> = ({
                 {recipe.servings} servings
               </span>
               <span aria-hidden="true">·</span>
-              <span className="inline-flex items-center gap-1">
+              <span className="inline-flex items-center gap-1 tabular-nums">
                 <Clock className="h-3.5 w-3.5" aria-hidden="true" />
-                {recipe.prepMinutes} min
+                {timeInfo.shortLabel}
+                {timeInfo.cookMinutes !== null
+                  ? ` (${timeInfo.totalMinutes} min total)`
+                  : ''}
               </span>
               {recipe.tags.filter((t) => t !== 'All-Purpose').length > 0 && (
                 <>
@@ -163,6 +189,85 @@ export const RecipeSheet: React.FC<RecipeSheetProps> = ({
                 <p className={state.avoidIngredients.length > 0 ? 'mt-0.5' : ''}>
                   Special request: {state.specialDietaryNotes}
                 </p>
+              )}
+            </div>
+          )}
+
+          {/* Nutrition per serving toggle & card */}
+          {nutrition && (
+            <div>
+              <button
+                type="button"
+                onClick={() => setShowNutrition((prev) => !prev)}
+                aria-expanded={showNutrition}
+                className={`inline-flex min-h-[38px] items-center gap-1.5 rounded-full border px-3.5 text-xs font-semibold transition-colors ${
+                  showNutrition
+                    ? 'border-[#5E7563] bg-[#E6EDE7] text-[#2F4234]'
+                    : 'border-[#E6DFD3] bg-[#FAF7F2] text-[#262522] hover:bg-[#EFE9DF]'
+                }`}
+              >
+                <Flame
+                  className="h-3.5 w-3.5 text-[#5E7563]"
+                  aria-hidden="true"
+                />
+                <span>
+                  {showNutrition
+                    ? 'Hide nutrition info'
+                    : 'Nutrition per serving'}
+                </span>
+              </button>
+
+              {showNutrition && (
+                <div className="mt-2.5 rounded-2xl border border-[#E6DFD3] bg-[#FAF7F2] p-4">
+                  <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-[#E6DFD3] pb-2.5">
+                    <div>
+                      <p className="text-[11px] font-semibold uppercase tracking-wide text-[#5E7563]">
+                        Nutrition Per Serving
+                      </p>
+                      <p className="text-[11px] text-[#5B574F]">
+                        Based on {recipe.servings}{' '}
+                        {recipe.servings === 1 ? 'serving' : 'servings'}
+                      </p>
+                    </div>
+                    <p className="font-display text-2xl font-bold text-[#262522] tabular-nums">
+                      {nutrition.info.calories}{' '}
+                      <span className="font-sans text-xs font-semibold text-[#5B574F]">
+                        kcal
+                      </span>
+                    </p>
+                  </div>
+
+                  <div className="mt-3 grid grid-cols-3 gap-2 sm:grid-cols-5">
+                    {[
+                      { label: 'Protein', value: `${nutrition.info.proteinG} g` },
+                      { label: 'Carbs', value: `${nutrition.info.carbsG} g` },
+                      { label: 'Fat', value: `${nutrition.info.fatG} g` },
+                      { label: 'Fibre', value: `${nutrition.info.fiberG} g` },
+                      {
+                        label: 'Sodium',
+                        value: `${nutrition.info.sodiumMg} mg`,
+                      },
+                    ].map((stat) => (
+                      <div
+                        key={stat.label}
+                        className="rounded-xl border border-[#E6DFD3] bg-[#FFFFFF] px-2.5 py-2 text-center"
+                      >
+                        <p className="text-[10px] font-semibold uppercase tracking-wide text-[#5B574F]">
+                          {stat.label}
+                        </p>
+                        <p className="mt-0.5 text-sm font-bold text-[#262522] tabular-nums">
+                          {stat.value}
+                        </p>
+                      </div>
+                    ))}
+                  </div>
+
+                  <p className="mt-2.5 text-[11px] leading-relaxed text-[#5B574F]">
+                    {nutrition.isCatalogEstimate
+                      ? 'Estimated from catalog ingredients — actual nutrition varies by brand, amounts, and oil or seasoning used.'
+                      : 'Estimated per-serving values — actual nutrition varies by brand, cut, and oil or seasoning used.'}
+                  </p>
+                </div>
               )}
             </div>
           )}
