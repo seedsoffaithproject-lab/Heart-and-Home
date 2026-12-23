@@ -204,6 +204,7 @@ export interface AppState {
   dietaryRestrictions: string[];
   avoidIngredients: string[];
   specialDietaryNotes: string;
+  watchlistTargets: Record<string, number>;
 }
 
 export interface PlannedDinner {

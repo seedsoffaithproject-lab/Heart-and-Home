@@ -2,19 +2,12 @@
   {
     "id": "sheet-pan-chicken-potatoes",
     "title": "Sheet-Pan Herb Chicken & Roasted Potatoes",
-    "tags": ["All-Purpose", "Gluten-Free", "Kid-Friendly"],
+    "tags": ["All-Purpose", "Gluten-Free", "Kid-Friendly", "Sheet Pan"],
     "servings": 4,
     "prepMinutes": 50,
     "activePrepMinutes": 15,
     "cookMinutes": 35,
-    "nutritionPerServing": {
-      "calories": 470,
-      "proteinG": 31,
-      "carbsG": 40,
-      "fatG": 20,
-      "fiberG": 5,
-      "sodiumMg": 480
-    },
+    "nutritionPerServing": { "calories": 470, "proteinG": 31, "carbsG": 40, "fatG": 20, "fiberG": 5, "sodiumMg": 480 },
     "stapleIds": ["chicken-drumsticks", "russet-potatoes", "carrots", "yellow-onions", "garlic"],
     "leftoverPartnerStapleId": "russet-potatoes",
     "steps": [
@@ -28,19 +21,12 @@
   {
     "id": "one-pot-lentil-carrot-soup",
     "title": "Warming Red Lentil, Carrot & Celery Soup",
-    "tags": ["All-Purpose", "Vegetarian", "Gluten-Free", "Kid-Friendly"],
+    "tags": ["All-Purpose", "Vegetarian", "Gluten-Free", "Kid-Friendly", "One-Pot", "Freezer-Friendly"],
     "servings": 4,
     "prepMinutes": 35,
     "activePrepMinutes": 10,
     "cookMinutes": 25,
-    "nutritionPerServing": {
-      "calories": 330,
-      "proteinG": 18,
-      "carbsG": 52,
-      "fatG": 5,
-      "fiberG": 14,
-      "sodiumMg": 560
-    },
+    "nutritionPerServing": { "calories": 330, "proteinG": 18, "carbsG": 52, "fatG": 5, "fiberG": 14, "sodiumMg": 560 },
     "stapleIds": ["red-lentils", "carrots", "celery", "yellow-onions", "vegetable-broth", "diced-tomatoes"],
     "leftoverPartnerStapleId": "celery",
     "steps": [
@@ -54,19 +40,12 @@
   {
     "id": "beef-cabbage-skillet",
     "title": "Savory Ground Beef & Cabbage Rice Skillet",
-    "tags": ["All-Purpose", "Gluten-Free", "Kid-Friendly"],
+    "tags": ["All-Purpose", "Gluten-Free", "Kid-Friendly", "One-Pot"],
     "servings": 4,
     "prepMinutes": 30,
     "activePrepMinutes": 10,
     "cookMinutes": 20,
-    "nutritionPerServing": {
-      "calories": 520,
-      "proteinG": 26,
-      "carbsG": 55,
-      "fatG": 21,
-      "fiberG": 5,
-      "sodiumMg": 420
-    },
+    "nutritionPerServing": { "calories": 520, "proteinG": 26, "carbsG": 55, "fatG": 21, "fiberG": 5, "sodiumMg": 420 },
     "stapleIds": ["ground-beef", "green-cabbage", "yellow-onions", "carrots", "long-grain-rice", "garlic"],
     "leftoverPartnerStapleId": "green-cabbage",
     "steps": [
@@ -80,19 +59,12 @@
   {
     "id": "black-bean-egg-fried-rice",
     "title": "Budget Egg & Frozen-Veg Fried Rice",
-    "tags": ["All-Purpose", "Vegetarian", "Gluten-Free", "Kid-Friendly"],
+    "tags": ["All-Purpose", "Vegetarian", "Gluten-Free", "Kid-Friendly", "Under 25 min", "One-Pot"],
     "servings": 4,
     "prepMinutes": 25,
     "activePrepMinutes": 10,
     "cookMinutes": 15,
-    "nutritionPerServing": {
-      "calories": 445,
-      "proteinG": 16,
-      "carbsG": 62,
-      "fatG": 14,
-      "fiberG": 4,
-      "sodiumMg": 380
-    },
+    "nutritionPerServing": { "calories": 445, "proteinG": 16, "carbsG": 62, "fatG": 14, "fiberG": 4, "sodiumMg": 380 },
     "stapleIds": ["eggs", "long-grain-rice", "frozen-mixed-veg", "yellow-onions", "garlic"],
     "leftoverPartnerStapleId": "yellow-onions",
     "steps": [
@@ -106,19 +78,12 @@
   {
     "id": "chickpea-spinach-tomato-stew",
     "title": "Cozy Chickpea, Tomato & Spinach Skillet",
-    "tags": ["All-Purpose", "Vegetarian", "Gluten-Free"],
+    "tags": ["All-Purpose", "Vegetarian", "Gluten-Free", "One-Pot", "Freezer-Friendly"],
     "servings": 4,
     "prepMinutes": 28,
     "activePrepMinutes": 10,
     "cookMinutes": 18,
-    "nutritionPerServing": {
-      "calories": 395,
-      "proteinG": 12,
-      "carbsG": 68,
-      "fatG": 8,
-      "fiberG": 9,
-      "sodiumMg": 410
-    },
+    "nutritionPerServing": { "calories": 395, "proteinG": 12, "carbsG": 68, "fatG": 8, "fiberG": 9, "sodiumMg": 410 },
     "stapleIds": ["chickpeas", "diced-tomatoes", "spinach", "yellow-onions", "garlic", "long-grain-rice"],
     "leftoverPartnerStapleId": "yellow-onions",
     "steps": [
@@ -132,19 +97,12 @@
   {
     "id": "black-bean-tortilla-crunch-bowls",
     "title": "Black Bean, Corn & Tortilla Crunch Bowls",
-    "tags": ["All-Purpose", "Vegetarian", "Gluten-Free", "Kid-Friendly"],
+    "tags": ["All-Purpose", "Vegetarian", "Gluten-Free", "Kid-Friendly", "Under 25 min"],
     "servings": 4,
     "prepMinutes": 25,
     "activePrepMinutes": 10,
     "cookMinutes": 15,
-    "nutritionPerServing": {
-      "calories": 560,
-      "proteinG": 20,
-      "carbsG": 70,
-      "fatG": 22,
-      "fiberG": 9,
-      "sodiumMg": 610
-    },
+    "nutritionPerServing": { "calories": 560, "proteinG": 20, "carbsG": 70, "fatG": 22, "fiberG": 9, "sodiumMg": 610 },
     "stapleIds": ["black-beans", "frozen-corn", "long-grain-rice", "cheddar-cheese", "sour-cream", "tortilla-chips"],
     "leftoverPartnerStapleId": null,
     "steps": [
@@ -163,14 +121,7 @@
     "prepMinutes": 35,
     "activePrepMinutes": 15,
     "cookMinutes": 20,
-    "nutritionPerServing": {
-      "calories": 490,
-      "proteinG": 36,
-      "carbsG": 57,
-      "fatG": 12,
-      "fiberG": 3,
-      "sodiumMg": 420
-    },
+    "nutritionPerServing": { "calories": 490, "proteinG": 36, "carbsG": 57, "fatG": 12, "fiberG": 3, "sodiumMg": 420 },
     "stapleIds": ["chicken-breasts", "plain-yogurt", "lemons", "garlic", "long-grain-rice", "frozen-peas"],
     "leftoverPartnerStapleId": null,
     "steps": [
@@ -183,19 +134,12 @@
   {
     "id": "sausage-peppers-spaghetti",
     "title": "Mild Sausage, Pepper & Tomato Spaghetti",
-    "tags": ["All-Purpose", "Kid-Friendly"],
+    "tags": ["All-Purpose", "Kid-Friendly", "One-Pot"],
     "servings": 4,
     "prepMinutes": 32,
     "activePrepMinutes": 10,
     "cookMinutes": 22,
-    "nutritionPerServing": {
-      "calories": 610,
-      "proteinG": 25,
-      "carbsG": 69,
-      "fatG": 25,
-      "fiberG": 6,
-      "sodiumMg": 740
-    },
+    "nutritionPerServing": { "calories": 610, "proteinG": 25, "carbsG": 69, "fatG": 25, "fiberG": 6, "sodiumMg": 740 },
     "stapleIds": ["mild-sausages", "spaghetti-pasta", "bell-peppers", "yellow-onions", "diced-tomatoes", "garlic"],
     "leftoverPartnerStapleId": "yellow-onions",
     "steps": [
@@ -208,19 +152,12 @@
   {
     "id": "tofu-broccoli-rice-bowl",
     "title": "Crispy Sheet-Pan Tofu & Broccoli Bowls",
-    "tags": ["All-Purpose", "Vegetarian", "Gluten-Free"],
+    "tags": ["All-Purpose", "Vegetarian", "Gluten-Free", "Sheet Pan"],
     "servings": 4,
     "prepMinutes": 35,
     "activePrepMinutes": 10,
     "cookMinutes": 25,
-    "nutritionPerServing": {
-      "calories": 430,
-      "proteinG": 17,
-      "carbsG": 59,
-      "fatG": 14,
-      "fiberG": 6,
-      "sodiumMg": 360
-    },
+    "nutritionPerServing": { "calories": 430, "proteinG": 17, "carbsG": 59, "fatG": 14, "fiberG": 6, "sodiumMg": 360 },
     "stapleIds": ["extra-firm-tofu", "frozen-broccoli", "carrots", "long-grain-rice", "garlic"],
     "leftoverPartnerStapleId": "carrots",
     "steps": [
@@ -234,19 +171,12 @@
   {
     "id": "cheesy-potato-egg-frittata",
     "title": "Skillet Potato, Spinach & Cheddar Frittata",
-    "tags": ["All-Purpose", "Vegetarian", "Gluten-Free", "Kid-Friendly"],
+    "tags": ["All-Purpose", "Vegetarian", "Gluten-Free", "Kid-Friendly", "One-Pot"],
     "servings": 4,
     "prepMinutes": 34,
     "activePrepMinutes": 12,
     "cookMinutes": 22,
-    "nutritionPerServing": {
-      "calories": 455,
-      "proteinG": 24,
-      "carbsG": 31,
-      "fatG": 26,
-      "fiberG": 4,
-      "sodiumMg": 560
-    },
+    "nutritionPerServing": { "calories": 455, "proteinG": 24, "carbsG": 31, "fatG": 26, "fiberG": 4, "sodiumMg": 560 },
     "stapleIds": ["eggs", "russet-potatoes", "spinach", "cheddar-cheese", "yellow-onions", "milk"],
     "leftoverPartnerStapleId": "russet-potatoes",
     "steps": [
@@ -259,19 +189,12 @@
   {
     "id": "chicken-celery-noodle-pot",
     "title": "Homestyle Chicken, Celery & Carrot Pot",
-    "tags": ["All-Purpose", "Kid-Friendly"],
+    "tags": ["All-Purpose", "Kid-Friendly", "One-Pot", "Freezer-Friendly"],
     "servings": 4,
     "prepMinutes": 38,
     "activePrepMinutes": 12,
     "cookMinutes": 26,
-    "nutritionPerServing": {
-      "calories": 435,
-      "proteinG": 29,
-      "carbsG": 46,
-      "fatG": 14,
-      "fiberG": 4,
-      "sodiumMg": 620
-    },
+    "nutritionPerServing": { "calories": 435, "proteinG": 29, "carbsG": 46, "fatG": 14, "fiberG": 4, "sodiumMg": 620 },
     "stapleIds": ["chicken-thighs", "celery", "carrots", "yellow-onions", "vegetable-broth", "spaghetti-pasta"],
     "leftoverPartnerStapleId": "celery",
     "steps": [
@@ -284,19 +207,12 @@
   {
     "id": "cabbage-lentil-potato-soup",
     "title": "Hearty Cabbage, Potato & Lentil Pot",
-    "tags": ["All-Purpose", "Vegetarian", "Gluten-Free"],
+    "tags": ["All-Purpose", "Vegetarian", "Gluten-Free", "One-Pot", "Freezer-Friendly"],
     "servings": 4,
     "prepMinutes": 37,
     "activePrepMinutes": 12,
     "cookMinutes": 25,
-    "nutritionPerServing": {
-      "calories": 345,
-      "proteinG": 16,
-      "carbsG": 58,
-      "fatG": 5,
-      "fiberG": 12,
-      "sodiumMg": 540
-    },
+    "nutritionPerServing": { "calories": 345, "proteinG": 16, "carbsG": 58, "fatG": 5, "fiberG": 12, "sodiumMg": 540 },
     "stapleIds": ["green-cabbage", "russet-potatoes", "red-lentils", "carrots", "celery", "vegetable-broth"],
     "leftoverPartnerStapleId": "green-cabbage",
     "steps": [
@@ -309,19 +225,12 @@
   {
     "id": "beef-bean-quesadillas",
     "title": "Skillet Beef & Black Bean Quesadillas",
-    "tags": ["All-Purpose", "Kid-Friendly"],
+    "tags": ["All-Purpose", "Kid-Friendly", "Under 25 min"],
     "servings": 4,
     "prepMinutes": 25,
     "activePrepMinutes": 10,
     "cookMinutes": 15,
-    "nutritionPerServing": {
-      "calories": 620,
-      "proteinG": 33,
-      "carbsG": 46,
-      "fatG": 33,
-      "fiberG": 7,
-      "sodiumMg": 780
-    },
+    "nutritionPerServing": { "calories": 620, "proteinG": 33, "carbsG": 46, "fatG": 33, "fiberG": 7, "sodiumMg": 780 },
     "stapleIds": ["ground-beef", "black-beans", "flour-tortillas", "cheddar-cheese", "bell-peppers", "sour-cream"],
     "leftoverPartnerStapleId": null,
     "steps": [
@@ -334,19 +243,12 @@
   {
     "id": "chicken-corn-soft-tacos",
     "title": "Quick Chicken & Corn Soft Tacos",
-    "tags": ["All-Purpose", "Gluten-Free", "Kid-Friendly"],
+    "tags": ["All-Purpose", "Gluten-Free", "Kid-Friendly", "Under 25 min"],
     "servings": 4,
     "prepMinutes": 27,
     "activePrepMinutes": 12,
     "cookMinutes": 15,
-    "nutritionPerServing": {
-      "calories": 455,
-      "proteinG": 32,
-      "carbsG": 42,
-      "fatG": 17,
-      "fiberG": 6,
-      "sodiumMg": 510
-    },
+    "nutritionPerServing": { "calories": 455, "proteinG": 32, "carbsG": 42, "fatG": 17, "fiberG": 6, "sodiumMg": 510 },
     "stapleIds": ["chicken-breasts", "corn-tortillas", "frozen-corn", "green-cabbage", "cheddar-cheese", "lemons"],
     "leftoverPartnerStapleId": "green-cabbage",
     "steps": [
@@ -359,19 +261,12 @@
   {
     "id": "creamy-butter-pea-pasta",
     "title": "Butter, Garlic & Sweet Pea Spaghetti",
-    "tags": ["All-Purpose", "Vegetarian", "Kid-Friendly"],
+    "tags": ["All-Purpose", "Vegetarian", "Kid-Friendly", "Under 25 min", "One-Pot"],
     "servings": 4,
     "prepMinutes": 22,
     "activePrepMinutes": 8,
     "cookMinutes": 14,
-    "nutritionPerServing": {
-      "calories": 515,
-      "proteinG": 18,
-      "carbsG": 68,
-      "fatG": 19,
-      "fiberG": 6,
-      "sodiumMg": 410
-    },
+    "nutritionPerServing": { "calories": 515, "proteinG": 18, "carbsG": 68, "fatG": 19, "fiberG": 6, "sodiumMg": 410 },
     "stapleIds": ["spaghetti-pasta", "frozen-peas", "butter", "garlic", "cheddar-cheese", "lemons"],
     "leftoverPartnerStapleId": null,
     "steps": [
@@ -379,6 +274,654 @@
       "Reserve 1/2 cup pasta cooking water, then drain pasta and peas.",
       "Melt 3 tbsp butter in the warm pot with 2 minced garlic cloves for 1 minute.",
       "Toss pasta, peas, reserved pasta water, grated cheddar, and a squeeze of lemon until glossy."
+    ]
+  },
+  {
+    "id": "slow-cooker-beef-bean-chili",
+    "title": "Slow Cooker Beef & Black Bean Chili",
+    "tags": ["All-Purpose", "Gluten-Free", "Kid-Friendly", "Slow Cooker", "Freezer-Friendly"],
+    "servings": 6,
+    "prepMinutes": 375,
+    "activePrepMinutes": 15,
+    "cookMinutes": 360,
+    "nutritionPerServing": { "calories": 410, "proteinG": 29, "carbsG": 34, "fatG": 17, "fiberG": 9, "sodiumMg": 590 },
+    "stapleIds": ["ground-beef", "black-beans", "diced-tomatoes", "bell-peppers", "yellow-onions", "garlic", "cheddar-cheese"],
+    "leftoverPartnerStapleId": "yellow-onions",
+    "steps": [
+      "Brown ground beef with diced onion, bell pepper, and garlic in a skillet; drain excess fat.",
+      "Transfer beef mixture to a slow cooker with 2 cans diced tomatoes and drained black beans.",
+      "Season with chili powder, cumin, paprika, salt, and black pepper.",
+      "Cook on LOW for 6 hours (or HIGH for 3 hours) until thick and rich.",
+      "Serve hot topped with shredded cheddar cheese."
+    ]
+  },
+  {
+    "id": "slow-cooker-chicken-potato-stew",
+    "title": "Slow Cooker Herb Chicken & Potato Stew",
+    "tags": ["All-Purpose", "Gluten-Free", "Kid-Friendly", "Slow Cooker", "Freezer-Friendly"],
+    "servings": 6,
+    "prepMinutes": 375,
+    "activePrepMinutes": 15,
+    "cookMinutes": 360,
+    "nutritionPerServing": { "calories": 385, "proteinG": 27, "carbsG": 36, "fatG": 14, "fiberG": 5, "sodiumMg": 520 },
+    "stapleIds": ["chicken-thighs", "russet-potatoes", "carrots", "celery", "yellow-onions", "vegetable-broth", "frozen-peas"],
+    "leftoverPartnerStapleId": "celery",
+    "steps": [
+      "Place cubed chicken thighs, diced potatoes, sliced carrots, chopped celery, and onion in the slow cooker.",
+      "Pour in vegetable broth and season with thyme, garlic powder, salt, and pepper.",
+      "Cover and cook on LOW for 6 hours until chicken pulls apart easily.",
+      "Stir in frozen peas 15 minutes before serving until heated through."
+    ]
+  },
+  {
+    "id": "slow-cooker-red-lentil-dahl",
+    "title": "Slow Cooker Creamy Red Lentil Dahl",
+    "tags": ["All-Purpose", "Vegetarian", "Gluten-Free", "Slow Cooker", "Freezer-Friendly"],
+    "servings": 6,
+    "prepMinutes": 310,
+    "activePrepMinutes": 10,
+    "cookMinutes": 300,
+    "nutritionPerServing": { "calories": 340, "proteinG": 16, "carbsG": 56, "fatG": 6, "fiberG": 12, "sodiumMg": 480 },
+    "stapleIds": ["red-lentils", "diced-tomatoes", "yellow-onions", "garlic", "vegetable-broth", "spinach", "long-grain-rice"],
+    "leftoverPartnerStapleId": "yellow-onions",
+    "steps": [
+      "Combine rinsed red lentils, diced tomatoes, chopped onion, minced garlic, vegetable broth, and 1 cup water in the slow cooker.",
+      "Season with curry powder, turmeric, cumin, and salt.",
+      "Cook on LOW 5 hours until lentils are silky and thick.",
+      "Fold in baby spinach right before serving over steamed white rice."
+    ]
+  },
+  {
+    "id": "slow-cooker-sausage-cabbage",
+    "title": "Slow Cooker Sausage, Cabbage & Potatoes",
+    "tags": ["All-Purpose", "Slow Cooker"],
+    "servings": 4,
+    "prepMinutes": 312,
+    "activePrepMinutes": 12,
+    "cookMinutes": 300,
+    "nutritionPerServing": { "calories": 480, "proteinG": 22, "carbsG": 44, "fatG": 24, "fiberG": 6, "sodiumMg": 760 },
+    "stapleIds": ["mild-sausages", "green-cabbage", "russet-potatoes", "carrots", "yellow-onions", "vegetable-broth"],
+    "leftoverPartnerStapleId": "green-cabbage",
+    "steps": [
+      "Chunk potatoes, carrots, onion, and half a head of green cabbage into the slow cooker.",
+      "Nestle whole or halved mild Italian sausages on top and pour in 1 cup vegetable broth.",
+      "Season with black pepper and caraway or dried thyme.",
+      "Cook on LOW 5 hours until potatoes are fork-tender and sausage is cooked through."
+    ]
+  },
+  {
+    "id": "slow-cooker-lemon-garlic-drumsticks",
+    "title": "Slow Cooker Lemon Garlic Drumsticks",
+    "tags": ["All-Purpose", "Gluten-Free", "Kid-Friendly", "Slow Cooker"],
+    "servings": 4,
+    "prepMinutes": 310,
+    "activePrepMinutes": 10,
+    "cookMinutes": 300,
+    "nutritionPerServing": { "calories": 410, "proteinG": 31, "carbsG": 26, "fatG": 20, "fiberG": 3, "sodiumMg": 450 },
+    "stapleIds": ["chicken-drumsticks", "russet-potatoes", "lemons", "garlic", "butter", "carrots"],
+    "leftoverPartnerStapleId": "russet-potatoes",
+    "steps": [
+      "Layer quartered potatoes and thick carrot coins on the bottom of the slow cooker.",
+      "Top with seasoned chicken drumsticks, minced garlic, lemon slices, and dots of butter.",
+      "Cook on LOW for 5 hours until tender and juicy.",
+      "Optionally broil drumsticks 3 minutes to crisp the skin."
+    ]
+  },
+  {
+    "id": "slow-cooker-black-bean-soup",
+    "title": "Slow Cooker Smoky Black Bean Soup",
+    "tags": ["All-Purpose", "Vegetarian", "Gluten-Free", "Slow Cooker", "Freezer-Friendly"],
+    "servings": 4,
+    "prepMinutes": 250,
+    "activePrepMinutes": 10,
+    "cookMinutes": 240,
+    "nutritionPerServing": { "calories": 325, "proteinG": 15, "carbsG": 49, "fatG": 8, "fiberG": 13, "sodiumMg": 620 },
+    "stapleIds": ["black-beans", "vegetable-broth", "bell-peppers", "yellow-onions", "garlic", "frozen-corn", "sour-cream"],
+    "leftoverPartnerStapleId": "yellow-onions",
+    "steps": [
+      "Add drained black beans, vegetable broth, diced bell pepper, onion, and garlic to the slow cooker.",
+      "Season with smoked paprika, cumin, salt, and pepper; cook on LOW 4 hours.",
+      "Lightly mash a scoop of beans in the pot to thicken, then stir in frozen corn for the last 15 minutes.",
+      "Serve with a dollop of sour cream."
+    ]
+  },
+  {
+    "id": "sheet-pan-sausage-peppers",
+    "title": "Sheet-Pan Sausage, Peppers & Potatoes",
+    "tags": ["All-Purpose", "Kid-Friendly", "Sheet Pan"],
+    "servings": 4,
+    "prepMinutes": 40,
+    "activePrepMinutes": 10,
+    "cookMinutes": 30,
+    "nutritionPerServing": { "calories": 530, "proteinG": 23, "carbsG": 43, "fatG": 29, "fiberG": 6, "sodiumMg": 770 },
+    "stapleIds": ["mild-sausages", "bell-peppers", "russet-potatoes", "yellow-onions", "garlic"],
+    "leftoverPartnerStapleId": "russet-potatoes",
+    "steps": [
+      "Preheat oven to 425°F (220°C).",
+      "Toss cubed russet potatoes, sliced bell peppers, onion wedges, and garlic with oil, salt, and Italian seasoning.",
+      "Slice mild sausages into thick pieces and arrange across the pan.",
+      "Roast 28 to 30 minutes, flipping halfway, until browned and crisp."
+    ]
+  },
+  {
+    "id": "sheet-pan-roasted-chickpea-veg",
+    "title": "Sheet-Pan Roasted Chickpeas & Broccoli",
+    "tags": ["All-Purpose", "Vegetarian", "Gluten-Free", "Sheet Pan"],
+    "servings": 4,
+    "prepMinutes": 35,
+    "activePrepMinutes": 10,
+    "cookMinutes": 25,
+    "nutritionPerServing": { "calories": 370, "proteinG": 13, "carbsG": 54, "fatG": 12, "fiberG": 11, "sodiumMg": 390 },
+    "stapleIds": ["chickpeas", "frozen-broccoli", "carrots", "yellow-onions", "plain-yogurt", "lemons"],
+    "leftoverPartnerStapleId": "carrots",
+    "steps": [
+      "Heat oven to 425°F (220°C). Drain and pat dry canned chickpeas.",
+      "Toss chickpeas, frozen broccoli, sliced carrots, and onion with oil, paprika, salt, and pepper.",
+      "Roast 22 to 25 minutes until chickpeas are crunchy and edges caramelize.",
+      "Drizzle with lemon-stirred plain Greek yogurt before serving."
+    ]
+  },
+  {
+    "id": "sheet-pan-chicken-thighs-cabbage",
+    "title": "Sheet-Pan Crispy Chicken Thighs & Cabbage",
+    "tags": ["All-Purpose", "Gluten-Free", "Sheet Pan"],
+    "servings": 4,
+    "prepMinutes": 45,
+    "activePrepMinutes": 10,
+    "cookMinutes": 35,
+    "nutritionPerServing": { "calories": 445, "proteinG": 34, "carbsG": 14, "fatG": 28, "fiberG": 4, "sodiumMg": 470 },
+    "stapleIds": ["chicken-thighs", "green-cabbage", "carrots", "yellow-onions", "garlic", "butter"],
+    "leftoverPartnerStapleId": "green-cabbage",
+    "steps": [
+      "Heat oven to 425°F (220°C). Cut half a head of green cabbage into thick wedges.",
+      "Arrange cabbage wedges, sliced carrots, and onion on a sheet pan; dot with melted butter and garlic.",
+      "Place seasoned chicken thighs over top and roast 32 to 35 minutes until golden and cooked through."
+    ]
+  },
+  {
+    "id": "sheet-pan-tofu-peppers-fajitas",
+    "title": "Sheet-Pan Tofu & Bell Pepper Fajitas",
+    "tags": ["All-Purpose", "Vegetarian", "Sheet Pan", "Kid-Friendly"],
+    "servings": 4,
+    "prepMinutes": 32,
+    "activePrepMinutes": 10,
+    "cookMinutes": 22,
+    "nutritionPerServing": { "calories": 465, "proteinG": 21, "carbsG": 50, "fatG": 20, "fiberG": 7, "sodiumMg": 640 },
+    "stapleIds": ["extra-firm-tofu", "bell-peppers", "yellow-onions", "flour-tortillas", "sour-cream", "cheddar-cheese"],
+    "leftoverPartnerStapleId": "yellow-onions",
+    "steps": [
+      "Slice extra-firm tofu into strips, along with bell peppers and 1 yellow onion.",
+      "Toss everything with oil, chili powder, cumin, garlic powder, and salt on a baking sheet.",
+      "Roast at 425°F (220°C) for 20 to 22 minutes until slightly charred.",
+      "Serve tucked inside warm flour tortillas with cheddar and sour cream."
+    ]
+  },
+  {
+    "id": "sheet-pan-lemon-chicken-broccoli",
+    "title": "Sheet-Pan Lemon Chicken & Broccoli",
+    "tags": ["All-Purpose", "Gluten-Free", "Kid-Friendly", "Sheet Pan", "Under 25 min"],
+    "servings": 4,
+    "prepMinutes": 25,
+    "activePrepMinutes": 8,
+    "cookMinutes": 17,
+    "nutritionPerServing": { "calories": 380, "proteinG": 38, "carbsG": 26, "fatG": 13, "fiberG": 4, "sodiumMg": 410 },
+    "stapleIds": ["chicken-breasts", "frozen-broccoli", "lemons", "garlic", "butter", "long-grain-rice"],
+    "leftoverPartnerStapleId": null,
+    "steps": [
+      "Heat oven to 425°F (220°C) and start rice simmering on the stove.",
+      "Cut chicken breasts into 1-inch chunks and toss with frozen broccoli, melted butter, garlic, lemon zest, salt, and pepper.",
+      "Roast 16 to 18 minutes until chicken is cooked through and broccoli edges are lightly browned.",
+      "Finish with fresh lemon juice over rice."
+    ]
+  },
+  {
+    "id": "sheet-pan-beef-potato-hash",
+    "title": "Crispy Beef, Potato & Pepper Sheet-Pan Hash",
+    "tags": ["All-Purpose", "Gluten-Free", "Kid-Friendly", "Sheet Pan"],
+    "servings": 4,
+    "prepMinutes": 42,
+    "activePrepMinutes": 12,
+    "cookMinutes": 30,
+    "nutritionPerServing": { "calories": 510, "proteinG": 27, "carbsG": 35, "fatG": 29, "fiberG": 4, "sodiumMg": 520 },
+    "stapleIds": ["ground-beef", "russet-potatoes", "bell-peppers", "yellow-onions", "eggs"],
+    "leftoverPartnerStapleId": "russet-potatoes",
+    "steps": [
+      "Heat oven to 425°F (220°C). Toss small-diced potatoes, bell pepper, and onion with oil, paprika, salt, and pepper.",
+      "Roast 20 minutes until potatoes begin to brown.",
+      "Crumble raw seasoned ground beef over the pan and return to oven 10 minutes until beef is cooked.",
+      "Top with fried eggs if desired and serve hot."
+    ]
+  },
+  {
+    "id": "one-pot-beef-taco-pasta",
+    "title": "One-Pot Ground Beef Taco Pasta",
+    "tags": ["All-Purpose", "Kid-Friendly", "One-Pot", "Under 25 min"],
+    "servings": 4,
+    "prepMinutes": 25,
+    "activePrepMinutes": 8,
+    "cookMinutes": 17,
+    "nutritionPerServing": { "calories": 595, "proteinG": 31, "carbsG": 64, "fatG": 24, "fiberG": 6, "sodiumMg": 710 },
+    "stapleIds": ["ground-beef", "spaghetti-pasta", "diced-tomatoes", "frozen-corn", "cheddar-cheese", "yellow-onions"],
+    "leftoverPartnerStapleId": "yellow-onions",
+    "steps": [
+      "Brown ground beef and diced onion in a wide deep pot; drain excess fat.",
+      "Add broken spaghetti, 1 can diced tomatoes, 2 cups water, frozen corn, and taco spices.",
+      "Simmer covered 13 to 15 minutes, stirring twice, until pasta is tender.",
+      "Stir in shredded cheddar cheese off the heat until creamy."
+    ]
+  },
+  {
+    "id": "one-pot-chicken-broccoli-rice",
+    "title": "Cheesy Chicken, Broccoli & Rice Pot",
+    "tags": ["All-Purpose", "Gluten-Free", "Kid-Friendly", "One-Pot", "Freezer-Friendly"],
+    "servings": 4,
+    "prepMinutes": 35,
+    "activePrepMinutes": 10,
+    "cookMinutes": 25,
+    "nutritionPerServing": { "calories": 530, "proteinG": 36, "carbsG": 50, "fatG": 20, "fiberG": 4, "sodiumMg": 630 },
+    "stapleIds": ["chicken-breasts", "frozen-broccoli", "long-grain-rice", "vegetable-broth", "cheddar-cheese", "milk", "garlic"],
+    "leftoverPartnerStapleId": null,
+    "steps": [
+      "Dice chicken breasts and sear in a deep skillet with garlic and butter for 5 minutes.",
+      "Add rinsed white rice, vegetable broth, and milk; bring to a gentle simmer and cover 15 minutes.",
+      "Tuck frozen broccoli on top, re-cover 5 minutes until bright green.",
+      "Fold in shredded cheddar cheese until velvety."
+    ]
+  },
+  {
+    "id": "one-pot-tomato-spinach-pasta",
+    "title": "Creamy Tomato, Garlic & Spinach Pasta",
+    "tags": ["All-Purpose", "Vegetarian", "Kid-Friendly", "One-Pot", "Under 25 min"],
+    "servings": 4,
+    "prepMinutes": 24,
+    "activePrepMinutes": 6,
+    "cookMinutes": 18,
+    "nutritionPerServing": { "calories": 485, "proteinG": 16, "carbsG": 71, "fatG": 15, "fiberG": 6, "sodiumMg": 510 },
+    "stapleIds": ["spaghetti-pasta", "diced-tomatoes", "spinach", "garlic", "yellow-onions", "butter", "sour-cream"],
+    "leftoverPartnerStapleId": "yellow-onions",
+    "steps": [
+      "Sauté diced onion and garlic in butter in a large pot for 3 minutes.",
+      "Add diced tomatoes, 2.5 cups water, salt, pepper, and spaghetti broken in half.",
+      "Simmer 12 minutes, stirring occasionally, until pasta is tender and sauce thickens.",
+      "Stir in baby spinach and 1/3 cup sour cream until silky."
+    ]
+  },
+  {
+    "id": "one-pot-beef-vegetable-soup",
+    "title": "Classic Ground Beef & Vegetable Soup",
+    "tags": ["All-Purpose", "Gluten-Free", "Kid-Friendly", "One-Pot", "Freezer-Friendly"],
+    "servings": 6,
+    "prepMinutes": 40,
+    "activePrepMinutes": 12,
+    "cookMinutes": 28,
+    "nutritionPerServing": { "calories": 320, "proteinG": 20, "carbsG": 26, "fatG": 15, "fiberG": 5, "sodiumMg": 560 },
+    "stapleIds": ["ground-beef", "frozen-mixed-veg", "russet-potatoes", "diced-tomatoes", "vegetable-broth", "celery", "yellow-onions"],
+    "leftoverPartnerStapleId": "celery",
+    "steps": [
+      "Brown ground beef with diced onion and celery in a stockpot.",
+      "Add cubed potatoes, diced tomatoes, vegetable broth, and 1 cup water.",
+      "Simmer 18 minutes until potatoes are tender.",
+      "Stir in frozen mixed vegetables and cook 6 more minutes before serving."
+    ]
+  },
+  {
+    "id": "one-pot-chickpea-coconut-free-curry",
+    "title": "Creamy Yogurt Chickpea & Pea Curry",
+    "tags": ["All-Purpose", "Vegetarian", "Gluten-Free", "One-Pot", "Under 25 min"],
+    "servings": 4,
+    "prepMinutes": 25,
+    "activePrepMinutes": 8,
+    "cookMinutes": 17,
+    "nutritionPerServing": { "calories": 420, "proteinG": 15, "carbsG": 69, "fatG": 9, "fiberG": 11, "sodiumMg": 440 },
+    "stapleIds": ["chickpeas", "frozen-peas", "plain-yogurt", "diced-tomatoes", "yellow-onions", "garlic", "long-grain-rice"],
+    "leftoverPartnerStapleId": "yellow-onions",
+    "steps": [
+      "Start rice cooking on a back burner.",
+      "Sauté onion and garlic 4 minutes with curry powder, salt, and pepper.",
+      "Add drained chickpeas, diced tomatoes, and frozen peas; simmer 10 minutes.",
+      "Remove from heat and swirl in plain Greek yogurt so it turns creamy without curdling."
+    ]
+  },
+  {
+    "id": "one-pot-sausage-bean-stew",
+    "title": "Rustic Sausage, Chickpea & Spinach Pot",
+    "tags": ["All-Purpose", "One-Pot", "Freezer-Friendly"],
+    "servings": 4,
+    "prepMinutes": 32,
+    "activePrepMinutes": 10,
+    "cookMinutes": 22,
+    "nutritionPerServing": { "calories": 440, "proteinG": 22, "carbsG": 30, "fatG": 25, "fiberG": 8, "sodiumMg": 790 },
+    "stapleIds": ["mild-sausages", "chickpeas", "spinach", "diced-tomatoes", "vegetable-broth", "carrots", "garlic"],
+    "leftoverPartnerStapleId": "carrots",
+    "steps": [
+      "Brown sliced mild Italian sausages in a Dutch oven or deep pot.",
+      "Add sliced carrots and garlic; cook 4 minutes.",
+      "Stir in drained chickpeas, diced tomatoes, and 2 cups vegetable broth; simmer 15 minutes.",
+      "Wilt in baby spinach right before ladling into bowls."
+    ]
+  },
+  {
+    "id": "quick-chicken-fried-rice",
+    "title": "20-Minute Chicken & Pea Fried Rice",
+    "tags": ["All-Purpose", "Gluten-Free", "Kid-Friendly", "Under 25 min", "One-Pot"],
+    "servings": 4,
+    "prepMinutes": 20,
+    "activePrepMinutes": 8,
+    "cookMinutes": 12,
+    "nutritionPerServing": { "calories": 465, "proteinG": 31, "carbsG": 56, "fatG": 13, "fiberG": 4, "sodiumMg": 410 },
+    "stapleIds": ["chicken-thighs", "long-grain-rice", "frozen-peas", "carrots", "eggs", "garlic"],
+    "leftoverPartnerStapleId": "carrots",
+    "steps": [
+      "Finely dice chicken thighs and stir-fry in a hot oiled skillet 6 minutes until cooked.",
+      "Add finely diced carrots, frozen peas, and garlic; cook 3 minutes.",
+      "Push aside, scramble 2 beaten eggs, then stir in 3 cups cooked rice until hot and lightly toasted."
+    ]
+  },
+  {
+    "id": "quick-egg-bean-burritos",
+    "title": "Quick Egg, Black Bean & Cheese Burritos",
+    "tags": ["All-Purpose", "Vegetarian", "Kid-Friendly", "Under 25 min", "Freezer-Friendly"],
+    "servings": 4,
+    "prepMinutes": 18,
+    "activePrepMinutes": 8,
+    "cookMinutes": 10,
+    "nutritionPerServing": { "calories": 530, "proteinG": 24, "carbsG": 52, "fatG": 25, "fiberG": 8, "sodiumMg": 760 },
+    "stapleIds": ["eggs", "black-beans", "flour-tortillas", "cheddar-cheese", "bell-peppers", "sour-cream"],
+    "leftoverPartnerStapleId": null,
+    "steps": [
+      "Sauté diced bell pepper in butter for 3 minutes, then add rinsed black beans.",
+      "Pour in 8 beaten eggs and gently scramble until softly set.",
+      "Spoon onto warm flour tortillas with cheddar cheese and sour cream; roll tight and toast seam-side down."
+    ]
+  },
+  {
+    "id": "quick-tofu-egg-scramble",
+    "title": "Savory Tofu, Spinach & Potato Scramble",
+    "tags": ["All-Purpose", "Vegetarian", "Gluten-Free", "Under 25 min", "One-Pot"],
+    "servings": 4,
+    "prepMinutes": 24,
+    "activePrepMinutes": 9,
+    "cookMinutes": 15,
+    "nutritionPerServing": { "calories": 350, "proteinG": 18, "carbsG": 34, "fatG": 16, "fiberG": 6, "sodiumMg": 340 },
+    "stapleIds": ["extra-firm-tofu", "russet-potatoes", "spinach", "yellow-onions", "garlic", "bell-peppers"],
+    "leftoverPartnerStapleId": "russet-potatoes",
+    "steps": [
+      "Par-cook small-diced potatoes in the microwave 4 minutes so they crisp quickly in the skillet.",
+      "Sauté potatoes, onion, bell pepper, and garlic in oil 6 minutes.",
+      "Crumble in extra-firm tofu with turmeric, salt, and pepper; cook 4 minutes and wilt in spinach."
+    ]
+  },
+  {
+    "id": "quick-beef-cabbage-tacos",
+    "title": "15-Minute Beef & Crunchy Slaw Corn Tacos",
+    "tags": ["All-Purpose", "Gluten-Free", "Kid-Friendly", "Under 25 min"],
+    "servings": 4,
+    "prepMinutes": 18,
+    "activePrepMinutes": 8,
+    "cookMinutes": 10,
+    "nutritionPerServing": { "calories": 475, "proteinG": 25, "carbsG": 36, "fatG": 26, "fiberG": 5, "sodiumMg": 510 },
+    "stapleIds": ["ground-beef", "corn-tortillas", "green-cabbage", "cheddar-cheese", "lemons", "sour-cream"],
+    "leftoverPartnerStapleId": "green-cabbage",
+    "steps": [
+      "Brown ground beef with cumin, chili powder, garlic powder, and salt; drain excess fat.",
+      "Toss thinly shaved green cabbage with lemon juice and a pinch of salt.",
+      "Warm soft corn tortillas and load with beef, slaw, shredded cheddar, and sour cream."
+    ]
+  },
+  {
+    "id": "quick-cheesy-broccoli-potato",
+    "title": "Loaded Cheddar & Broccoli Baked Potatoes",
+    "tags": ["All-Purpose", "Vegetarian", "Gluten-Free", "Kid-Friendly", "Under 25 min"],
+    "servings": 4,
+    "prepMinutes": 20,
+    "activePrepMinutes": 6,
+    "cookMinutes": 14,
+    "nutritionPerServing": { "calories": 445, "proteinG": 16, "carbsG": 51, "fatG": 21, "fiberG": 7, "sodiumMg": 420 },
+    "stapleIds": ["russet-potatoes", "frozen-broccoli", "cheddar-cheese", "butter", "sour-cream"],
+    "leftoverPartnerStapleId": "russet-potatoes",
+    "steps": [
+      "Pierce 4 large russet potatoes and microwave 10 to 12 minutes, turning halfway, until tender.",
+      "Steam frozen broccoli florets in the microwave 3 to 4 minutes.",
+      "Split potatoes, fluff with butter and salt, and pile high with warm broccoli, cheddar, and sour cream."
+    ]
+  },
+  {
+    "id": "quick-chickpea-salad-wraps",
+    "title": "Lemon-Yogurt Chickpea Salad Wraps",
+    "tags": ["All-Purpose", "Vegetarian", "Kid-Friendly", "Under 25 min"],
+    "servings": 4,
+    "prepMinutes": 15,
+    "activePrepMinutes": 15,
+    "cookMinutes": 0,
+    "nutritionPerServing": { "calories": 410, "proteinG": 15, "carbsG": 60, "fatG": 12, "fiberG": 8, "sodiumMg": 580 },
+    "stapleIds": ["chickpeas", "plain-yogurt", "celery", "lemons", "spinach", "flour-tortillas"],
+    "leftoverPartnerStapleId": "celery",
+    "steps": [
+      "Mash drained chickpeas lightly in a bowl with a fork.",
+      "Stir in plain Greek yogurt, finely diced celery, lemon juice, salt, and black pepper.",
+      "Spoon onto large flour tortillas with fresh baby spinach, roll up, and slice in half."
+    ]
+  },
+  {
+    "id": "quick-butter-garlic-chicken-pasta",
+    "title": "Garlic-Butter Chicken & Broccoli Spaghetti",
+    "tags": ["All-Purpose", "Kid-Friendly", "Under 25 min", "One-Pot"],
+    "servings": 4,
+    "prepMinutes": 24,
+    "activePrepMinutes": 8,
+    "cookMinutes": 16,
+    "nutritionPerServing": { "calories": 560, "proteinG": 34, "carbsG": 63, "fatG": 19, "fiberG": 5, "sodiumMg": 490 },
+    "stapleIds": ["chicken-breasts", "spaghetti-pasta", "frozen-broccoli", "butter", "garlic", "lemons"],
+    "leftoverPartnerStapleId": null,
+    "steps": [
+      "Boil spaghetti in salted water, tossing frozen broccoli in during the last 3 minutes.",
+      "Meanwhile, sear diced chicken breast in butter and minced garlic until golden.",
+      "Toss drained pasta, broccoli, and a splash of pasta water with the chicken and fresh lemon juice."
+    ]
+  },
+  {
+    "id": "crispy-baked-drumsticks-rice",
+    "title": "Garlic-Butter Drumsticks & Mixed-Veg Rice",
+    "tags": ["All-Purpose", "Gluten-Free", "Kid-Friendly", "Sheet Pan"],
+    "servings": 4,
+    "prepMinutes": 45,
+    "activePrepMinutes": 10,
+    "cookMinutes": 35,
+    "nutritionPerServing": { "calories": 520, "proteinG": 32, "carbsG": 48, "fatG": 22, "fiberG": 4, "sodiumMg": 460 },
+    "stapleIds": ["chicken-drumsticks", "butter", "garlic", "long-grain-rice", "frozen-mixed-veg"],
+    "leftoverPartnerStapleId": null,
+    "steps": [
+      "Brush chicken drumsticks with melted garlic butter, paprika, salt, and pepper.",
+      "Roast at 425°F (220°C) for 35 minutes until crisp and cooked through.",
+      "Cook long-grain rice on the stove, steaming frozen mixed vegetables right on top for the last 5 minutes."
+    ]
+  },
+  {
+    "id": "beef-lentil-bolognese",
+    "title": "Budget Beef & Red Lentil Pasta Sauce",
+    "tags": ["All-Purpose", "Kid-Friendly", "One-Pot", "Freezer-Friendly"],
+    "servings": 6,
+    "prepMinutes": 40,
+    "activePrepMinutes": 10,
+    "cookMinutes": 30,
+    "nutritionPerServing": { "calories": 510, "proteinG": 28, "carbsG": 64, "fatG": 15, "fiberG": 9, "sodiumMg": 520 },
+    "stapleIds": ["ground-beef", "red-lentils", "spaghetti-pasta", "diced-tomatoes", "carrots", "yellow-onions", "garlic"],
+    "leftoverPartnerStapleId": "carrots",
+    "steps": [
+      "Brown ground beef with finely diced onion, grated carrots, and minced garlic.",
+      "Stir in 1 cup rinsed red lentils, 1 can diced tomatoes, 2 cups water, and Italian herbs.",
+      "Simmer 22 minutes until lentils break down into a rich thick sauce.",
+      "Spoon generously over cooked spaghetti."
+    ]
+  },
+  {
+    "id": "freezer-chicken-bean-enchilada-wraps",
+    "title": "Freezer-Friendly Chicken & Bean Wraps",
+    "tags": ["All-Purpose", "Kid-Friendly", "Freezer-Friendly"],
+    "servings": 6,
+    "prepMinutes": 35,
+    "activePrepMinutes": 15,
+    "cookMinutes": 20,
+    "nutritionPerServing": { "calories": 475, "proteinG": 29, "carbsG": 45, "fatG": 20, "fiberG": 6, "sodiumMg": 690 },
+    "stapleIds": ["chicken-thighs", "black-beans", "frozen-corn", "cheddar-cheese", "flour-tortillas", "diced-tomatoes"],
+    "leftoverPartnerStapleId": null,
+    "steps": [
+      "Simmer diced chicken thighs with half a can diced tomatoes, cumin, and chili powder for 12 minutes; shred.",
+      "Fold in drained black beans, frozen corn, and shredded cheddar cheese.",
+      "Roll inside flour tortillas. Bake now at 375°F for 15 minutes or wrap individually in foil to freeze."
+    ]
+  },
+  {
+    "id": "creamy-potato-celery-soup",
+    "title": "Velvety Potato, Carrot & Celery Soup",
+    "tags": ["All-Purpose", "Vegetarian", "Gluten-Free", "Kid-Friendly", "One-Pot", "Freezer-Friendly"],
+    "servings": 4,
+    "prepMinutes": 35,
+    "activePrepMinutes": 10,
+    "cookMinutes": 25,
+    "nutritionPerServing": { "calories": 355, "proteinG": 10, "carbsG": 46, "fatG": 15, "fiberG": 5, "sodiumMg": 580 },
+    "stapleIds": ["russet-potatoes", "celery", "carrots", "yellow-onions", "vegetable-broth", "milk", "butter"],
+    "leftoverPartnerStapleId": "celery",
+    "steps": [
+      "Melt butter in a pot and soften diced onion, celery, and carrots for 5 minutes.",
+      "Add cubed russet potatoes and vegetable broth; simmer 18 minutes until soft.",
+      "Mash half the potatoes in the pot for creaminess, then stir in 1 cup milk and season with pepper."
+    ]
+  },
+  {
+    "id": "beef-stuffed-pepper-skillet",
+    "title": "Unstuffed Bell Pepper & Rice Skillet",
+    "tags": ["All-Purpose", "Gluten-Free", "Kid-Friendly", "One-Pot", "Freezer-Friendly"],
+    "servings": 4,
+    "prepMinutes": 35,
+    "activePrepMinutes": 10,
+    "cookMinutes": 25,
+    "nutritionPerServing": { "calories": 530, "proteinG": 27, "carbsG": 50, "fatG": 24, "fiberG": 5, "sodiumMg": 540 },
+    "stapleIds": ["ground-beef", "bell-peppers", "long-grain-rice", "diced-tomatoes", "yellow-onions", "cheddar-cheese"],
+    "leftoverPartnerStapleId": "yellow-onions",
+    "steps": [
+      "Brown ground beef with chopped onion and bell peppers in a deep skillet.",
+      "Stir in diced tomatoes, 1 cup raw white rice, and 1.5 cups water; cover and simmer 18 minutes.",
+      "Top with shredded cheddar cheese and let melt 2 minutes."
+    ]
+  },
+  {
+    "id": "cabbage-roll-bowl",
+    "title": "One-Pot Deconstructed Cabbage Roll Bowl",
+    "tags": ["All-Purpose", "Gluten-Free", "One-Pot", "Freezer-Friendly"],
+    "servings": 4,
+    "prepMinutes": 36,
+    "activePrepMinutes": 12,
+    "cookMinutes": 24,
+    "nutritionPerServing": { "calories": 480, "proteinG": 24, "carbsG": 51, "fatG": 20, "fiberG": 6, "sodiumMg": 510 },
+    "stapleIds": ["ground-beef", "green-cabbage", "diced-tomatoes", "long-grain-rice", "yellow-onions", "garlic", "sour-cream"],
+    "leftoverPartnerStapleId": "green-cabbage",
+    "steps": [
+      "Brown ground beef with onion and garlic in a large pot.",
+      "Add chopped green cabbage, canned diced tomatoes, rinsed rice, and 1.5 cups water.",
+      "Cover and simmer 20 minutes until rice and cabbage are tender. Finish with a dollop of sour cream."
+    ]
+  },
+  {
+    "id": "tofu-corn-black-bean-skillet",
+    "title": "Tex-Mex Tofu, Black Bean & Corn Skillet",
+    "tags": ["All-Purpose", "Vegetarian", "Gluten-Free", "Under 25 min", "One-Pot"],
+    "servings": 4,
+    "prepMinutes": 22,
+    "activePrepMinutes": 8,
+    "cookMinutes": 14,
+    "nutritionPerServing": { "calories": 385, "proteinG": 20, "carbsG": 45, "fatG": 14, "fiberG": 10, "sodiumMg": 470 },
+    "stapleIds": ["extra-firm-tofu", "black-beans", "frozen-corn", "bell-peppers", "tortilla-chips", "sour-cream"],
+    "leftoverPartnerStapleId": null,
+    "steps": [
+      "Crumble extra-firm tofu into an oiled skillet with diced bell pepper and taco seasoning; cook 7 minutes.",
+      "Add rinsed black beans and frozen corn; warm 5 minutes until lightly toasted.",
+      "Scoop up with tortilla chips and a spoonful of sour cream."
+    ]
+  },
+  {
+    "id": "crispy-chickpea-spinach-pasta",
+    "title": "Lemony Chickpea, Spinach & Garlic Pasta",
+    "tags": ["All-Purpose", "Vegetarian", "Under 25 min", "One-Pot"],
+    "servings": 4,
+    "prepMinutes": 22,
+    "activePrepMinutes": 7,
+    "cookMinutes": 15,
+    "nutritionPerServing": { "calories": 470, "proteinG": 17, "carbsG": 74, "fatG": 12, "fiberG": 9, "sodiumMg": 390 },
+    "stapleIds": ["spaghetti-pasta", "chickpeas", "spinach", "garlic", "lemons", "butter"],
+    "leftoverPartnerStapleId": null,
+    "steps": [
+      "Cook spaghetti in salted water until al dente, reserving 1/2 cup cooking water.",
+      "Warm butter, minced garlic, and drained chickpeas in the pot for 4 minutes.",
+      "Toss in hot pasta, baby spinach, lemon juice, and pasta water until glossy."
+    ]
+  },
+  {
+    "id": "sausage-rice-corn-skillet",
+    "title": "Cajun-Style Sausage, Rice & Corn Skillet",
+    "tags": ["All-Purpose", "Kid-Friendly", "One-Pot"],
+    "servings": 4,
+    "prepMinutes": 32,
+    "activePrepMinutes": 10,
+    "cookMinutes": 22,
+    "nutritionPerServing": { "calories": 555, "proteinG": 22, "carbsG": 58, "fatG": 26, "fiberG": 5, "sodiumMg": 780 },
+    "stapleIds": ["mild-sausages", "long-grain-rice", "frozen-corn", "bell-peppers", "celery", "diced-tomatoes"],
+    "leftoverPartnerStapleId": "celery",
+    "steps": [
+      "Brown sliced sausages in a large skillet, then add chopped celery and bell pepper for 4 minutes.",
+      "Stir in raw rice, diced tomatoes, frozen corn, and 1.5 cups water with paprika and garlic powder.",
+      "Cover and simmer 18 minutes until rice absorbs liquid and turns fluffy."
+    ]
+  },
+  {
+    "id": "cheesy-bean-corn-nachos",
+    "title": "Sheet-Pan Black Bean & Corn Nachos",
+    "tags": ["All-Purpose", "Vegetarian", "Gluten-Free", "Kid-Friendly", "Sheet Pan", "Under 25 min"],
+    "servings": 4,
+    "prepMinutes": 20,
+    "activePrepMinutes": 8,
+    "cookMinutes": 12,
+    "nutritionPerServing": { "calories": 515, "proteinG": 18, "carbsG": 55, "fatG": 25, "fiberG": 8, "sodiumMg": 690 },
+    "stapleIds": ["tortilla-chips", "black-beans", "frozen-corn", "cheddar-cheese", "bell-peppers", "sour-cream"],
+    "leftoverPartnerStapleId": null,
+    "steps": [
+      "Spread tortilla chips evenly on a foil-lined sheet pan.",
+      "Scatter drained black beans, thawed corn, diced bell pepper, and plenty of shredded cheddar over top.",
+      "Bake at 400°F (200°C) for 10 to 12 minutes until melted; serve with sour cream."
+    ]
+  },
+  {
+    "id": "chicken-yogurt-flatbread-wraps",
+    "title": "Lemon-Yogurt Chicken & Spinach Wraps",
+    "tags": ["All-Purpose", "Kid-Friendly", "Under 25 min"],
+    "servings": 4,
+    "prepMinutes": 22,
+    "activePrepMinutes": 10,
+    "cookMinutes": 12,
+    "nutritionPerServing": { "calories": 460, "proteinG": 35, "carbsG": 42, "fatG": 16, "fiberG": 4, "sodiumMg": 570 },
+    "stapleIds": ["chicken-breasts", "plain-yogurt", "lemons", "garlic", "spinach", "flour-tortillas"],
+    "leftoverPartnerStapleId": null,
+    "steps": [
+      "Pan-sear diced chicken breasts seasoned with garlic, salt, and pepper for 8 minutes.",
+      "Mix plain Greek yogurt with lemon juice and a pinch of salt for a quick sauce.",
+      "Wrap warm chicken, fresh spinach, and lemon yogurt sauce inside flour tortillas."
+    ]
+  },
+  {
+    "id": "red-lentil-spinach-rice-pilaf",
+    "title": "Spiced Red Lentil & Spinach Rice Pilaf",
+    "tags": ["All-Purpose", "Vegetarian", "Gluten-Free", "One-Pot", "Freezer-Friendly"],
+    "servings": 4,
+    "prepMinutes": 30,
+    "activePrepMinutes": 8,
+    "cookMinutes": 22,
+    "nutritionPerServing": { "calories": 415, "proteinG": 16, "carbsG": 70, "fatG": 7, "fiberG": 10, "sodiumMg": 490 },
+    "stapleIds": ["red-lentils", "long-grain-rice", "spinach", "yellow-onions", "vegetable-broth", "butter"],
+    "leftoverPartnerStapleId": "yellow-onions",
+    "steps": [
+      "Sauté diced yellow onion in butter with cumin, salt, and pepper for 4 minutes.",
+      "Stir in rinsed white rice, red lentils, and vegetable broth (plus 1 cup water).",
+      "Cover and simmer 18 minutes until tender; fold in baby spinach to wilt before serving."
     ]
   }
 ]

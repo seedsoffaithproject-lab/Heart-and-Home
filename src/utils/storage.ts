@@ -450,6 +450,7 @@ export function createDefaultState(): AppState {
     dietaryRestrictions: [],
     avoidIngredients: [],
     specialDietaryNotes: '',
+    watchlistTargets: {},
   };
 }
 
@@ -621,6 +622,19 @@ export function loadAppState(): AppState {
         typeof parsed.specialDietaryNotes === 'string'
           ? parsed.specialDietaryNotes
           : '',
+      watchlistTargets: (() => {
+        const rawWatch = parsed.watchlistTargets;
+        if (!rawWatch || typeof rawWatch !== 'object' || Array.isArray(rawWatch)) {
+          return {};
+        }
+        const cleaned: Record<string, number> = {};
+        for (const [k, v] of Object.entries(rawWatch)) {
+          if (typeof v === 'number' && Number.isFinite(v) && v > 0 && v <= 500) {
+            cleaned[k] = Number(v.toFixed(2));
+          }
+        }
+        return cleaned;
+      })(),
       monthlySavingsTotal: sameMonth
         ? typeof parsed.monthlySavingsTotal === 'number'
           ? parsed.monthlySavingsTotal

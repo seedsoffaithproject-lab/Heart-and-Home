@@ -11,7 +11,7 @@ import {
   Store,
 } from 'lucide-react';
 import React, { useMemo, useState } from 'react';
-import type { AppState, BasketSummary, StoreBanner } from '../types';
+import type { AppState, BasketSummary, Deal, StoreBanner } from '../types';
 import {
   getActiveDeals,
   getAllStaplesMap,
@@ -21,9 +21,13 @@ import {
   STORE_FLYER_URLS,
 } from '../utils/planner';
 import { ALL_BANNERS, type ExactSearchQuotaInfo } from '../utils/storage';
+import { BackupDataCard } from './BackupDataCard';
 import { FlashfoodTipBanner } from './FlashfoodTipBanner';
 import { LiveFlyerSearchCard } from './LiveFlyerSearchCard';
+import { LoyaltyBadge } from './LoyaltyBadge';
 import { NextRunBanner } from './NextRunBanner';
+import { StoreTripSplitCard } from './StoreTripSplitCard';
+import { WatchlistCard } from './WatchlistCard';
 
 interface DealsScreenProps {
   state: AppState;
@@ -39,6 +43,10 @@ interface DealsScreenProps {
   onToggleAcceptedBanner: (banner: StoreBanner) => void;
   onMarkWeekShopped: () => void;
   onBoughtLastWeekAction: (stapleId: string, action: 'still-have' | 'used-up') => void;
+  onSetWatchlistTarget: (stapleId: string, targetPrice: number) => void;
+  onRemoveWatchlistTarget: (stapleId: string) => void;
+  onToggleShoppingDeal: (deal: Deal) => void;
+  onRestoreBackup: (restoredState: AppState) => void;
   onUnlockDemo: () => void;
   onTogglePauseForTightWeek: () => void;
   onResetToFreePreview: () => void;
@@ -114,6 +122,10 @@ export const DealsScreen: React.FC<DealsScreenProps> = ({
   onToggleAcceptedBanner,
   onMarkWeekShopped,
   onBoughtLastWeekAction,
+  onSetWatchlistTarget,
+  onRemoveWatchlistTarget,
+  onToggleShoppingDeal,
+  onRestoreBackup,
   onUnlockDemo,
   onTogglePauseForTightWeek,
   onResetToFreePreview,
@@ -238,13 +250,18 @@ export const DealsScreen: React.FC<DealsScreenProps> = ({
                   type="button"
                   onClick={() => onSelectHomeStore(banner)}
                   aria-pressed={active}
-                  className={`min-h-[44px] rounded-xl px-3 text-xs font-semibold transition-colors whitespace-nowrap ${
+                  className={`flex min-h-[44px] flex-col items-center justify-center gap-0.5 rounded-xl px-2.5 py-1.5 text-xs font-semibold transition-colors whitespace-nowrap ${
                     active
                       ? 'bg-[#5E7563] text-white'
                       : 'bg-[#EFE9DF] text-[#262522] hover:bg-[#E6DFD3]'
                   }`}
                 >
-                  {banner}
+                  <span>{banner}</span>
+                  <LoyaltyBadge
+                    storeName={banner}
+                    compact
+                    className={active ? 'opacity-95' : ''}
+                  />
                 </button>
               );
             })}
@@ -282,6 +299,7 @@ export const DealsScreen: React.FC<DealsScreenProps> = ({
                     {checked && <Check className="h-3 w-3" aria-hidden="true" />}
                   </span>
                   <span>{banner}</span>
+                  <LoyaltyBadge storeName={banner} compact />
                 </button>
               );
             })}
@@ -387,6 +405,14 @@ export const DealsScreen: React.FC<DealsScreenProps> = ({
         )}
       </section>
 
+      {/* Price-Drop & Stock-Up Watchlist */}
+      <WatchlistCard
+        state={state}
+        onSetWatchlistTarget={onSetWatchlistTarget}
+        onRemoveWatchlistTarget={onRemoveWatchlistTarget}
+        onToggleShoppingDeal={onToggleShoppingDeal}
+      />
+
       {/* Side-by-side Estimated Basket Total & Mark Week Shopped */}
       <section className="rounded-2xl border border-[#E6DFD3] bg-[#FFFFFF] p-4 sm:p-5 shadow-[0_1px_2px_rgba(38,37,34,0.04)]">
         <h2 className="font-display text-lg font-semibold text-[#262522]">
@@ -452,6 +478,9 @@ export const DealsScreen: React.FC<DealsScreenProps> = ({
           )}
         </div>
       </section>
+
+      {/* Store Trip Split: 1 Stop vs 2 Stops */}
+      <StoreTripSplitCard state={state} basket={basket} />
 
       {/* Weekly Flyers (Price-Match Ready) Card */}
       <section className="rounded-2xl border border-[#E6DFD3] bg-[#FFFFFF] p-4 sm:p-5 shadow-[0_1px_2px_rgba(38,37,34,0.04)]">
@@ -658,6 +687,9 @@ export const DealsScreen: React.FC<DealsScreenProps> = ({
           </button>
         </div>
       </section>
+
+      {/* Local-First JSON Backup & Restore */}
+      <BackupDataCard state={state} onRestoreBackup={onRestoreBackup} />
     </div>
   );
 };

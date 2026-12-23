@@ -1310,6 +1310,88 @@ export default function App() {
     }));
   };
 
+  const handleAddMissingIngredients = (stapleIds: string[]): number => {
+    const allStaples = getAllStaplesMap(state);
+    const activeDeals = getActiveDeals(state);
+    const existingIds = new Set(
+      state.shoppingList
+        .map((item) => item.stapleId)
+        .filter((id): id is string => Boolean(id))
+    );
+    const toAdd: ManualShoppingItem[] = [];
+    for (const stapleId of stapleIds) {
+      if (state.pantry[stapleId]?.haveIt) continue;
+      if (existingIds.has(stapleId)) continue;
+      const staple = allStaples[stapleId];
+      if (!staple) continue;
+      const cheapestDeal = staple.isCustom
+        ? null
+        : getCheapestDealForStaple(staple.id, activeDeals);
+      const regularPrice = staple.isCustom
+        ? undefined
+        : getRegularPriceEstimate(staple.id, activeDeals);
+      const estimatedPrice = staple.isCustom
+        ? 0
+        : cheapestDeal
+        ? cheapestDeal.salePrice
+        : regularPrice ?? 0;
+
+      toAdd.push({
+        id: `pantry:${staple.id}`,
+        source: 'pantry',
+        stapleId: staple.id,
+        name: staple.name,
+        aisle: staple.aisle,
+        packageSize: cheapestDeal ? cheapestDeal.exactSizeWeight : staple.packageSize,
+        quantity: 1,
+        storeBanner: cheapestDeal ? cheapestDeal.banner : undefined,
+        brandName: cheapestDeal ? cheapestDeal.brandName : undefined,
+        regularPrice,
+        estimatedPrice,
+        taxableHST: staple.taxableHST,
+        checked: false,
+      });
+      existingIds.add(stapleId);
+    }
+    if (toAdd.length > 0) {
+      setState((prev) => ({
+        ...prev,
+        shoppingList: [...prev.shoppingList, ...toAdd],
+        dismissedAutoQueueIds: prev.dismissedAutoQueueIds.filter(
+          (id) => !toAdd.some((item) => item.stapleId === id)
+        ),
+        dismissedRunStapleIds: prev.dismissedRunStapleIds.filter(
+          (id) => !toAdd.some((item) => item.stapleId === id)
+        ),
+      }));
+    }
+    return toAdd.length;
+  };
+
+  const handleSetWatchlistTarget = (stapleId: string, targetPrice: number) => {
+    if (!stapleId || !Number.isFinite(targetPrice) || targetPrice <= 0) return;
+    setState((prev) => ({
+      ...prev,
+      watchlistTargets: {
+        ...(prev.watchlistTargets ?? {}),
+        [stapleId]: Number(targetPrice.toFixed(2)),
+      },
+    }));
+  };
+
+  const handleRemoveWatchlistTarget = (stapleId: string) => {
+    setState((prev) => {
+      const next = { ...(prev.watchlistTargets ?? {}) };
+      delete next[stapleId];
+      return { ...prev, watchlistTargets: next };
+    });
+  };
+
+  const handleRestoreBackup = (restoredState: AppState) => {
+    setState(restoredState);
+    setExactQuota(getExactSearchQuota(restoredState.subscriptionTier));
+  };
+
   return (
     <div className="min-h-screen bg-[#FAF7F2] text-[#262522]">
       {/* Compact Sticky Top Bar + Primary Navigation */}
@@ -1486,6 +1568,8 @@ export default function App() {
             onAddCustomRecipe={handleAddCustomRecipe}
             onRemoveCustomRecipe={handleRemoveCustomRecipe}
             onToggleFavoriteRecipe={handleToggleFavoriteRecipe}
+            onAddLeftover={handleAddLeftover}
+            onAddMissingIngredients={handleAddMissingIngredients}
             onUnlockDemo={handleUnlockDemo}
             onResumeFromPause={handleUnlockDemo}
           />
@@ -1499,6 +1583,8 @@ export default function App() {
             onSelectRecipeForSlot={handleSelectRecipeForSlot}
             onAddCustomRecipe={handleAddCustomRecipe}
             onRemoveCustomRecipe={handleRemoveCustomRecipe}
+            onAddLeftover={handleAddLeftover}
+            onAddMissingIngredients={handleAddMissingIngredients}
             onOpenMealPlan={() => setActiveTab('meals')}
           />
         )}
@@ -1545,6 +1631,10 @@ export default function App() {
             onToggleAcceptedBanner={handleToggleAcceptedBanner}
             onMarkWeekShopped={handleMarkWeekShopped}
             onBoughtLastWeekAction={handleBoughtLastWeekAction}
+            onSetWatchlistTarget={handleSetWatchlistTarget}
+            onRemoveWatchlistTarget={handleRemoveWatchlistTarget}
+            onToggleShoppingDeal={handleToggleShoppingDeal}
+            onRestoreBackup={handleRestoreBackup}
             onUnlockDemo={handleUnlockDemo}
             onTogglePauseForTightWeek={handleTogglePauseForTightWeek}
             onResetToFreePreview={handleResetToFreePreview}

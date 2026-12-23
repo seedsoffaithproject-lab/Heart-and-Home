@@ -64,6 +64,12 @@ interface MealPlanScreenProps {
   ) => void;
   onRemoveCustomRecipe: (recipeId: string) => void;
   onToggleFavoriteRecipe: (recipeId: string) => void;
+  onAddLeftover: (
+    dishName: string,
+    portions: 1 | 2 | 3 | 4,
+    madeOn: string
+  ) => void;
+  onAddMissingIngredients: (stapleIds: string[]) => number;
   onUnlockDemo: () => void;
   onResumeFromPause: () => void;
 }
@@ -80,6 +86,18 @@ const CUSTOM_DIET_TAGS: DietaryTag[] = [
   'Gluten-Free',
   'Kid-Friendly',
 ];
+
+const BROWSE_TAG_OPTIONS = [
+  'All',
+  'Under 25 min',
+  'One-Pot',
+  'Slow Cooker',
+  'Sheet Pan',
+  'Freezer-Friendly',
+  'Vegetarian',
+  'Gluten-Free',
+  'Kid-Friendly',
+] as const;
 
 export const MealPlanScreen: React.FC<MealPlanScreenProps> = ({
   state,
@@ -102,6 +120,8 @@ export const MealPlanScreen: React.FC<MealPlanScreenProps> = ({
   onAddCustomRecipe,
   onRemoveCustomRecipe,
   onToggleFavoriteRecipe,
+  onAddLeftover,
+  onAddMissingIngredients,
   onUnlockDemo,
   onResumeFromPause,
 }) => {
@@ -119,6 +139,7 @@ export const MealPlanScreen: React.FC<MealPlanScreenProps> = ({
   // Search & browse all recipes
   const [recipeSearch, setRecipeSearch] = useState('');
   const [browseAllOpen, setBrowseAllOpen] = useState(false);
+  const [browseTag, setBrowseTag] = useState<string>('All');
   const [targetSlot, setTargetSlot] = useState<number>(0);
 
   // Link importer state
@@ -167,8 +188,9 @@ export const MealPlanScreen: React.FC<MealPlanScreenProps> = ({
 
   const searchResults = useMemo(() => {
     const q = recipeSearch.trim().toLowerCase();
-    if (!q && !browseAllOpen) return [];
+    if (!q && !browseAllOpen && browseTag === 'All') return [];
     return allRecipes.filter((r) => {
+      if (browseTag !== 'All' && !r.tags.includes(browseTag)) return false;
       if (!q) return true;
       if (r.title.toLowerCase().includes(q)) return true;
       if (r.tags.some((t) => t.toLowerCase().includes(q))) return true;
@@ -186,7 +208,7 @@ export const MealPlanScreen: React.FC<MealPlanScreenProps> = ({
       }
       return false;
     });
-  }, [allRecipes, allStaplesMap, recipeSearch, browseAllOpen]);
+  }, [allRecipes, allStaplesMap, recipeSearch, browseAllOpen, browseTag]);
 
   const toggleCustomTag = (tag: DietaryTag) => {
     setCustomTags((prev) =>
@@ -1023,7 +1045,7 @@ export const MealPlanScreen: React.FC<MealPlanScreenProps> = ({
         )}
 
         {/* Search / Browse Results Panel */}
-        {(recipeSearch.trim() !== '' || browseAllOpen) && (
+        {(recipeSearch.trim() !== '' || browseAllOpen || browseTag !== 'All') && (
           <div className="mt-3 rounded-xl border border-[#E6DFD3] bg-[#FAF7F2] p-3.5">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <p className="text-xs font-semibold text-[#262522]">
@@ -1052,10 +1074,30 @@ export const MealPlanScreen: React.FC<MealPlanScreenProps> = ({
               </div>
             </div>
 
+            <div className="mt-2.5 flex gap-1.5 overflow-x-auto pb-1">
+              {BROWSE_TAG_OPTIONS.map((tag) => {
+                const active = browseTag === tag;
+                return (
+                  <button
+                    key={tag}
+                    type="button"
+                    aria-pressed={active}
+                    onClick={() => setBrowseTag(tag)}
+                    className={`min-h-[32px] shrink-0 rounded-full px-3 text-[11px] font-semibold transition-colors whitespace-nowrap ${
+                      active
+                        ? 'bg-[#5E7563] text-white'
+                        : 'border border-[#E6DFD3] bg-[#FFFFFF] text-[#5B574F] hover:text-[#262522]'
+                    }`}
+                  >
+                    {tag}
+                  </button>
+                );
+              })}
+            </div>
+
             {searchResults.length === 0 ? (
               <p className="mt-2 text-xs text-[#5B574F]">
-                No recipes matched &ldquo;{recipeSearch}&rdquo;. Try another
-                ingredient or add a custom recipe above.
+                No recipes matched your search or tag filter. Try another ingredient or clear the filter.
               </p>
             ) : (
               <ul className="mt-2.5 max-h-72 divide-y divide-[#E6DFD3] overflow-y-auto rounded-xl border border-[#E6DFD3] bg-[#FFFFFF]">
@@ -1432,6 +1474,8 @@ export const MealPlanScreen: React.FC<MealPlanScreenProps> = ({
         }
         initialShowNutrition={openNutritionOnSheet}
         onToggleFavorite={onToggleFavoriteRecipe}
+        onAddLeftover={onAddLeftover}
+        onAddMissingIngredients={onAddMissingIngredients}
         onClose={() => {
           setSelectedDinner(null);
           setPreviewRecipe(null);

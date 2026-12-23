@@ -40,6 +40,12 @@ interface FavoritesScreenProps {
     saveToFavorites?: boolean
   ) => void;
   onRemoveCustomRecipe: (recipeId: string) => void;
+  onAddLeftover: (
+    dishName: string,
+    portions: 1 | 2 | 3 | 4,
+    madeOn: string
+  ) => void;
+  onAddMissingIngredients: (stapleIds: string[]) => number;
   onOpenMealPlan: () => void;
 }
 
@@ -52,6 +58,8 @@ export const FavoritesScreen: React.FC<FavoritesScreenProps> = ({
   onSelectRecipeForSlot,
   onAddCustomRecipe,
   onRemoveCustomRecipe,
+  onAddLeftover,
+  onAddMissingIngredients,
   onOpenMealPlan,
 }) => {
   const [searchQuery, setSearchQuery] = useState('');
@@ -670,6 +678,8 @@ export const FavoritesScreen: React.FC<FavoritesScreenProps> = ({
         }
         initialShowNutrition={openNutritionOnSheet}
         onToggleFavorite={onToggleFavoriteRecipe}
+        onAddLeftover={onAddLeftover}
+        onAddMissingIngredients={onAddMissingIngredients}
         onClose={() => {
           setPreviewRecipe(null);
           setOpenNutritionOnSheet(false);

@@ -26,6 +26,7 @@ import {
 import { ALL_BANNERS, type ExactSearchQuotaInfo } from '../utils/storage';
 import { FlashfoodTipBanner } from './FlashfoodTipBanner';
 import { LiveFlyerSearchCard } from './LiveFlyerSearchCard';
+import { LoyaltyBadge } from './LoyaltyBadge';
 
 interface FlyersScreenProps {
   state: AppState;
@@ -338,7 +339,10 @@ export const FlyersScreen: React.FC<FlyersScreenProps> = ({
                       : 'border-[#E6DFD3] bg-[#FAF7F2] text-[#262522] hover:bg-[#EFE9DF]'
                   }`}
                 >
-                  <span className="truncate">{displayName}</span>
+                  <span className="flex min-w-0 items-center gap-1.5">
+                    <span className="truncate">{displayName}</span>
+                    <LoyaltyBadge storeName={banner} compact />
+                  </span>
                   <ExternalLink
                     className="h-3.5 w-3.5 shrink-0 text-[#5E7563]"
                     aria-hidden="true"
@@ -476,13 +480,14 @@ export const FlyersScreen: React.FC<FlyersScreenProps> = ({
                   key={banner}
                   type="button"
                   onClick={() => setSelectedBanner(banner)}
-                  className={`min-h-[38px] rounded-xl px-4 text-xs font-semibold transition-colors whitespace-nowrap shrink-0 ${
+                  className={`inline-flex min-h-[38px] items-center gap-1.5 rounded-xl px-3.5 text-xs font-semibold transition-colors whitespace-nowrap shrink-0 ${
                     selectedBanner === banner
                       ? 'bg-[#5E7563] text-white'
                       : 'border border-[#E6DFD3] bg-[#FAF7F2] text-[#262522] hover:bg-[#EFE9DF]'
                   }`}
                 >
-                  {banner}
+                  <span>{banner}</span>
+                  <LoyaltyBadge storeName={banner} compact />
                 </button>
               ))}
             </div>
@@ -525,6 +530,13 @@ export const FlyersScreen: React.FC<FlyersScreenProps> = ({
                         <span className="rounded-md bg-[#E6EDE7] px-1.5 py-0.5 text-[10px] font-semibold text-[#2F4234]">
                           {storeName}
                         </span>
+                        <LoyaltyBadge storeName={storeName} compact />
+                        {state.watchlistTargets?.[deal.stapleId] !== undefined &&
+                          deal.salePrice <= state.watchlistTargets[deal.stapleId] && (
+                            <span className="rounded-md bg-[#F3E5CF] px-1.5 py-0.5 text-[10px] font-semibold text-[#5C431E]">
+                              Watchlist hit!
+                            </span>
+                          )}
                       </div>
                       <p className="mt-0.5 text-xs text-[#5B574F]">
                         {deal.brandName} · {deal.exactSizeWeight}
@@ -664,6 +676,17 @@ export const FlyersScreen: React.FC<FlyersScreenProps> = ({
                               <span className="text-sm font-bold text-[#262522]">
                                 {deal.storeDisplayName ?? deal.banner}
                               </span>
+                              <LoyaltyBadge
+                                storeName={deal.storeDisplayName ?? deal.banner}
+                                compact
+                              />
+                              {state.watchlistTargets?.[deal.stapleId] !== undefined &&
+                                deal.salePrice <=
+                                  state.watchlistTargets[deal.stapleId] && (
+                                  <span className="rounded-md bg-[#F3E5CF] px-1.5 py-0.5 text-[10px] font-semibold text-[#5C431E]">
+                                    Watchlist hit!
+                                  </span>
+                                )}
                               {isLowest && (
                                 <span className="rounded-md bg-[#E6EDE7] px-1.5 py-0.5 text-[10px] font-semibold text-[#2F4234]">
                                   Lowest price
@@ -767,9 +790,12 @@ export const FlyersScreen: React.FC<FlyersScreenProps> = ({
       ) : (
         <section className="overflow-hidden rounded-2xl border border-[#E6DFD3] bg-[#FFFFFF] shadow-[0_1px_2px_rgba(38,37,34,0.04)]">
           <div className="flex items-center justify-between border-b border-[#E6DFD3] bg-[#EFE9DF] px-4 py-2.5">
-            <h2 className="text-sm font-semibold text-[#262522]">
-              {selectedBanner} Weekly Flyer
-            </h2>
+            <div className="flex items-center gap-2">
+              <h2 className="text-sm font-semibold text-[#262522]">
+                {selectedBanner} Weekly Flyer
+              </h2>
+              <LoyaltyBadge storeName={selectedBanner} />
+            </div>
             <span className="text-xs font-medium text-[#5B574F] tabular-nums">
               {storeFlyerDeals.length}{' '}
               {storeFlyerDeals.length === 1 ? 'deal' : 'deals'}

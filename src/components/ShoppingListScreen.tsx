@@ -38,6 +38,7 @@ import {
   isFlashfoodParticipatingStore,
 } from './FlashfoodTipBanner';
 import { LiveFlyerSearchCard } from './LiveFlyerSearchCard';
+import { LoyaltyBadge } from './LoyaltyBadge';
 import { NextRunBanner } from './NextRunBanner';
 import { PriceMatchDeck } from './PriceMatchDeck';
 import { TrialBanner } from './TrialBanner';
@@ -322,6 +323,12 @@ export const ShoppingListScreen: React.FC<ShoppingListScreenProps> = ({
                   Over ${state.itemPriceCap.toFixed(2)} cap
                 </span>
               )}
+              {state.watchlistTargets?.[item.staple.id] !== undefined &&
+                item.effectivePrice <= state.watchlistTargets[item.staple.id] && (
+                  <span className="rounded-md bg-[#E6EDE7] px-1.5 py-0.5 text-[10px] font-semibold text-[#2F4234] tabular-nums">
+                    Watchlist hit (≤ ${state.watchlistTargets[item.staple.id].toFixed(2)})
+                  </span>
+                )}
             </div>
 
             <p className="mt-0.5 text-xs text-[#5B574F]">
@@ -495,6 +502,11 @@ export const ShoppingListScreen: React.FC<ShoppingListScreenProps> = ({
                 : 'Other store (e.g. Metro)...'}
             </option>
           </select>
+
+          <LoyaltyBadge
+            storeName={item.customStoreName?.trim() || item.storeBanner || state.homeStore}
+            compact
+          />
 
           {canSwitchToBest && bestDeal && (
             <button

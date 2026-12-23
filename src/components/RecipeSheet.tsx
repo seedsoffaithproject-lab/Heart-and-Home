@@ -4,8 +4,10 @@ import {
   ExternalLink,
   Flame,
   Heart,
+  ShoppingCart,
   Tag,
   Users,
+  UtensilsCrossed,
   X,
 } from 'lucide-react';
 import React, { useEffect, useState } from 'react';
@@ -21,6 +23,7 @@ import {
   getRegularPriceEstimate,
 } from '../utils/planner';
 import { isSafeHttpUrl } from '../utils/recipeImport';
+import { getTodayDateInput } from '../utils/storage';
 
 interface RecipeSheetProps {
   recipe: Recipe | null;
@@ -29,8 +32,16 @@ interface RecipeSheetProps {
   isFavorite?: boolean;
   initialShowNutrition?: boolean;
   onToggleFavorite?: (recipeId: string) => void;
+  onAddLeftover?: (
+    dishName: string,
+    portions: 1 | 2 | 3 | 4,
+    madeOn: string
+  ) => void;
+  onAddMissingIngredients?: (stapleIds: string[]) => number;
   onClose: () => void;
 }
+
+const SERVING_PRESETS = [2, 4, 6] as const;
 
 export const RecipeSheet: React.FC<RecipeSheetProps> = ({
   recipe,
@@ -39,13 +50,25 @@ export const RecipeSheet: React.FC<RecipeSheetProps> = ({
   isFavorite = false,
   initialShowNutrition = false,
   onToggleFavorite,
+  onAddLeftover,
+  onAddMissingIngredients,
   onClose,
 }) => {
   const [showNutrition, setShowNutrition] = useState(initialShowNutrition);
+  const [scaledServings, setScaledServings] = useState<number>(
+    recipe?.servings ?? 4
+  );
+  const [showLeftoverPicker, setShowLeftoverPicker] = useState(false);
+  const [leftoverSavedMsg, setLeftoverSavedMsg] = useState<string | null>(null);
+  const [addedMissingMsg, setAddedMissingMsg] = useState<string | null>(null);
 
   useEffect(() => {
     setShowNutrition(initialShowNutrition);
-  }, [recipe?.id, initialShowNutrition]);
+    setScaledServings(recipe?.servings ?? 4);
+    setShowLeftoverPicker(false);
+    setLeftoverSavedMsg(null);
+    setAddedMissingMsg(null);
+  }, [recipe?.id, recipe?.servings, initialShowNutrition]);
 
   if (!recipe) return null;
 
@@ -58,6 +81,37 @@ export const RecipeSheet: React.FC<RecipeSheetProps> = ({
   const customExtras = recipe.customIngredients ?? [];
   const timeInfo = getRecipeTimeBreakdown(recipe);
   const nutrition = getRecipeNutritionPerServing(recipe);
+  const scaleFactor =
+    recipe.servings > 0 ? scaledServings / recipe.servings : 1;
+  const isScaled = scaledServings !== recipe.servings;
+  const formattedFactor = Number.isInteger(scaleFactor)
+    ? `${scaleFactor}×`
+    : `${Number(scaleFactor.toFixed(2))}×`;
+
+  const missingStapleIds = recipe.stapleIds.filter(
+    (id) => Boolean(allStaplesMap[id]) && !state.pantry[id]?.haveIt
+  );
+
+  const handleSaveLeftover = (portions: 1 | 2 | 3 | 4) => {
+    if (!onAddLeftover) return;
+    onAddLeftover(recipe.title, portions, getTodayDateInput());
+    setShowLeftoverPicker(false);
+    setLeftoverSavedMsg(
+      `Saved ${portions} leftover ${portions === 1 ? 'portion' : 'portions'} to your Food tab.`
+    );
+  };
+
+  const handleAddMissing = () => {
+    if (!onAddMissingIngredients || missingStapleIds.length === 0) return;
+    const addedCount = onAddMissingIngredients(missingStapleIds);
+    if (addedCount > 0) {
+      setAddedMissingMsg(
+        `Added ${addedCount} missing ${addedCount === 1 ? 'ingredient' : 'ingredients'} to your Shop List.`
+      );
+    } else {
+      setAddedMissingMsg('All missing ingredients are already on your Shop List.');
+    }
+  };
 
   return (
     <div
@@ -98,9 +152,10 @@ export const RecipeSheet: React.FC<RecipeSheetProps> = ({
               {recipe.title}
             </h2>
             <div className="mt-1.5 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs text-[#5B574F]">
-              <span className="inline-flex items-center gap-1">
+              <span className="inline-flex items-center gap-1 tabular-nums">
                 <Users className="h-3.5 w-3.5" aria-hidden="true" />
-                {recipe.servings} servings
+                {scaledServings} servings
+                {isScaled ? ` (${formattedFactor})` : ''}
               </span>
               <span aria-hidden="true">·</span>
               <span className="inline-flex items-center gap-1 tabular-nums">
@@ -193,90 +248,201 @@ export const RecipeSheet: React.FC<RecipeSheetProps> = ({
             </div>
           )}
 
-          {/* Nutrition per serving toggle & card */}
-          {nutrition && (
-            <div>
-              <button
-                type="button"
-                onClick={() => setShowNutrition((prev) => !prev)}
-                aria-expanded={showNutrition}
-                className={`inline-flex min-h-[38px] items-center gap-1.5 rounded-full border px-3.5 text-xs font-semibold transition-colors ${
-                  showNutrition
-                    ? 'border-[#5E7563] bg-[#E6EDE7] text-[#2F4234]'
-                    : 'border-[#E6DFD3] bg-[#FAF7F2] text-[#262522] hover:bg-[#EFE9DF]'
-                }`}
+          {/* Quick Meal Controls: Serving Scaler + Nutrition + Save Leftovers */}
+          <div className="space-y-2.5">
+            <div className="flex flex-wrap items-center gap-2">
+              <div
+                className="inline-flex items-center gap-1 rounded-full border border-[#E6DFD3] bg-[#FAF7F2] p-1"
+                role="group"
+                aria-label="Scale servings"
               >
-                <Flame
-                  className="h-3.5 w-3.5 text-[#5E7563]"
-                  aria-hidden="true"
-                />
-                <span>
-                  {showNutrition
-                    ? 'Hide nutrition info'
-                    : 'Nutrition per serving'}
+                <span className="pl-2 pr-1 text-[11px] font-semibold text-[#5B574F]">
+                  Servings:
                 </span>
-              </button>
+                {SERVING_PRESETS.map((count) => {
+                  const active = scaledServings === count;
+                  return (
+                    <button
+                      key={count}
+                      type="button"
+                      onClick={() => setScaledServings(count)}
+                      aria-pressed={active}
+                      className={`min-h-[30px] min-w-[30px] rounded-full px-2.5 text-xs font-bold tabular-nums transition-colors ${
+                        active
+                          ? 'bg-[#5E7563] text-white'
+                          : 'text-[#262522] hover:bg-[#EFE9DF]'
+                      }`}
+                    >
+                      {count}
+                    </button>
+                  );
+                })}
+              </div>
 
-              {showNutrition && (
-                <div className="mt-2.5 rounded-2xl border border-[#E6DFD3] bg-[#FAF7F2] p-4">
-                  <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-[#E6DFD3] pb-2.5">
-                    <div>
-                      <p className="text-[11px] font-semibold uppercase tracking-wide text-[#5E7563]">
-                        Nutrition Per Serving
-                      </p>
-                      <p className="text-[11px] text-[#5B574F]">
-                        Based on {recipe.servings}{' '}
-                        {recipe.servings === 1 ? 'serving' : 'servings'}
-                      </p>
-                    </div>
-                    <p className="font-display text-2xl font-bold text-[#262522] tabular-nums">
-                      {nutrition.info.calories}{' '}
-                      <span className="font-sans text-xs font-semibold text-[#5B574F]">
-                        kcal
-                      </span>
-                    </p>
-                  </div>
+              {nutrition && (
+                <button
+                  type="button"
+                  onClick={() => setShowNutrition((prev) => !prev)}
+                  aria-expanded={showNutrition}
+                  className={`inline-flex min-h-[38px] items-center gap-1.5 rounded-full border px-3.5 text-xs font-semibold transition-colors ${
+                    showNutrition
+                      ? 'border-[#5E7563] bg-[#E6EDE7] text-[#2F4234]'
+                      : 'border-[#E6DFD3] bg-[#FAF7F2] text-[#262522] hover:bg-[#EFE9DF]'
+                  }`}
+                >
+                  <Flame
+                    className="h-3.5 w-3.5 text-[#5E7563]"
+                    aria-hidden="true"
+                  />
+                  <span>
+                    {showNutrition ? 'Hide nutrition' : 'Nutrition / serving'}
+                  </span>
+                </button>
+              )}
 
-                  <div className="mt-3 grid grid-cols-3 gap-2 sm:grid-cols-5">
-                    {[
-                      { label: 'Protein', value: `${nutrition.info.proteinG} g` },
-                      { label: 'Carbs', value: `${nutrition.info.carbsG} g` },
-                      { label: 'Fat', value: `${nutrition.info.fatG} g` },
-                      { label: 'Fibre', value: `${nutrition.info.fiberG} g` },
-                      {
-                        label: 'Sodium',
-                        value: `${nutrition.info.sodiumMg} mg`,
-                      },
-                    ].map((stat) => (
-                      <div
-                        key={stat.label}
-                        className="rounded-xl border border-[#E6DFD3] bg-[#FFFFFF] px-2.5 py-2 text-center"
-                      >
-                        <p className="text-[10px] font-semibold uppercase tracking-wide text-[#5B574F]">
-                          {stat.label}
-                        </p>
-                        <p className="mt-0.5 text-sm font-bold text-[#262522] tabular-nums">
-                          {stat.value}
-                        </p>
-                      </div>
-                    ))}
-                  </div>
-
-                  <p className="mt-2.5 text-[11px] leading-relaxed text-[#5B574F]">
-                    {nutrition.isCatalogEstimate
-                      ? 'Estimated from catalog ingredients — actual nutrition varies by brand, amounts, and oil or seasoning used.'
-                      : 'Estimated per-serving values — actual nutrition varies by brand, cut, and oil or seasoning used.'}
-                  </p>
-                </div>
+              {onAddLeftover && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setShowLeftoverPicker((prev) => !prev);
+                    setLeftoverSavedMsg(null);
+                  }}
+                  aria-expanded={showLeftoverPicker}
+                  className={`inline-flex min-h-[38px] items-center gap-1.5 rounded-full border px-3.5 text-xs font-semibold transition-colors ${
+                    showLeftoverPicker
+                      ? 'border-[#5E7563] bg-[#E6EDE7] text-[#2F4234]'
+                      : 'border-[#E6DFD3] bg-[#FAF7F2] text-[#262522] hover:bg-[#EFE9DF]'
+                  }`}
+                >
+                  <UtensilsCrossed
+                    className="h-3.5 w-3.5 text-[#5E7563]"
+                    aria-hidden="true"
+                  />
+                  <span>Save leftovers</span>
+                </button>
               )}
             </div>
-          )}
+
+            {isScaled && (
+              <p className="rounded-xl bg-[#FAF7F2] border border-[#E6DFD3] px-3 py-2 text-xs text-[#5B574F]">
+                Scaled from {recipe.servings} to{' '}
+                <strong className="text-[#262522]">{scaledServings} servings</strong> (
+                {formattedFactor} batch) — adjust ingredient amounts proportionally as you cook.
+              </p>
+            )}
+
+            {showLeftoverPicker && onAddLeftover && (
+              <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#E6DFD3] bg-[#FAF7F2] px-3.5 py-2.5">
+                <p className="text-xs font-semibold text-[#262522]">
+                  How many portions to save to your Food tab?
+                </p>
+                <div className="flex items-center gap-1.5">
+                  {([1, 2, 3, 4] as const).map((p) => (
+                    <button
+                      key={p}
+                      type="button"
+                      onClick={() => handleSaveLeftover(p)}
+                      className="min-h-[34px] min-w-[44px] rounded-lg bg-[#5E7563] px-2.5 text-xs font-semibold text-white transition-colors hover:bg-[#4B5F50] tabular-nums"
+                    >
+                      {p} {p === 1 ? 'ptn' : 'ptns'}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {leftoverSavedMsg && (
+              <p
+                role="status"
+                className="flex items-center gap-1.5 rounded-xl bg-[#E6EDE7] px-3 py-2 text-xs font-semibold text-[#2F4234]"
+              >
+                <Check className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                <span>{leftoverSavedMsg}</span>
+              </p>
+            )}
+
+            {nutrition && showNutrition && (
+              <div className="rounded-2xl border border-[#E6DFD3] bg-[#FAF7F2] p-4">
+                <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-[#E6DFD3] pb-2.5">
+                  <div>
+                    <p className="text-[11px] font-semibold uppercase tracking-wide text-[#5E7563]">
+                      Nutrition Per Serving
+                    </p>
+                    <p className="text-[11px] text-[#5B574F]">
+                      Per 1 serving (recipe makes {scaledServings}
+                      {isScaled ? `, originally ${recipe.servings}` : ''})
+                    </p>
+                  </div>
+                  <p className="font-display text-2xl font-bold text-[#262522] tabular-nums">
+                    {nutrition.info.calories}{' '}
+                    <span className="font-sans text-xs font-semibold text-[#5B574F]">
+                      kcal
+                    </span>
+                  </p>
+                </div>
+
+                <div className="mt-3 grid grid-cols-3 gap-2 sm:grid-cols-5">
+                  {[
+                    { label: 'Protein', value: `${nutrition.info.proteinG} g` },
+                    { label: 'Carbs', value: `${nutrition.info.carbsG} g` },
+                    { label: 'Fat', value: `${nutrition.info.fatG} g` },
+                    { label: 'Fibre', value: `${nutrition.info.fiberG} g` },
+                    {
+                      label: 'Sodium',
+                      value: `${nutrition.info.sodiumMg} mg`,
+                    },
+                  ].map((stat) => (
+                    <div
+                      key={stat.label}
+                      className="rounded-xl border border-[#E6DFD3] bg-[#FFFFFF] px-2.5 py-2 text-center"
+                    >
+                      <p className="text-[10px] font-semibold uppercase tracking-wide text-[#5B574F]">
+                        {stat.label}
+                      </p>
+                      <p className="mt-0.5 text-sm font-bold text-[#262522] tabular-nums">
+                        {stat.value}
+                      </p>
+                    </div>
+                  ))}
+                </div>
+
+                <p className="mt-2.5 text-[11px] leading-relaxed text-[#5B574F]">
+                  {nutrition.isCatalogEstimate
+                    ? 'Estimated from catalog ingredients — actual nutrition varies by brand, amounts, and oil or seasoning used.'
+                    : 'Estimated per-serving values — actual nutrition varies by brand, cut, and oil or seasoning used.'}
+                </p>
+              </div>
+            )}
+          </div>
 
           {/* Ingredients */}
           <div>
-            <h3 className="text-sm font-semibold text-[#262522]">
-              Ingredients
-            </h3>
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h3 className="text-sm font-semibold text-[#262522]">
+                Ingredients
+              </h3>
+              {onAddMissingIngredients && missingStapleIds.length > 0 && (
+                <button
+                  type="button"
+                  onClick={handleAddMissing}
+                  className="inline-flex min-h-[34px] items-center gap-1.5 rounded-xl bg-[#E6EDE7] px-3 text-xs font-semibold text-[#2F4234] transition-colors hover:bg-[#D7E3D9] tabular-nums"
+                >
+                  <ShoppingCart className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>
+                    Add {missingStapleIds.length} missing to Shop List
+                  </span>
+                </button>
+              )}
+            </div>
+            {addedMissingMsg && (
+              <p
+                role="status"
+                className="mt-2 flex items-center gap-1.5 rounded-xl bg-[#E6EDE7] px-3 py-2 text-xs font-semibold text-[#2F4234]"
+              >
+                <Check className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                <span>{addedMissingMsg}</span>
+              </p>
+            )}
             {recipe.stapleIds.length === 0 && customExtras.length === 0 ? (
               <p className="mt-2 text-sm text-[#5B574F]">
                 No ingredients listed for this custom meal.
