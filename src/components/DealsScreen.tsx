@@ -9,12 +9,18 @@ import {
   Sparkles,
   Store,
 } from 'lucide-react';
+import type { User } from 'firebase/auth';
 import React, { useState } from 'react';
 import type { AppState, BasketSummary, Deal, StoreBanner } from '../types';
+import type {
+  HouseholdMemberInfo,
+  HouseholdMetadata,
+} from '../utils/householdSync';
 import { ALL_BANNERS, type ExactSearchQuotaInfo } from '../utils/storage';
 import { BackupDataCard } from './BackupDataCard';
 import { FlashfoodTipBanner } from './FlashfoodTipBanner';
 import { FlyersScreen } from './FlyersScreen';
+import { HouseholdSyncCard } from './HouseholdSyncCard';
 import { LiveFlyerSearchCard } from './LiveFlyerSearchCard';
 import { LoyaltyBadge } from './LoyaltyBadge';
 import { NextRunBanner } from './NextRunBanner';
@@ -51,6 +57,18 @@ interface DealsScreenProps {
   onUnlockDemo: () => void;
   onTogglePauseForTightWeek: () => void;
   onResetToFreePreview: () => void;
+  authReady: boolean;
+  authUser: User | null;
+  household: HouseholdMetadata | null;
+  householdMembers: HouseholdMemberInfo[];
+  syncStatus: 'idle' | 'syncing' | 'synced' | 'error';
+  syncError: string | null;
+  onSignIn: () => Promise<void>;
+  onSignOut: () => Promise<void>;
+  onCreateHousehold: (name: string) => Promise<void>;
+  onJoinHousehold: (shareCode: string) => Promise<void>;
+  onLeaveHousehold: () => Promise<void>;
+  onSyncNow: () => Promise<void>;
 }
 
 export const DealsScreen: React.FC<DealsScreenProps> = ({
@@ -78,6 +96,18 @@ export const DealsScreen: React.FC<DealsScreenProps> = ({
   onUnlockDemo,
   onTogglePauseForTightWeek,
   onResetToFreePreview,
+  authReady,
+  authUser,
+  household,
+  householdMembers,
+  syncStatus,
+  syncError,
+  onSignIn,
+  onSignOut,
+  onCreateHousehold,
+  onJoinHousehold,
+  onLeaveHousehold,
+  onSyncNow,
 }) => {
   const [shoppedConfirmed, setShoppedConfirmed] = useState(false);
 
@@ -530,6 +560,22 @@ export const DealsScreen: React.FC<DealsScreenProps> = ({
               </button>
             </div>
           </section>
+
+          {/* Real-Time Household Sync (Firebase) */}
+          <HouseholdSyncCard
+            authReady={authReady}
+            user={authUser}
+            household={household}
+            members={householdMembers}
+            syncStatus={syncStatus}
+            syncError={syncError}
+            onSignIn={onSignIn}
+            onSignOut={onSignOut}
+            onCreateHousehold={onCreateHousehold}
+            onJoinHousehold={onJoinHousehold}
+            onLeaveHousehold={onLeaveHousehold}
+            onSyncNow={onSyncNow}
+          />
 
           {/* Local-First JSON Backup & Restore */}
           <BackupDataCard state={state} onRestoreBackup={onRestoreBackup} />

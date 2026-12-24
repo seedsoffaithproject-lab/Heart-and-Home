@@ -10,16 +10,24 @@ import {
   Utensils,
   WifiOff,
 } from 'lucide-react';
-import { useEffect, useMemo, useState } from 'react';
+import {
+  onAuthStateChanged,
+  signInWithPopup,
+  signOut,
+  type User,
+} from 'firebase/auth';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { DealsScreen, type DealsSection } from './components/DealsScreen';
 import { FavoritesScreen } from './components/FavoritesScreen';
 import { FoodScreen } from './components/FoodScreen';
 import { MealPlanScreen } from './components/MealPlanScreen';
 import { PlansModal } from './components/PlansModal';
 import { PWAInstallButton } from './components/PWAInstallButton';
+import { RemindersButton } from './components/RemindersPanel';
 import { ShoppingListScreen } from './components/ShoppingListScreen';
 import { SuppliesScreen } from './components/SuppliesScreen';
 import { TourStrip } from './components/TourStrip';
+import { auth, googleProvider } from './firebase';
 import { useOnlineStatus } from './hooks/useOnlineStatus';
 import type {
   Aisle,
@@ -49,7 +57,28 @@ import {
   isHouseholdAisle,
 } from './utils/planner';
 import { readPendingSyncFromLocationHash } from './utils/backup';
+import {
+  createHousehold,
+  getSyncStateFingerprint,
+  type HouseholdMemberInfo,
+  type HouseholdMetadata,
+  joinHouseholdByCode,
+  leaveHousehold,
+  loadActiveHouseholdId,
+  loadHouseholdMembers,
+  loadHouseholdMetadata,
+  mergeRemoteStateIntoLocal,
+  pushHouseholdState,
+  subscribeToHouseholdState,
+} from './utils/householdSync';
 import { searchLiveFlyerDeals } from './utils/liveDealsApi';
+import {
+  computeActiveReminders,
+  loadReminderSettings,
+  type ReminderSettings,
+  saveReminderSettings,
+  sendBrowserNotification,
+} from './utils/reminders';
 import {
   type ExactSearchQuotaInfo,
   getCachedDealsForPostal,
@@ -96,6 +125,155 @@ export default function App() {
     summary: string;
   } | null>(null);
   const [syncHashError, setSyncHashError] = useState<string | null>(null);
+
+  // Firebase Auth & Real-Time Household Sync state
+  const [authReady, setAuthReady] = useState(false);
+  const [authUser, setAuthUser] = useState<User | null>(null);
+  const [household, setHousehold] = useState<HouseholdMetadata | null>(null);
+  const [householdMembers, setHouseholdMembers] = useState<HouseholdMemberInfo[]>([]);
+  const [syncStatus, setSyncStatus] = useState<'idle' | 'syncing' | 'synced' | 'error'>('idle');
+  const [syncError, setSyncError] = useState<string | null>(null);
+  const lastSyncedFingerprintRef = useRef<string>('');
+  const syncTimerRef = useRef<number | null>(null);
+
+  // Smart Reminders state
+  const [reminderSettings, setReminderSettings] = useState<ReminderSettings>(() =>
+    loadReminderSettings()
+  );
+
+  useEffect(() => {
+    saveReminderSettings(reminderSettings);
+  }, [reminderSettings]);
+
+  useEffect(() => {
+    const unsub = onAuthStateChanged(auth, (user) => {
+      setAuthUser(user);
+      setAuthReady(true);
+      if (!user) {
+        setHousehold(null);
+        setHouseholdMembers([]);
+        setSyncStatus('idle');
+        setSyncError(null);
+        lastSyncedFingerprintRef.current = '';
+      }
+    });
+    return unsub;
+  }, []);
+
+  useEffect(() => {
+    if (!authReady || !authUser) return;
+    let active = true;
+    void (async () => {
+      try {
+        const hhId = await loadActiveHouseholdId(authUser.uid);
+        if (!active || !hhId) return;
+        const [meta, members] = await Promise.all([
+          loadHouseholdMetadata(hhId),
+          loadHouseholdMembers(hhId),
+        ]);
+        if (!active) return;
+        if (meta) {
+          setHousehold(meta);
+          setHouseholdMembers(members);
+          setSyncStatus('synced');
+        }
+      } catch (err) {
+        if (!active) return;
+        setSyncStatus('error');
+        setSyncError(
+          err instanceof Error ? err.message : 'Could not load household sync info.'
+        );
+      }
+    })();
+    return () => {
+      active = false;
+    };
+  }, [authReady, authUser]);
+
+  const activeHouseholdId = household?.id ?? null;
+  const activeUserId = authUser?.uid ?? null;
+
+  useEffect(() => {
+    if (!authReady || !activeUserId || !activeHouseholdId) return;
+    const unsub = subscribeToHouseholdState(
+      activeHouseholdId,
+      (remoteData) => {
+        setState((prev) => {
+          const merged = mergeRemoteStateIntoLocal(prev, remoteData);
+          const nextFp = getSyncStateFingerprint(merged);
+          lastSyncedFingerprintRef.current = nextFp;
+          return nextFp === getSyncStateFingerprint(prev) ? prev : merged;
+        });
+        setSyncStatus('synced');
+        setSyncError(null);
+      },
+      (err) => {
+        setSyncStatus('error');
+        setSyncError(err.message);
+      }
+    );
+    return unsub;
+  }, [authReady, activeUserId, activeHouseholdId]);
+
+  useEffect(() => {
+    if (!authReady || !activeUserId || !activeHouseholdId) return;
+    const currentFp = getSyncStateFingerprint(state);
+    if (!lastSyncedFingerprintRef.current || currentFp === lastSyncedFingerprintRef.current) {
+      return;
+    }
+    if (syncTimerRef.current !== null) {
+      window.clearTimeout(syncTimerRef.current);
+    }
+    setSyncStatus('syncing');
+    syncTimerRef.current = window.setTimeout(() => {
+      void pushHouseholdState(activeHouseholdId, activeUserId, state)
+        .then(() => {
+          lastSyncedFingerprintRef.current = currentFp;
+          setSyncStatus('synced');
+          setSyncError(null);
+        })
+        .catch((err) => {
+          setSyncStatus('error');
+          setSyncError(
+            err instanceof Error ? err.message : 'Could not sync changes right now.'
+          );
+        });
+    }, 1500);
+    return () => {
+      if (syncTimerRef.current !== null) {
+        window.clearTimeout(syncTimerRef.current);
+      }
+    };
+  }, [state, authReady, activeUserId, activeHouseholdId]);
+
+  const activeReminders = useMemo(
+    () => computeActiveReminders(state, reminderSettings),
+    [state, reminderSettings]
+  );
+
+  useEffect(() => {
+    if (!reminderSettings.browserEnabled) return;
+    if (activeReminders.length === 0) return;
+    const today = getTodayDateInput();
+    if (reminderSettings.lastBrowserNotifyDateKey === today) return;
+    const top = activeReminders[0];
+    const sent = sendBrowserNotification(
+      `Heart and Home · ${activeReminders.length} reminder${
+        activeReminders.length === 1 ? '' : 's'
+      }`,
+      top.title
+    );
+    if (sent) {
+      setReminderSettings((prev) => ({
+        ...prev,
+        lastBrowserNotifyDateKey: today,
+      }));
+    }
+  }, [
+    reminderSettings.browserEnabled,
+    reminderSettings.lastBrowserNotifyDateKey,
+    activeReminders,
+  ]);
 
   useEffect(() => {
     if (!window.location.hash.startsWith('#sync=')) return;
@@ -1619,6 +1797,69 @@ export default function App() {
     setExactQuota(getExactSearchQuota(restoredState.subscriptionTier));
   };
 
+  const handleSignIn = async () => {
+    setSyncError(null);
+    await signInWithPopup(auth, googleProvider);
+  };
+
+  const handleSignOut = async () => {
+    await signOut(auth);
+  };
+
+  const handleCreateHousehold = async (name: string) => {
+    if (!authUser) throw new Error('Please sign in first.');
+    setSyncStatus('syncing');
+    setSyncError(null);
+    const meta = await createHousehold(authUser, name, state);
+    const members = await loadHouseholdMembers(meta.id);
+    lastSyncedFingerprintRef.current = getSyncStateFingerprint(state);
+    setHousehold(meta);
+    setHouseholdMembers(members);
+    setSyncStatus('synced');
+  };
+
+  const handleJoinHousehold = async (shareCode: string) => {
+    if (!authUser) throw new Error('Please sign in first.');
+    setSyncStatus('syncing');
+    setSyncError(null);
+    const meta = await joinHouseholdByCode(authUser, shareCode);
+    const members = await loadHouseholdMembers(meta.id);
+    lastSyncedFingerprintRef.current = '';
+    setHousehold(meta);
+    setHouseholdMembers(members);
+    setSyncStatus('synced');
+  };
+
+  const handleLeaveHousehold = async () => {
+    if (!authUser || !household) return;
+    await leaveHousehold(authUser, household.id);
+    setHousehold(null);
+    setHouseholdMembers([]);
+    setSyncStatus('idle');
+    setSyncError(null);
+    lastSyncedFingerprintRef.current = '';
+  };
+
+  const handleSyncNow = async () => {
+    if (!authUser || !household) return;
+    setSyncStatus('syncing');
+    setSyncError(null);
+    await pushHouseholdState(household.id, authUser.uid, state);
+    lastSyncedFingerprintRef.current = getSyncStateFingerprint(state);
+    setSyncStatus('synced');
+  };
+
+  const handleDismissReminder = (id: string) => {
+    const today = getTodayDateInput();
+    setReminderSettings((prev) => ({
+      ...prev,
+      dismissedDateKey: today,
+      dismissedIds: prev.dismissedDateKey === today
+        ? Array.from(new Set([...prev.dismissedIds, id]))
+        : [id],
+    }));
+  };
+
   return (
     <div className="min-h-screen bg-[#FAF7F2] text-[#262522]">
       {/* Compact Sticky Top Bar + Primary Navigation */}
@@ -1637,6 +1878,13 @@ export default function App() {
             </div>
 
             <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
+              <RemindersButton
+                reminders={activeReminders}
+                settings={reminderSettings}
+                onUpdateSettings={setReminderSettings}
+                onDismissReminder={handleDismissReminder}
+                onNavigateTab={setActiveTab}
+              />
               <button
                 type="button"
                 onClick={() => setPlansModalOpen(true)}
@@ -1943,6 +2191,18 @@ export default function App() {
             onUnlockDemo={handleUnlockDemo}
             onTogglePauseForTightWeek={handleTogglePauseForTightWeek}
             onResetToFreePreview={handleResetToFreePreview}
+            authReady={authReady}
+            authUser={authUser}
+            household={household}
+            householdMembers={householdMembers}
+            syncStatus={syncStatus}
+            syncError={syncError}
+            onSignIn={handleSignIn}
+            onSignOut={handleSignOut}
+            onCreateHousehold={handleCreateHousehold}
+            onJoinHousehold={handleJoinHousehold}
+            onLeaveHousehold={handleLeaveHousehold}
+            onSyncNow={handleSyncNow}
           />
         )}
       </main>

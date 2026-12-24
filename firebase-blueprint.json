@@ -1,0 +1,276 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "User Profile",
+      "description": "Private pointer storing the authenticated user's active household ID.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "Firebase Auth UID matching the document ID.",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "householdId": {
+          "type": "string",
+          "description": "Active household ID or null when unlinked.",
+          "maxLength": 64
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of last update."
+        }
+      },
+      "required": ["uid", "updatedAt"]
+    },
+    "Household": {
+      "title": "Household",
+      "description": "Shared family household container for real-time pantry, meal plan, and shopping sync.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "inviteCode": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 16,
+          "pattern": "^[A-Z0-9]+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["id", "name", "ownerId", "inviteCode", "createdAt", "updatedAt"]
+    },
+    "HouseholdMember": {
+      "title": "Household Member",
+      "description": "Non-PII membership record controlling access to a household.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "role": {
+          "type": "string",
+          "enum": ["owner", "member"]
+        },
+        "inviteCode": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 16,
+          "pattern": "^[A-Z0-9]+$"
+        },
+        "joinedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "displayName", "role", "inviteCode", "joinedAt"]
+    },
+    "HouseholdState": {
+      "title": "Household State",
+      "description": "Current synchronized household pantry, leftovers, meals, and shopping list snapshot stored as native maps and lists.",
+      "type": "object",
+      "properties": {
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedBy": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "homeStore": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "postalCode": {
+          "type": "string",
+          "maxLength": 12
+        },
+        "eatSoonThresholdDays": {
+          "type": "number",
+          "enum": [3, 4]
+        },
+        "useLeftoversNight": {
+          "type": "boolean"
+        },
+        "budgetCap": {
+          "type": "number"
+        },
+        "budgetCapActive": {
+          "type": "boolean"
+        },
+        "itemPriceCap": {
+          "type": "number"
+        },
+        "itemPriceCapActive": {
+          "type": "boolean"
+        },
+        "autoQueueDueRestocks": {
+          "type": "boolean"
+        },
+        "specialDietaryNotes": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "monthlySavingsTotal": {
+          "type": "number"
+        },
+        "monthlySavingsMonth": {
+          "type": "string",
+          "maxLength": 10
+        },
+        "pantry": {
+          "type": "object"
+        },
+        "acceptedBannersByStore": {
+          "type": "object"
+        },
+        "watchlistTargets": {
+          "type": "object"
+        },
+        "dinnerServingsBySlot": {
+          "type": "object"
+        },
+        "cookedLeftovers": {
+          "type": "array"
+        },
+        "shoppingList": {
+          "type": "array"
+        },
+        "customStaples": {
+          "type": "array"
+        },
+        "customGroceryItems": {
+          "type": "array"
+        },
+        "customRecipes": {
+          "type": "array"
+        },
+        "batchPrepItems": {
+          "type": "array"
+        },
+        "plannedBreakfasts": {
+          "type": "array"
+        },
+        "plannedLunches": {
+          "type": "array"
+        },
+        "swappedRecipeIds": {
+          "type": "array"
+        },
+        "favoriteRecipeIds": {
+          "type": "array"
+        },
+        "hiddenStapleIds": {
+          "type": "array"
+        },
+        "checkedGroceryIds": {
+          "type": "array"
+        },
+        "dismissedAutoQueueIds": {
+          "type": "array"
+        },
+        "dismissedRunStapleIds": {
+          "type": "array"
+        },
+        "dietaryFilters": {
+          "type": "array"
+        },
+        "dietaryRestrictions": {
+          "type": "array"
+        },
+        "avoidIngredients": {
+          "type": "array"
+        },
+        "shoppingHistory": {
+          "type": "array"
+        }
+      },
+      "required": [
+        "updatedAt",
+        "updatedBy",
+        "homeStore",
+        "postalCode",
+        "eatSoonThresholdDays",
+        "useLeftoversNight",
+        "budgetCap",
+        "budgetCapActive",
+        "itemPriceCap",
+        "itemPriceCapActive",
+        "autoQueueDueRestocks",
+        "specialDietaryNotes",
+        "monthlySavingsTotal",
+        "monthlySavingsMonth",
+        "pantry",
+        "acceptedBannersByStore",
+        "watchlistTargets",
+        "dinnerServingsBySlot",
+        "cookedLeftovers",
+        "shoppingList",
+        "customStaples",
+        "customGroceryItems",
+        "customRecipes",
+        "batchPrepItems",
+        "plannedBreakfasts",
+        "plannedLunches",
+        "swappedRecipeIds",
+        "favoriteRecipeIds",
+        "hiddenStapleIds",
+        "checkedGroceryIds",
+        "dismissedAutoQueueIds",
+        "dismissedRunStapleIds",
+        "dietaryFilters",
+        "dietaryRestrictions",
+        "avoidIngredients",
+        "shoppingHistory"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private user document linking each verified user to their active household."
+    },
+    "/households/{householdId}": {
+      "schema": { "$ref": "#/entities/Household" },
+      "description": "Shared family household metadata and invite code."
+    },
+    "/households/{householdId}/members/{memberUid}": {
+      "schema": { "$ref": "#/entities/HouseholdMember" },
+      "description": "Authoritative non-PII membership records granting access to a household."
+    },
+    "/households/{householdId}/state/{stateId}": {
+      "schema": { "$ref": "#/entities/HouseholdState" },
+      "description": "Synchronized household snapshot (doc id 'current')."
+    }
+  }
+}
