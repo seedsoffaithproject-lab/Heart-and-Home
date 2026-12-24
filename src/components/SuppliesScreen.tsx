@@ -148,6 +148,8 @@ export const SuppliesScreen: React.FC<SuppliesScreenProps> = ({
       Meat: [],
       'Dry Goods': [],
       Frozen: [],
+      'Cooking Supplies': [],
+      Sauces: [],
       'Cleaning & Laundry': [],
       'Toiletries & Paper': [],
       'Household & Pet': [],

@@ -27,6 +27,8 @@ export const FOOD_AISLES: Aisle[] = [
   'Dairy',
   'Dry Goods',
   'Frozen',
+  'Cooking Supplies',
+  'Sauces',
 ];
 
 export const HOUSEHOLD_AISLES: Aisle[] = [
@@ -995,6 +997,8 @@ export function computeBasketSummary(
     Dairy: [],
     'Dry Goods': [],
     Frozen: [],
+    'Cooking Supplies': [],
+    Sauces: [],
     'Cleaning & Laundry': [],
     'Toiletries & Paper': [],
     'Household & Pet': [],

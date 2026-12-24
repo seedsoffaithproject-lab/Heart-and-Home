@@ -5,6 +5,7 @@ import {
   getCurrentMonthKey,
   getTodayDateInput,
   sanitizeDinnerServings,
+  sanitizeQuickMeals,
 } from './storage';
 
 export interface HeartAndHomeBackupFile {
@@ -221,6 +222,8 @@ export function parseAndValidateBackup(rawText: string): {
           .filter((item) => item.slotIndexes.length >= 2)
       : [],
     dinnerServingsBySlot: sanitizeDinnerServings(rawState.dinnerServingsBySlot),
+    plannedBreakfasts: sanitizeQuickMeals(rawState.plannedBreakfasts, 'breakfast'),
+    plannedLunches: sanitizeQuickMeals(rawState.plannedLunches, 'lunch'),
     monthlySavingsMonth:
       typeof rawState.monthlySavingsMonth === 'string'
         ? rawState.monthlySavingsMonth
@@ -246,6 +249,11 @@ export function parseAndValidateBackup(rawText: string): {
   if (watchCount > 0) parts.push(`${watchCount} watchlist targets`);
   if (restored.batchPrepItems.length > 0) {
     parts.push(`${restored.batchPrepItems.length} batch plans`);
+  }
+  const daytimeCount =
+    restored.plannedBreakfasts.length + restored.plannedLunches.length;
+  if (daytimeCount > 0) {
+    parts.push(`${daytimeCount} breakfast/lunch picks`);
   }
   return {
     state: restored,

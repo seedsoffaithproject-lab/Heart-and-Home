@@ -23,7 +23,14 @@ import {
   X,
 } from 'lucide-react';
 import React, { useMemo, useRef, useState } from 'react';
-import type { AppState, DietaryTag, PlannedDinner, Recipe } from '../types';
+import type {
+  AppState,
+  DietaryTag,
+  PlannedDinner,
+  QuickMealItem,
+  QuickMealKind,
+  Recipe,
+} from '../types';
 import {
   getRecipeNutritionPerServing,
   getRecipeTimeBreakdown,
@@ -42,6 +49,7 @@ import {
   parseRecipeText,
 } from '../utils/recipeImport';
 import { BatchPrepCard } from './BatchPrepCard';
+import { DaytimeMealsSection } from './DaytimeMealsSection';
 import { KitchenMealBuilder } from './KitchenMealBuilder';
 import { LiveFlyerSearchCard } from './LiveFlyerSearchCard';
 import { RecipeSheet } from './RecipeSheet';
@@ -100,6 +108,13 @@ interface MealPlanScreenProps {
     slotIndexes: number[]
   ) => void;
   onRemoveBatchPrep: (id: string) => void;
+  onAddQuickMeal: (item: Omit<QuickMealItem, 'id'>) => void;
+  onUpdateQuickMealDays: (
+    kind: QuickMealKind,
+    id: string,
+    days: number
+  ) => void;
+  onRemoveQuickMeal: (kind: QuickMealKind, id: string) => void;
   onAddMissingIngredients: (stapleIds: string[]) => number;
   onUnlockDemo: () => void;
   onResumeFromPause: () => void;
@@ -158,6 +173,9 @@ export const MealPlanScreen: React.FC<MealPlanScreenProps> = ({
   onAddBatchPrep,
   onRepeatDinnerForSlots,
   onRemoveBatchPrep,
+  onAddQuickMeal,
+  onUpdateQuickMealDays,
+  onRemoveQuickMeal,
   onAddMissingIngredients,
   onUnlockDemo,
   onResumeFromPause,
@@ -1543,6 +1561,17 @@ export const MealPlanScreen: React.FC<MealPlanScreenProps> = ({
         unlockedDinners={unlockedDinners}
         onAddCustomRecipe={onAddCustomRecipe}
         onSelectRecipeForSlot={onSelectRecipeForSlot}
+      />
+
+      {/* 3. Collapsible Breakfast & Lunch planning tabs */}
+      <DaytimeMealsSection
+        state={state}
+        unlockedDinners={unlockedDinners}
+        onAddQuickMeal={onAddQuickMeal}
+        onUpdateQuickMealDays={onUpdateQuickMealDays}
+        onRemoveQuickMeal={onRemoveQuickMeal}
+        onToggleHaveIt={onToggleHaveIt}
+        onAddMissingIngredients={onAddMissingIngredients}
       />
 
       <LiveFlyerSearchCard

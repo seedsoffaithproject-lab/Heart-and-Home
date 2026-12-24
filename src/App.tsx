@@ -30,6 +30,8 @@ import type {
   DietaryTag,
   GroceryListItem,
   ManualShoppingItem,
+  QuickMealItem,
+  QuickMealKind,
   Recipe,
   RestockCycle,
   ShoppingSnapshot,
@@ -550,7 +552,74 @@ export default function App() {
     setState((prev) => ({
       ...prev,
       cookedLeftovers: prev.cookedLeftovers.filter((item) => item.id !== id),
+      plannedLunches: (prev.plannedLunches ?? []).filter(
+        (l) => l.leftoverId !== id
+      ),
     }));
+  };
+
+  const handleAddQuickMeal = (item: Omit<QuickMealItem, 'id'>) => {
+    const id = `${item.kind}-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
+    const safeDays = Math.max(1, Math.min(7, Math.round(item.days || 1)));
+    const nextItem: QuickMealItem = {
+      ...item,
+      id,
+      title: item.title.trim().slice(0, 80),
+      days: safeDays,
+    };
+    if (!nextItem.title) return;
+    setState((prev) =>
+      item.kind === 'breakfast'
+        ? {
+            ...prev,
+            plannedBreakfasts: [...(prev.plannedBreakfasts ?? []), nextItem],
+          }
+        : {
+            ...prev,
+            plannedLunches: [...(prev.plannedLunches ?? []), nextItem],
+          }
+    );
+  };
+
+  const handleUpdateQuickMealDays = (
+    kind: QuickMealKind,
+    id: string,
+    days: number
+  ) => {
+    const safeDays = Math.max(1, Math.min(7, Math.round(days || 1)));
+    setState((prev) =>
+      kind === 'breakfast'
+        ? {
+            ...prev,
+            plannedBreakfasts: (prev.plannedBreakfasts ?? []).map((item) =>
+              item.id === id ? { ...item, days: safeDays } : item
+            ),
+          }
+        : {
+            ...prev,
+            plannedLunches: (prev.plannedLunches ?? []).map((item) =>
+              item.id === id ? { ...item, days: safeDays } : item
+            ),
+          }
+    );
+  };
+
+  const handleRemoveQuickMeal = (kind: QuickMealKind, id: string) => {
+    setState((prev) =>
+      kind === 'breakfast'
+        ? {
+            ...prev,
+            plannedBreakfasts: (prev.plannedBreakfasts ?? []).filter(
+              (item) => item.id !== id
+            ),
+          }
+        : {
+            ...prev,
+            plannedLunches: (prev.plannedLunches ?? []).filter(
+              (item) => item.id !== id
+            ),
+          }
+    );
   };
 
   const handleAddBatchPrep = (
@@ -1796,6 +1865,9 @@ export default function App() {
             onAddBatchPrep={handleAddBatchPrep}
             onRepeatDinnerForSlots={handleRepeatDinnerForSlots}
             onRemoveBatchPrep={handleRemoveBatchPrep}
+            onAddQuickMeal={handleAddQuickMeal}
+            onUpdateQuickMealDays={handleUpdateQuickMealDays}
+            onRemoveQuickMeal={handleRemoveQuickMeal}
             onAddMissingIngredients={handleAddMissingIngredients}
             onUnlockDemo={handleUnlockDemo}
             onResumeFromPause={handleUnlockDemo}

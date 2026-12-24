@@ -4,6 +4,8 @@ export type Aisle =
   | 'Meat'
   | 'Dry Goods'
   | 'Frozen'
+  | 'Cooking Supplies'
+  | 'Sauces'
   | 'Cleaning & Laundry'
   | 'Toiletries & Paper'
   | 'Household & Pet';
@@ -153,6 +155,19 @@ export interface BatchPrepItem {
   isFullMeal?: boolean; // true when one whole dinner is doubled across multiple nights
 }
 
+export type QuickMealKind = 'breakfast' | 'lunch';
+
+export interface QuickMealItem {
+  id: string;
+  kind: QuickMealKind;
+  title: string;
+  days: number; // 1..7 days planned this week
+  stapleIds: string[];
+  source: 'preset' | 'custom' | 'leftover' | 'dinner-leftover';
+  leftoverId?: string;
+  dinnerSlotIndex?: number;
+}
+
 export interface ShoppingHistoryItem {
   stapleId: string;
   name: string;
@@ -218,6 +233,8 @@ export interface AppState {
   watchlistTargets: Record<string, number>;
   batchPrepItems: BatchPrepItem[];
   dinnerServingsBySlot: Record<number, 2 | 4 | 6>;
+  plannedBreakfasts: QuickMealItem[];
+  plannedLunches: QuickMealItem[];
 }
 
 export interface PlannedDinner {

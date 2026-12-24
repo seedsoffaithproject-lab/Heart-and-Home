@@ -186,6 +186,8 @@ export const FoodScreen: React.FC<FoodScreenProps> = ({
       Meat: [],
       'Dry Goods': [],
       Frozen: [],
+      'Cooking Supplies': [],
+      Sauces: [],
       'Cleaning & Laundry': [],
       'Toiletries & Paper': [],
       'Household & Pet': [],

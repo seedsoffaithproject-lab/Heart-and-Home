@@ -4,6 +4,8 @@ import type {
   Deal,
   GroundedSource,
   LiveSearchMode,
+  QuickMealItem,
+  QuickMealKind,
   StoreBanner,
   SubscriptionTier,
 } from '../types';
@@ -454,7 +456,56 @@ export function createDefaultState(): AppState {
     watchlistTargets: {},
     batchPrepItems: [],
     dinnerServingsBySlot: {},
+    plannedBreakfasts: [],
+    plannedLunches: [],
   };
+}
+
+export function sanitizeQuickMeals(
+  raw: unknown,
+  kind: QuickMealKind
+): QuickMealItem[] {
+  if (!Array.isArray(raw)) return [];
+  const validSources = new Set([
+    'preset',
+    'custom',
+    'leftover',
+    'dinner-leftover',
+  ]);
+  const out: QuickMealItem[] = [];
+  for (const entry of raw) {
+    if (!entry || typeof entry !== 'object' || Array.isArray(entry)) continue;
+    const item = entry as Partial<QuickMealItem>;
+    const title = typeof item.title === 'string' ? item.title.trim() : '';
+    const id = typeof item.id === 'string' ? item.id.trim() : '';
+    if (!id || !title) continue;
+    const daysRaw = typeof item.days === 'number' ? Math.round(item.days) : 1;
+    const days = Math.max(1, Math.min(7, Number.isFinite(daysRaw) ? daysRaw : 1));
+    const source =
+      typeof item.source === 'string' && validSources.has(item.source)
+        ? (item.source as QuickMealItem['source'])
+        : 'custom';
+    out.push({
+      id,
+      kind,
+      title: title.slice(0, 80),
+      days,
+      stapleIds: Array.isArray(item.stapleIds)
+        ? item.stapleIds.filter((s): s is string => typeof s === 'string')
+        : [],
+      source,
+      leftoverId:
+        typeof item.leftoverId === 'string' ? item.leftoverId : undefined,
+      dinnerSlotIndex:
+        typeof item.dinnerSlotIndex === 'number' &&
+        Number.isInteger(item.dinnerSlotIndex) &&
+        item.dinnerSlotIndex >= 0 &&
+        item.dinnerSlotIndex < 10
+          ? item.dinnerSlotIndex
+          : undefined,
+    });
+  }
+  return out;
 }
 
 export function sanitizeDinnerServings(raw: unknown): Record<number, 2 | 4 | 6> {
@@ -704,6 +755,8 @@ export function loadAppState(): AppState {
             .filter((item) => item.slotIndexes.length >= 2)
         : [],
       dinnerServingsBySlot: sanitizeDinnerServings(parsed.dinnerServingsBySlot),
+      plannedBreakfasts: sanitizeQuickMeals(parsed.plannedBreakfasts, 'breakfast'),
+      plannedLunches: sanitizeQuickMeals(parsed.plannedLunches, 'lunch'),
       monthlySavingsTotal: sameMonth
         ? typeof parsed.monthlySavingsTotal === 'number'
           ? parsed.monthlySavingsTotal
