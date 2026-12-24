@@ -93,6 +93,7 @@ export const FoodScreen: React.FC<FoodScreenProps> = ({
   onRemoveLeftover,
   onChangeEatSoonThreshold,
 }) => {
+  const [leftoversOpen, setLeftoversOpen] = useState(false);
   const [dishInput, setDishInput] = useState('');
   const [portionsInput, setPortionsInput] = useState<1 | 2 | 3 | 4>(2);
   const [madeOnInput, setMadeOnInput] = useState(getTodayDateInput);
@@ -167,6 +168,14 @@ export const FoodScreen: React.FC<FoodScreenProps> = ({
   const useSoonCount = useMemo(
     () => onHandFood.filter((s) => state.pantry[s.id]?.useSoon).length,
     [onHandFood, state.pantry]
+  );
+
+  const eatSoonLeftoversCount = useMemo(
+    () =>
+      state.cookedLeftovers.filter(
+        (item) => daysSinceDate(item.madeOn) >= state.eatSoonThresholdDays
+      ).length,
+    [state.cookedLeftovers, state.eatSoonThresholdDays]
   );
 
   const onHandByAisle = useMemo(() => {
@@ -250,48 +259,84 @@ export const FoodScreen: React.FC<FoodScreenProps> = ({
 
   return (
     <div className="space-y-6">
-      {/* Cooked Leftovers Shelf */}
+      {/* Collapsible Cooked Leftovers Shelf */}
       <section
         aria-labelledby="leftovers-heading"
-        className="rounded-2xl border border-[#E6DFD3] bg-[#FFFFFF] p-4 sm:p-5 shadow-[0_1px_2px_rgba(38,37,34,0.04)]"
+        className="overflow-hidden rounded-2xl border border-[#E6DFD3] bg-[#FFFFFF] shadow-[0_1px_2px_rgba(38,37,34,0.04)]"
       >
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div>
+        <button
+          type="button"
+          onClick={() => setLeftoversOpen((prev) => !prev)}
+          aria-expanded={leftoversOpen}
+          aria-controls="leftovers-shelf-panel"
+          className="flex min-h-[56px] w-full items-center justify-between gap-3 px-4 py-3.5 text-left transition-colors hover:bg-[#FAF7F2]"
+        >
+          <div className="flex min-w-0 flex-wrap items-center gap-2">
+            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-[#E6EDE7] text-[#2F4234]">
+              <Utensils className="h-4 w-4" aria-hidden="true" />
+            </span>
             <h2
               id="leftovers-heading"
-              className="font-display text-lg font-semibold text-[#262522]"
+              className="truncate font-display text-base font-semibold text-[#262522]"
             >
               Cooked Leftovers Shelf
             </h2>
-            <p className="text-xs text-[#5B574F]">
-              Log fridge containers so nothing gets forgotten at the back.
-            </p>
+            {state.cookedLeftovers.length > 0 && (
+              <span className="shrink-0 rounded-full bg-[#EFE9DF] px-2 py-0.5 text-[11px] font-semibold text-[#5B574F] tabular-nums whitespace-nowrap">
+                {state.cookedLeftovers.length}
+              </span>
+            )}
+            {eatSoonLeftoversCount > 0 && (
+              <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-[#F3E5CF] px-2 py-0.5 text-[11px] font-semibold text-[#5C431E] tabular-nums whitespace-nowrap">
+                <Clock className="h-3 w-3 shrink-0" aria-hidden="true" />
+                <span>{eatSoonLeftoversCount} Eat soon</span>
+              </span>
+            )}
           </div>
 
+          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#EFE9DF] text-[#5B574F]">
+            {leftoversOpen ? (
+              <ChevronUp className="h-4 w-4" aria-hidden="true" />
+            ) : (
+              <ChevronDown className="h-4 w-4" aria-hidden="true" />
+            )}
+          </span>
+        </button>
+
+        {leftoversOpen && (
           <div
-            className="inline-flex items-center rounded-xl bg-[#EFE9DF] p-1"
-            role="group"
-            aria-label="Eat soon reminder threshold"
+            id="leftovers-shelf-panel"
+            className="border-t border-[#EFE9DF] px-4 pb-4 pt-3.5 sm:px-5 sm:pb-5"
           >
-            <span className="px-2 text-xs font-medium text-[#5B574F]">
-              Eat soon:
-            </span>
-            {([3, 4] as const).map((days) => (
-              <button
-                key={days}
-                type="button"
-                onClick={() => onChangeEatSoonThreshold(days)}
-                className={`min-h-[34px] rounded-lg px-2.5 py-1 text-xs font-semibold transition-colors whitespace-nowrap ${
-                  state.eatSoonThresholdDays === days
-                    ? 'bg-[#FFFFFF] text-[#262522] shadow-xs'
-                    : 'text-[#5B574F] hover:text-[#262522]'
-                }`}
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <p className="text-xs text-[#5B574F]">
+                Log fridge containers so nothing gets forgotten at the back.
+              </p>
+
+              <div
+                className="inline-flex items-center rounded-xl bg-[#EFE9DF] p-1"
+                role="group"
+                aria-label="Eat soon reminder threshold"
               >
-                {days} days
-              </button>
-            ))}
-          </div>
-        </div>
+                <span className="px-2 text-xs font-medium text-[#5B574F]">
+                  Eat soon:
+                </span>
+                {([3, 4] as const).map((days) => (
+                  <button
+                    key={days}
+                    type="button"
+                    onClick={() => onChangeEatSoonThreshold(days)}
+                    className={`min-h-[34px] rounded-lg px-2.5 py-1 text-xs font-semibold transition-colors whitespace-nowrap ${
+                      state.eatSoonThresholdDays === days
+                        ? 'bg-[#FFFFFF] text-[#262522] shadow-xs'
+                        : 'text-[#5B574F] hover:text-[#262522]'
+                    }`}
+                  >
+                    {days} days
+                  </button>
+                ))}
+              </div>
+            </div>
 
         {/* Quick-add chips from planned dinners */}
         <div className="mt-3">
@@ -459,6 +504,8 @@ export const FoodScreen: React.FC<FoodScreenProps> = ({
               );
             })}
           </ul>
+        )}
+          </div>
         )}
       </section>
 
