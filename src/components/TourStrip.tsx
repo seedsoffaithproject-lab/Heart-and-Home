@@ -12,45 +12,39 @@ interface TourStep {
 const TOUR_STEPS: TourStep[] = [
   {
     tab: 'food',
-    label: '1 of 7 · Food',
+    label: '1 of 6 · Food',
     title: 'See kitchen food & leftovers on hand',
     body: 'Track cooked leftovers and food items currently on hand, mark Use soon items, tap Ran out to send anything to your Shop List, or open + Add / Browse Food Staples.',
   },
   {
     tab: 'supplies',
-    label: '2 of 7 · Supplies',
+    label: '2 of 6 · Supplies',
     title: 'Track household supplies & restock timers',
     body: 'Keep cleaning supplies, toiletries, and paper goods separate from food with restock timers, Stock-up deal! alerts, and one-tap Ran out.',
   },
   {
     tab: 'meals',
-    label: '3 of 7 · Meal Plan',
+    label: '3 of 6 · Meal Plan',
     title: 'Cook around your allergies, pantry & recipe links',
-    body: 'Set allergies and restrictions, search or paste links to your favorite online recipes, and rank dinners using 2+ Use soon items.',
+    body: 'Plan dinners alongside optional breakfast and lunch tabs, set allergies and restrictions, paste recipe links, and rank meals using 2+ Use soon items.',
   },
   {
     tab: 'favorites',
-    label: '4 of 7 · Favorites',
+    label: '4 of 6 · Favorites',
     title: 'Keep your favorite recipes & links in one place',
     body: 'Heart any dinner or paste recipe links to store them here, open the original webpage anytime, and drop any favorite into a dinner slot.',
   },
   {
     tab: 'shopping',
-    label: '5 of 7 · Shop List',
+    label: '5 of 6 · Shop List',
     title: 'Food & General Supplies to Buy',
     body: 'Subtracting everything on hand in Food and Supplies, this unified list splits Food to Buy and General Supplies to Buy with Next Run Estimate, store pickers, and Bought.',
   },
   {
     tab: 'deals',
-    label: '6 of 7 · Deals',
-    title: 'Compare 8 stores & track monthly savings',
-    body: 'Pick your home store across 8 banners, compare deals side-by-side, open official weekly flyers to price-match, and log bought items.',
-  },
-  {
-    tab: 'flyers',
-    label: '7 of 7 · Flyers',
-    title: 'Open live Flipp & official store flyers',
-    body: 'Jump straight to live Flipp flyers for your postal code or any of the 8 official Ontario store flyers, and compare offline deals for cashier price matching.',
+    label: '6 of 6 · Deals',
+    title: 'Savings hub & live flyers in one tab',
+    body: 'Switch between My Savings (home store, price-match rules, watchlist, history, and backup sync) and Browse Flyers (Flipp, 8 official store flyers, store comparisons, and cashier proof).',
   },
 ];
 

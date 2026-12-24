@@ -2,7 +2,6 @@ import {
   Heart,
   HelpCircle,
   Link2,
-  Newspaper,
   Package,
   ShoppingBag,
   ShoppingCart,
@@ -12,9 +11,8 @@ import {
   WifiOff,
 } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
-import { DealsScreen } from './components/DealsScreen';
+import { DealsScreen, type DealsSection } from './components/DealsScreen';
 import { FavoritesScreen } from './components/FavoritesScreen';
-import { FlyersScreen } from './components/FlyersScreen';
 import { FoodScreen } from './components/FoodScreen';
 import { MealPlanScreen } from './components/MealPlanScreen';
 import { PlansModal } from './components/PlansModal';
@@ -77,12 +75,12 @@ const TABS: Array<{
   { id: 'favorites', label: 'Favorites', shortLabel: 'Favs', icon: Heart },
   { id: 'shopping', label: 'Shop List', shortLabel: 'Shop', icon: ShoppingCart },
   { id: 'deals', label: 'Deals', shortLabel: 'Deals', icon: Tag },
-  { id: 'flyers', label: 'Flyers', shortLabel: 'Flyers', icon: Newspaper },
 ];
 
 export default function App() {
   const [state, setState] = useState<AppState>(() => loadAppState());
   const [activeTab, setActiveTab] = useState<TabId>('food');
+  const [dealsSection, setDealsSection] = useState<DealsSection>('savings');
   const [tourVisible, setTourVisible] = useState<boolean>(
     () => !isTourDismissed()
   );
@@ -1664,7 +1662,7 @@ export default function App() {
           aria-label="Primary navigation"
           className="mx-auto max-w-5xl px-1 sm:px-4"
         >
-          <div className="grid h-14 sm:h-12 grid-cols-7">
+          <div className="grid h-14 sm:h-12 grid-cols-6">
             {TABS.map((tab) => {
               const Icon = tab.icon;
               const active = activeTab === tab.id;
@@ -1912,6 +1910,10 @@ export default function App() {
             onUnlockDemo={handleUnlockDemo}
             onResumeFromPause={handleUnlockDemo}
             onNavigateTab={setActiveTab}
+            onOpenFlyers={() => {
+              setDealsSection('flyers');
+              setActiveTab('deals');
+            }}
           />
         )}
 
@@ -1919,13 +1921,15 @@ export default function App() {
           <DealsScreen
             state={state}
             basket={basket}
+            section={dealsSection}
+            onChangeSection={setDealsSection}
             liveSearchLoading={liveSearchLoading}
             liveSearchError={liveSearchError}
             exactQuota={exactQuota}
             onUpdatePostalCode={handleUpdatePostalCode}
             onSearchLiveDeals={handleSearchLiveDeals}
-            onOpenFlyers={() => setActiveTab('flyers')}
             onOpenPlans={() => setPlansModalOpen(true)}
+            onOpenShoppingList={() => setActiveTab('shopping')}
             onSelectHomeStore={handleSelectHomeStore}
             onToggleAcceptedBanner={handleToggleAcceptedBanner}
             onMarkWeekShopped={handleMarkWeekShopped}
@@ -1933,25 +1937,12 @@ export default function App() {
             onSetWatchlistTarget={handleSetWatchlistTarget}
             onRemoveWatchlistTarget={handleRemoveWatchlistTarget}
             onToggleShoppingDeal={handleToggleShoppingDeal}
+            onUpdateItemPriceCap={handleUpdateItemPriceCap}
+            onToggleItemPriceCapActive={handleToggleItemPriceCapActive}
             onRestoreBackup={handleRestoreBackup}
             onUnlockDemo={handleUnlockDemo}
             onTogglePauseForTightWeek={handleTogglePauseForTightWeek}
             onResetToFreePreview={handleResetToFreePreview}
-          />
-        )}
-
-        {activeTab === 'flyers' && (
-          <FlyersScreen
-            state={state}
-            liveSearchLoading={liveSearchLoading}
-            liveSearchError={liveSearchError}
-            exactQuota={exactQuota}
-            onUpdatePostalCode={handleUpdatePostalCode}
-            onSearchLiveDeals={handleSearchLiveDeals}
-            onToggleShoppingDeal={handleToggleShoppingDeal}
-            onOpenShoppingList={() => setActiveTab('shopping')}
-            onUpdateItemPriceCap={handleUpdateItemPriceCap}
-            onToggleItemPriceCapActive={handleToggleItemPriceCapActive}
           />
         )}
       </main>

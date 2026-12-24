@@ -39,6 +39,7 @@ interface FlyersScreenProps {
   onOpenShoppingList: () => void;
   onUpdateItemPriceCap: (cap: number) => void;
   onToggleItemPriceCapActive: () => void;
+  hideLiveSearch?: boolean;
 }
 
 type FlyerViewMode = 'compare' | 'store';
@@ -93,6 +94,7 @@ export const FlyersScreen: React.FC<FlyersScreenProps> = ({
   onOpenShoppingList,
   onUpdateItemPriceCap,
   onToggleItemPriceCapActive,
+  hideLiveSearch = false,
 }) => {
   const [viewMode, setViewMode] = useState<FlyerViewMode>('compare');
   const [selectedBanner, setSelectedBanner] = useState<StoreBanner>(
@@ -235,15 +237,17 @@ export const FlyersScreen: React.FC<FlyersScreenProps> = ({
 
   return (
     <div className="space-y-5">
-      {/* Live Web Flyer Search Card */}
-      <LiveFlyerSearchCard
-        state={state}
-        searching={liveSearchLoading}
-        error={liveSearchError}
-        exactQuota={exactQuota}
-        onUpdatePostalCode={onUpdatePostalCode}
-        onSearchLiveDeals={onSearchLiveDeals}
-      />
+      {/* Live Web Flyer Search Card (shown standalone only) */}
+      {!hideLiveSearch && (
+        <LiveFlyerSearchCard
+          state={state}
+          searching={liveSearchLoading}
+          error={liveSearchError}
+          exactQuota={exactQuota}
+          onUpdatePostalCode={onUpdatePostalCode}
+          onSearchLiveDeals={onSearchLiveDeals}
+        />
+      )}
 
       {/* Flyer Status & Controls Header */}
       <section className="rounded-2xl border border-[#E6DFD3] bg-[#FFFFFF] p-4 sm:p-5 shadow-[0_1px_2px_rgba(38,37,34,0.04)]">

@@ -78,6 +78,7 @@ interface ShoppingListScreenProps {
   onUnlockDemo: () => void;
   onResumeFromPause: () => void;
   onNavigateTab: (tab: TabId) => void;
+  onOpenFlyers?: () => void;
 }
 
 export const ShoppingListScreen: React.FC<ShoppingListScreenProps> = ({
@@ -103,6 +104,7 @@ export const ShoppingListScreen: React.FC<ShoppingListScreenProps> = ({
   onUnlockDemo,
   onResumeFromPause,
   onNavigateTab,
+  onOpenFlyers,
 }) => {
   const [foodOpen, setFoodOpen] = useState(true);
   const [suppliesOpen, setSuppliesOpen] = useState(true);
@@ -749,7 +751,9 @@ export const ShoppingListScreen: React.FC<ShoppingListScreenProps> = ({
             </button>
             <button
               type="button"
-              onClick={() => onNavigateTab('flyers')}
+              onClick={() =>
+                onOpenFlyers ? onOpenFlyers() : onNavigateTab('deals')
+              }
               className="inline-flex min-h-[36px] items-center gap-1.5 rounded-xl border border-[#E6DFD3] bg-[#FAF7F2] px-3 text-xs font-semibold text-[#262522] transition-colors hover:bg-[#EFE9DF]"
             >
               <Tag className="h-3.5 w-3.5 text-[#5E7563]" aria-hidden="true" />

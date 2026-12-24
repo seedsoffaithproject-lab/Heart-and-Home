@@ -35,8 +35,7 @@ export type TabId =
   | 'meals'
   | 'favorites'
   | 'shopping'
-  | 'deals'
-  | 'flyers';
+  | 'deals';
 
 export interface Staple {
   id: string;
