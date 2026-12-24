@@ -383,7 +383,7 @@ export function createDefaultState(): AppState {
     budgetCap: 60,
     budgetCapActive: false,
     swappedRecipeIds: [],
-    demoTrialUnlocked: false,
+    demoTrialUnlocked: true,
     pausedForTightWeek: false,
     monthlySavingsTotal: 18.4,
     monthlySavingsMonth: getCurrentMonthKey(),
@@ -438,7 +438,7 @@ export function createDefaultState(): AppState {
     liveSearchSources: [],
     liveDealsSyncedPostalCode: null,
     liveSearchMode: null,
-    subscriptionTier: 'free',
+    subscriptionTier: 'pro',
     itemPriceCapActive: false,
     itemPriceCap: 5,
     customStaples: [],
@@ -669,9 +669,11 @@ export function loadAppState(): AppState {
         ? parsed.liveSearchMode
         : null,
       subscriptionTier:
-        parsed.subscriptionTier === 'essential' || parsed.subscriptionTier === 'pro'
+        parsed.subscriptionTier === 'free' ||
+        parsed.subscriptionTier === 'essential' ||
+        parsed.subscriptionTier === 'pro'
           ? parsed.subscriptionTier
-          : 'free',
+          : 'pro',
       itemPriceCapActive: typeof parsed.itemPriceCapActive === 'boolean' ? parsed.itemPriceCapActive : false,
       itemPriceCap: typeof parsed.itemPriceCap === 'number' && parsed.itemPriceCap > 0 ? parsed.itemPriceCap : defaults.itemPriceCap,
       customStaples: Array.isArray(parsed.customStaples) ? parsed.customStaples : [],

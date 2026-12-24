@@ -12,8 +12,10 @@ interface PlansModalProps {
 interface TierConfig {
   id: SubscriptionTier;
   name: string;
-  price: string;
-  priceSub: string;
+  monthlyPrice: string;
+  monthlySub: string;
+  annualPrice: string;
+  annualSub: string;
   badge?: string;
   features: string[];
 }
@@ -22,39 +24,50 @@ const TIERS: TierConfig[] = [
   {
     id: 'free',
     name: 'Free Starter',
-    price: '$0/mo',
-    priceSub: 'CAD · Always free',
+    monthlyPrice: '$0/mo',
+    monthlySub: 'CAD · Always free',
+    annualPrice: '$0/mo',
+    annualSub: 'CAD · Always free',
     features: [
-      '3 live local price combs in Month 1',
-      'Unlimited estimated Ontario flyer deals',
-      'Flipp & Flashfood tips',
       'Full Food & Household Supplies tracker',
-      '15 starter meals',
-      'Custom digital cookbook',
+      'Leftover shelf & restock cycle timers',
+      'Breakfast, Lunch & 2-dinner weekly preview',
+      'Custom recipes, link import & Build From What I Have',
+      'Reminder notifications & offline aisle use',
+      'Manual backup/sync links & Flipp/store flyer links',
     ],
   },
   {
     id: 'essential',
     name: 'Essential',
-    price: '$3/mo CAD',
-    priceSub: 'Weekly flyer & meal planner',
+    monthlyPrice: '$3.99/mo CAD',
+    monthlySub: 'Billed monthly · Pause anytime',
+    annualPrice: '$3.25/mo CAD',
+    annualSub: 'Billed $39/yr CAD · Save 19%',
     features: [
-      '3 live local price combs per month (cached weekly)',
-      'Full pantry & household tracking',
-      'Dietary meal prep',
-      'Custom cookbook',
+      'Everything in Free Starter',
+      'Full 5-dinner weekly plan + multi-dinner repeat',
+      'Real-time Household Sync across family phones',
+      'Batch-cook planner & pantry-match recommendations',
+      'Allergy/dietary exclusions & nutrition breakdown',
+      'Price Watchlist, savings history & 2-stop trip split',
     ],
   },
   {
     id: 'pro',
     name: 'Heart & Home Pro',
-    price: '$6/mo CAD',
-    priceSub: 'Full Ontario price-matching power',
+    monthlyPrice: '$8.99/mo CAD',
+    monthlySub: 'Billed monthly · Pause anytime',
+    annualPrice: '$7.42/mo CAD',
+    annualSub: 'Billed $89/yr CAD · Save 17%',
     badge: 'Best Value',
     features: [
-      'Unlimited live local price combs across Ontario stores',
-      "Unlimited AI 'Make What You Have' recipes",
-      'Multi-store deal comparisons',
+      'Everything in Essential',
+      'Guaranteed live weekly flyer updates (8 ON stores)',
+      'Auto-matched postal-code sales every Thursday',
+      'Live watchlist price-drop alerts from real flyers',
+      'Deals-first weekly dinner planning',
+      'Unlimited live price refreshes & exact match totals',
     ],
   },
 ];
@@ -66,6 +79,9 @@ export const PlansModal: React.FC<PlansModalProps> = ({
   onClose,
 }) => {
   const [toastMessage, setToastMessage] = useState<string | null>(null);
+  const [billingCycle, setBillingCycle] = useState<'monthly' | 'annual'>(
+    'annual'
+  );
 
   useEffect(() => {
     if (!open) return;
@@ -129,24 +145,63 @@ export const PlansModal: React.FC<PlansModalProps> = ({
           </button>
         </div>
 
-        {/* Demo Tier Switcher */}
-        <div className="mt-4 flex flex-wrap items-center justify-between gap-2.5 rounded-2xl border border-[#E6DFD3] bg-[#FFFFFF] px-3.5 py-2.5">
+        {/* Free All-Access Demo Banner */}
+        <div className="mt-4 flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-[#5E7563]/30 bg-[#E6EDE7] px-3.5 py-2.5 text-xs text-[#2F4234]">
           <div className="flex items-center gap-2">
-            <Sparkles className="h-4 w-4 text-[#5E7563]" aria-hidden="true" />
-            <span className="text-xs font-semibold text-[#262522]">
-              Demo Tier Preview:
+            <Sparkles className="h-4 w-4 shrink-0" aria-hidden="true" />
+            <span>
+              <strong>Free All-Access Demo Mode is active</strong> — all Pro
+              features are unlocked so testers can try everything freely.
             </span>
           </div>
+        </div>
+
+        {/* Billing Cycle Toggle + Demo Tier Switcher */}
+        <div className="mt-3 flex flex-wrap items-center justify-between gap-2.5 rounded-2xl border border-[#E6DFD3] bg-[#FFFFFF] px-3.5 py-2.5">
+          <div
+            className="inline-flex items-center rounded-xl bg-[#EFE9DF] p-0.5"
+            role="group"
+            aria-label="Billing cycle"
+          >
+            <button
+              type="button"
+              onClick={() => setBillingCycle('monthly')}
+              aria-pressed={billingCycle === 'monthly'}
+              className={`min-h-[30px] rounded-lg px-3 text-xs font-semibold transition-colors whitespace-nowrap ${
+                billingCycle === 'monthly'
+                  ? 'bg-[#FFFFFF] text-[#262522] shadow-xs'
+                  : 'text-[#5B574F] hover:text-[#262522]'
+              }`}
+            >
+              Monthly
+            </button>
+            <button
+              type="button"
+              onClick={() => setBillingCycle('annual')}
+              aria-pressed={billingCycle === 'annual'}
+              className={`min-h-[30px] rounded-lg px-3 text-xs font-semibold transition-colors whitespace-nowrap ${
+                billingCycle === 'annual'
+                  ? 'bg-[#FFFFFF] text-[#262522] shadow-xs'
+                  : 'text-[#5B574F] hover:text-[#262522]'
+              }`}
+            >
+              Annual (Save up to 19%)
+            </button>
+          </div>
+
           <div
             className="inline-flex flex-wrap items-center gap-1.5"
             role="group"
             aria-label="Demo tier switcher"
           >
+            <span className="text-[11px] font-medium text-[#5B574F]">
+              Test tier:
+            </span>
             {(
               [
                 { id: 'free', label: 'Free' },
-                { id: 'essential', label: 'Essential ($3)' },
-                { id: 'pro', label: 'Pro ($6)' },
+                { id: 'essential', label: 'Essential' },
+                { id: 'pro', label: 'Pro (All Access)' },
               ] as const
             ).map((opt) => {
               const active = currentTier === opt.id;
@@ -156,7 +211,7 @@ export const PlansModal: React.FC<PlansModalProps> = ({
                   type="button"
                   aria-pressed={active}
                   onClick={() => onSelectTier(opt.id)}
-                  className={`rounded-full px-3 py-1 text-xs font-semibold transition-colors whitespace-nowrap ${
+                  className={`rounded-full px-2.5 py-1 text-[11px] font-semibold transition-colors whitespace-nowrap ${
                     active
                       ? 'bg-[#5E7563] text-white'
                       : 'border border-[#E6DFD3] bg-[#EFE9DF] text-[#262522] hover:bg-[#E6DFD3]'
@@ -216,9 +271,15 @@ export const PlansModal: React.FC<PlansModalProps> = ({
 
                   <div className="mt-2.5">
                     <p className="font-display text-2xl font-bold text-[#262522] tabular-nums">
-                      {tier.price}
+                      {billingCycle === 'annual'
+                        ? tier.annualPrice
+                        : tier.monthlyPrice}
                     </p>
-                    <p className="text-[11px] text-[#5B574F]">{tier.priceSub}</p>
+                    <p className="text-[11px] text-[#5B574F]">
+                      {billingCycle === 'annual'
+                        ? tier.annualSub
+                        : tier.monthlySub}
+                    </p>
                   </div>
 
                   <ul className="mt-4 space-y-2 border-t border-[#EFE9DF] pt-3.5">

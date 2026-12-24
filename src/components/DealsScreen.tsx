@@ -504,9 +504,10 @@ export const DealsScreen: React.FC<DealsScreenProps> = ({
                   Membership &amp; Preview Controls
                 </h2>
                 <p className="mt-1 text-sm text-[#5B574F]">
-                  Free preview — start your 14-day free trial, then CAD
-                  $3.99/month (or CAD $39/year). Cancel or pause for a tight
-                  week anytime.
+                  Running in <strong>Free All-Access Demo Mode</strong> for
+                  testers — all features are unlocked. Planned pricing: Free
+                  Starter ($0), Essential ($3.99/mo or $39/yr CAD), and Pro
+                  ($8.99/mo or $89/yr CAD).
                 </p>
               </div>
               <span
@@ -521,7 +522,7 @@ export const DealsScreen: React.FC<DealsScreenProps> = ({
                 {state.pausedForTightWeek
                   ? 'Paused for a tight week'
                   : state.demoTrialUnlocked
-                  ? 'Full trial active (demo)'
+                  ? 'All-access demo active'
                   : 'Free preview'}
               </span>
             </div>
