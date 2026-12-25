@@ -7,6 +7,7 @@ import {
   sanitizeDinnerServings,
   sanitizeQuickMeals,
 } from './storage';
+import { sanitizeCalendarMeals } from './calendar';
 
 export interface HeartAndHomeBackupFile {
   app: 'Heart and Home';
@@ -224,6 +225,7 @@ export function parseAndValidateBackup(rawText: string): {
     dinnerServingsBySlot: sanitizeDinnerServings(rawState.dinnerServingsBySlot),
     plannedBreakfasts: sanitizeQuickMeals(rawState.plannedBreakfasts, 'breakfast'),
     plannedLunches: sanitizeQuickMeals(rawState.plannedLunches, 'lunch'),
+    calendarMeals: sanitizeCalendarMeals(rawState.calendarMeals),
     monthlySavingsMonth:
       typeof rawState.monthlySavingsMonth === 'string'
         ? rawState.monthlySavingsMonth
@@ -254,6 +256,10 @@ export function parseAndValidateBackup(rawText: string): {
     restored.plannedBreakfasts.length + restored.plannedLunches.length;
   if (daytimeCount > 0) {
     parts.push(`${daytimeCount} breakfast/lunch picks`);
+  }
+  const calDays = Object.keys(restored.calendarMeals).length;
+  if (calDays > 0) {
+    parts.push(`${calDays} calendar days`);
   }
   return {
     state: restored,

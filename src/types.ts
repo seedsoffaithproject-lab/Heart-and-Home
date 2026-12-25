@@ -156,6 +156,28 @@ export interface BatchPrepItem {
 
 export type QuickMealKind = 'breakfast' | 'lunch';
 
+export type MealPeriod = 'breakfast' | 'lunch' | 'dinner';
+
+export interface MealSlotSelection {
+  period: MealPeriod;
+  index: number; // 0-based (0..6)
+}
+
+export interface CalendarMealEntry {
+  id: string;
+  title: string;
+  recipeId?: string;
+  servings?: 2 | 4 | 6;
+  source: 'recipe' | 'quick' | 'leftover' | 'custom';
+  leftoverId?: string;
+}
+
+export interface CalendarDayMeals {
+  breakfast: CalendarMealEntry[];
+  lunch: CalendarMealEntry[];
+  dinner: CalendarMealEntry[];
+}
+
 export interface QuickMealItem {
   id: string;
   kind: QuickMealKind;
@@ -165,6 +187,7 @@ export interface QuickMealItem {
   source: 'preset' | 'custom' | 'leftover' | 'dinner-leftover';
   leftoverId?: string;
   dinnerSlotIndex?: number;
+  recipeId?: string;
 }
 
 export interface ShoppingHistoryItem {
@@ -234,6 +257,7 @@ export interface AppState {
   dinnerServingsBySlot: Record<number, 2 | 4 | 6>;
   plannedBreakfasts: QuickMealItem[];
   plannedLunches: QuickMealItem[];
+  calendarMeals: Record<string, CalendarDayMeals>;
 }
 
 export interface PlannedDinner {

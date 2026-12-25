@@ -9,6 +9,7 @@ import type {
   StoreBanner,
   SubscriptionTier,
 } from '../types';
+import { sanitizeCalendarMeals } from './calendar';
 
 export const APP_STATE_KEY = 'hh_app_state_v1';
 export const TOUR_DISMISSED_KEY = 'hh_tour_dismissed';
@@ -458,6 +459,7 @@ export function createDefaultState(): AppState {
     dinnerServingsBySlot: {},
     plannedBreakfasts: [],
     plannedLunches: [],
+    calendarMeals: {},
   };
 }
 
@@ -502,6 +504,10 @@ export function sanitizeQuickMeals(
         item.dinnerSlotIndex >= 0 &&
         item.dinnerSlotIndex < 10
           ? item.dinnerSlotIndex
+          : undefined,
+      recipeId:
+        typeof item.recipeId === 'string' && item.recipeId.trim()
+          ? item.recipeId.trim().slice(0, 80)
           : undefined,
     });
   }
@@ -759,6 +765,7 @@ export function loadAppState(): AppState {
       dinnerServingsBySlot: sanitizeDinnerServings(parsed.dinnerServingsBySlot),
       plannedBreakfasts: sanitizeQuickMeals(parsed.plannedBreakfasts, 'breakfast'),
       plannedLunches: sanitizeQuickMeals(parsed.plannedLunches, 'lunch'),
+      calendarMeals: sanitizeCalendarMeals(parsed.calendarMeals),
       monthlySavingsTotal: sameMonth
         ? typeof parsed.monthlySavingsTotal === 'number'
           ? parsed.monthlySavingsTotal

@@ -25,8 +25,8 @@ const TOUR_STEPS: TourStep[] = [
   {
     tab: 'meals',
     label: '3 of 6 · Meal Plan',
-    title: 'Cook around your allergies, pantry & recipe links',
-    body: 'Plan dinners alongside optional breakfast and lunch tabs, set allergies and restrictions, paste recipe links, and rank meals using 2+ Use soon items.',
+    title: 'Plan meals, flexible combos & weekly calendar',
+    body: 'Switch between Plan and Calendar to view meals week by week, assign any recipe to any combo of breakfasts, lunches, and dinners, and paste recipe links.',
   },
   {
     tab: 'favorites',

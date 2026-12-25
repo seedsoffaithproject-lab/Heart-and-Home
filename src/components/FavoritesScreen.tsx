@@ -12,7 +12,17 @@ import {
   Utensils,
 } from 'lucide-react';
 import React, { useMemo, useRef, useState } from 'react';
-import type { AppState, PlannedDinner, Recipe } from '../types';
+import type {
+  AppState,
+  MealSlotSelection,
+  PlannedDinner,
+  Recipe,
+} from '../types';
+import {
+  formatAssignButtonLabel,
+  formatSlotShortLabel,
+  sortMealSlots,
+} from '../utils/calendar';
 import {
   getRecipeNutritionPerServing,
   getRecipeTimeBreakdown,
@@ -28,6 +38,7 @@ import {
   normalizeHttpUrl,
   parseRecipeText,
 } from '../utils/recipeImport';
+import { MealSlotPicker } from './MealSlotPicker';
 import { RecipeSheet } from './RecipeSheet';
 
 interface FavoritesScreenProps {
@@ -35,6 +46,11 @@ interface FavoritesScreenProps {
   dinners: PlannedDinner[];
   onToggleFavoriteRecipe: (recipeId: string) => void;
   onSelectRecipeForSlot: (recipeId: string, slotIndex: number) => void;
+  onAssignRecipeToMeals?: (
+    recipe: Recipe,
+    slots: MealSlotSelection[],
+    servings?: 2 | 4 | 6
+  ) => void;
   onAddCustomRecipe: (
     recipe: Omit<Recipe, 'id' | 'isCustom'>,
     addToSlotIndex: number | null,
@@ -58,6 +74,7 @@ export const FavoritesScreen: React.FC<FavoritesScreenProps> = ({
   dinners,
   onToggleFavoriteRecipe,
   onSelectRecipeForSlot,
+  onAssignRecipeToMeals,
   onAddCustomRecipe,
   onRemoveCustomRecipe,
   onAddLeftover,
@@ -66,7 +83,10 @@ export const FavoritesScreen: React.FC<FavoritesScreenProps> = ({
 }) => {
   const [searchQuery, setSearchQuery] = useState('');
   const [filterMode, setFilterMode] = useState<FavoritesFilter>('all');
-  const [targetSlot, setTargetSlot] = useState<number>(0);
+  const [selectedMealSlots, setSelectedMealSlots] = useState<
+    MealSlotSelection[]
+  >([{ period: 'dinner', index: 0 }]);
+  const [pickerOpen, setPickerOpen] = useState(false);
   const [previewRecipe, setPreviewRecipe] = useState<Recipe | null>(null);
   const [openNutritionOnSheet, setOpenNutritionOnSheet] = useState(false);
   const [assignedFeedbackId, setAssignedFeedbackId] = useState<string | null>(
@@ -92,7 +112,14 @@ export const FavoritesScreen: React.FC<FavoritesScreenProps> = ({
   const isFullUnlocked = state.demoTrialUnlocked && !state.pausedForTightWeek;
   const unlockedDinners = isFullUnlocked ? dinners : dinners.slice(0, 2);
   const availableSlotsCount = unlockedDinners.length || 1;
-  const safeTargetSlot = Math.min(targetSlot, availableSlotsCount - 1);
+  const effectiveSelectedSlots = selectedMealSlots.filter(
+    (s) => s.period !== 'dinner' || s.index < availableSlotsCount
+  );
+  const firstDinnerIdx = effectiveSelectedSlots.find(
+    (s) => s.period === 'dinner'
+  )?.index;
+  const safeTargetSlot = Math.min(firstDinnerIdx ?? 0, availableSlotsCount - 1);
+  const assignButtonLabel = formatAssignButtonLabel(effectiveSelectedSlots);
 
   const allRecipes = useMemo(() => getAllRecipes(state), [state]);
   const allStaplesMap = useMemo(() => getAllStaplesMap(state), [state]);
@@ -262,11 +289,22 @@ export const FavoritesScreen: React.FC<FavoritesScreenProps> = ({
     setShowLinkForm(false);
   };
 
-  const handleUseInDinner = (recipeId: string) => {
-    onSelectRecipeForSlot(recipeId, safeTargetSlot);
-    setAssignedFeedbackId(recipeId);
+  const handleAssignFavorite = (recipe: Recipe) => {
+    const targets = sortMealSlots(effectiveSelectedSlots);
+    if (onAssignRecipeToMeals && targets.length > 0) {
+      onAssignRecipeToMeals(
+        recipe,
+        targets,
+        recipe.servings === 2 || recipe.servings === 4 || recipe.servings === 6
+          ? recipe.servings
+          : 4
+      );
+    } else {
+      onSelectRecipeForSlot(recipe.id, safeTargetSlot);
+    }
+    setAssignedFeedbackId(recipe.id);
     window.setTimeout(() => {
-      setAssignedFeedbackId((curr) => (curr === recipeId ? null : curr));
+      setAssignedFeedbackId((curr) => (curr === recipe.id ? null : curr));
     }, 2500);
   };
 
@@ -526,27 +564,40 @@ export const FavoritesScreen: React.FC<FavoritesScreenProps> = ({
                 ))}
               </div>
 
-              <div className="flex items-center gap-1.5">
-                <label
-                  htmlFor="fav-target-slot"
-                  className="text-xs font-medium text-[#5B574F]"
-                >
-                  Assign to:
-                </label>
-                <select
-                  id="fav-target-slot"
-                  value={safeTargetSlot}
-                  onChange={(e) => setTargetSlot(Number(e.target.value))}
-                  className="min-h-[36px] rounded-xl border border-[#E6DFD3] bg-[#FAF7F2] px-2.5 text-xs font-semibold text-[#262522] focus:border-[#5E7563] focus:outline-none"
-                >
-                  {unlockedDinners.map((d) => (
-                    <option key={d.slotIndex} value={d.slotIndex}>
-                      Dinner {d.slotIndex + 1}
-                    </option>
-                  ))}
-                </select>
-              </div>
+              <button
+                type="button"
+                onClick={() => setPickerOpen((prev) => !prev)}
+                aria-expanded={pickerOpen}
+                className={`min-h-[36px] rounded-xl border px-3 text-xs font-semibold transition-colors whitespace-nowrap ${
+                  pickerOpen
+                    ? 'border-[#5E7563] bg-[#E6EDE7] text-[#2F4234]'
+                    : 'border-[#E6DFD3] bg-[#FAF7F2] text-[#262522] hover:bg-[#EFE9DF]'
+                }`}
+              >
+                Assign to:{' '}
+                {effectiveSelectedSlots.length === 0
+                  ? 'Pick meals'
+                  : effectiveSelectedSlots
+                      .slice(0, 3)
+                      .map(formatSlotShortLabel)
+                      .join(', ') +
+                    (effectiveSelectedSlots.length > 3
+                      ? ` +${effectiveSelectedSlots.length - 3}`
+                      : '')}
+              </button>
             </div>
+          </div>
+        )}
+
+        {favoriteRecipes.length > 0 && pickerOpen && (
+          <div className="mt-3">
+            <MealSlotPicker
+              compact
+              selectedSlots={effectiveSelectedSlots}
+              onChangeSlots={setSelectedMealSlots}
+              dinnerCount={availableSlotsCount}
+              label="Assign favorites to any meal combo:"
+            />
           </div>
         )}
       </section>
@@ -742,16 +793,17 @@ export const FavoritesScreen: React.FC<FavoritesScreenProps> = ({
 
                   <button
                     type="button"
-                    onClick={() => handleUseInDinner(recipe.id)}
-                    className={`min-h-[38px] rounded-xl px-3 text-xs font-semibold transition-colors ${
+                    disabled={effectiveSelectedSlots.length === 0}
+                    onClick={() => handleAssignFavorite(recipe)}
+                    className={`min-h-[38px] rounded-xl px-3 text-xs font-semibold transition-colors disabled:opacity-45 ${
                       justAssigned
                         ? 'bg-[#E6EDE7] text-[#2F4234]'
                         : 'bg-[#5E7563] text-white hover:bg-[#4B5F50]'
                     }`}
                   >
                     {justAssigned
-                      ? `Added to Dinner ${safeTargetSlot + 1}!`
-                      : `Use in Dinner ${safeTargetSlot + 1}`}
+                      ? `Added to ${effectiveSelectedSlots.map(formatSlotShortLabel).join(', ')}!`
+                      : assignButtonLabel}
                   </button>
                 </div>
               </article>

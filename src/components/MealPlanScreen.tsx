@@ -1,6 +1,7 @@
 import {
   AlertTriangle,
   BookOpen,
+  Calendar,
   Check,
   ChevronDown,
   ChevronRight,
@@ -25,12 +26,20 @@ import {
 import React, { useMemo, useRef, useState } from 'react';
 import type {
   AppState,
+  CalendarMealEntry,
   DietaryTag,
+  MealPeriod,
+  MealSlotSelection,
   PlannedDinner,
   QuickMealItem,
   QuickMealKind,
   Recipe,
 } from '../types';
+import {
+  formatAssignButtonLabel,
+  formatSlotShortLabel,
+  sortMealSlots,
+} from '../utils/calendar';
 import {
   getRecipeNutritionPerServing,
   getRecipeTimeBreakdown,
@@ -52,6 +61,8 @@ import { BatchPrepCard } from './BatchPrepCard';
 import { DaytimeMealsSection } from './DaytimeMealsSection';
 import { KitchenMealBuilder } from './KitchenMealBuilder';
 import { LiveFlyerSearchCard } from './LiveFlyerSearchCard';
+import { MealCalendarView } from './MealCalendarView';
+import { MealSlotPicker } from './MealSlotPicker';
 import { RecipeSheet } from './RecipeSheet';
 import { TrialBanner } from './TrialBanner';
 import type { ExactSearchQuotaInfo } from '../utils/storage';
@@ -115,6 +126,27 @@ interface MealPlanScreenProps {
     days: number
   ) => void;
   onRemoveQuickMeal: (kind: QuickMealKind, id: string) => void;
+  onAssignRecipeToMeals: (
+    recipe: Recipe,
+    slots: MealSlotSelection[],
+    servings?: 2 | 4 | 6,
+    weekOffset?: number
+  ) => void;
+  onAddCalendarMeal: (
+    dateKey: string,
+    period: MealPeriod,
+    entry: Omit<CalendarMealEntry, 'id'>
+  ) => void;
+  onRemoveCalendarMeal: (
+    dateKey: string,
+    period: MealPeriod,
+    entryId: string
+  ) => void;
+  onFillWeekFromPlan: (weekDateKeys: string[]) => void;
+  onCopyWeekToNext: (
+    sourceWeekDateKeys: string[],
+    targetWeekDateKeys: string[]
+  ) => void;
   onAddMissingIngredients: (stapleIds: string[]) => number;
   onUnlockDemo: () => void;
   onResumeFromPause: () => void;
@@ -176,10 +208,17 @@ export const MealPlanScreen: React.FC<MealPlanScreenProps> = ({
   onAddQuickMeal,
   onUpdateQuickMealDays,
   onRemoveQuickMeal,
+  onAssignRecipeToMeals,
+  onAddCalendarMeal,
+  onRemoveCalendarMeal,
+  onFillWeekFromPlan,
+  onCopyWeekToNext,
   onAddMissingIngredients,
   onUnlockDemo,
   onResumeFromPause,
 }) => {
+  const [mealsView, setMealsView] = useState<'plan' | 'calendar'>('plan');
+  const [calendarWeekOffset, setCalendarWeekOffset] = useState<number>(0);
   const [selectedDinner, setSelectedDinner] = useState<PlannedDinner | null>(
     null
   );
@@ -204,14 +243,15 @@ export const MealPlanScreen: React.FC<MealPlanScreenProps> = ({
   const [expandedMissingIds, setExpandedMissingIds] = useState<Set<string>>(
     () => new Set()
   );
-  const [targetSlot, setTargetSlot] = useState<number>(0);
+  const [selectedMealSlots, setSelectedMealSlots] = useState<
+    MealSlotSelection[]
+  >([{ period: 'dinner', index: 0 }]);
   const [assignServings, setAssignServings] = useState<2 | 4 | 6>(4);
-  const [assignMultiNight, setAssignMultiNight] = useState(false);
-  const [assignExtraSlots, setAssignExtraSlots] = useState<number[]>([]);
+  const [assignFeedback, setAssignFeedback] = useState<string | null>(null);
 
-  // Per-card inline multi-dinner picker
+  // Per-card inline multi-meal picker
   const [cardRepeatSlot, setCardRepeatSlot] = useState<number | null>(null);
-  const [cardRepeatTargets, setCardRepeatTargets] = useState<number[]>([]);
+  const [cardRepeatSlots, setCardRepeatSlots] = useState<MealSlotSelection[]>([]);
 
   // Link importer state
   const [showLinkImporter, setShowLinkImporter] = useState(false);
@@ -404,25 +444,27 @@ export const MealPlanScreen: React.FC<MealPlanScreenProps> = ({
     pantryMatchByRecipeId,
   ]);
 
+  const safeDinnerTargetSlot = useMemo(() => {
+    const firstDinner = selectedMealSlots.find((s) => s.period === 'dinner');
+    return Math.min(firstDinner?.index ?? 0, availableSlotsCount - 1);
+  }, [selectedMealSlots, availableSlotsCount]);
+
   const handleAssignRecipeFromTab = (recipe: Recipe) => {
-    const primarySlot = Math.min(targetSlot, availableSlotsCount - 1);
-    const validExtras = assignMultiNight
-      ? assignExtraSlots.filter(
-          (s) => s !== primarySlot && s >= 0 && s < availableSlotsCount
-        )
-      : [];
-    if (validExtras.length > 0) {
-      const allSlots = [primarySlot, ...validExtras].sort((a, b) => a - b);
-      onSetDinnerServings(primarySlot, assignServings);
-      for (const s of validExtras) {
-        onSetDinnerServings(s, assignServings);
-      }
-      onRepeatDinnerForSlots(recipe.id, recipe.title, primarySlot, allSlots);
-      setAssignExtraSlots([]);
-      setAssignMultiNight(false);
-    } else {
-      onSelectRecipeForSlot(recipe.id, primarySlot, assignServings);
-    }
+    const targets = selectedMealSlots
+      .filter(
+        (s) => s.period !== 'dinner' || s.index < availableSlotsCount
+      );
+    const effective =
+      targets.length > 0
+        ? sortMealSlots(targets)
+        : [{ period: 'dinner' as const, index: 0 }];
+    onAssignRecipeToMeals(recipe, effective, assignServings, calendarWeekOffset);
+    const summary = effective.map(formatSlotShortLabel).join(', ');
+    const msg = `Assigned "${recipe.title}" to ${summary}.`;
+    setAssignFeedback(msg);
+    window.setTimeout(() => {
+      setAssignFeedback((curr) => (curr === msg ? null : curr));
+    }, 3000);
   };
 
   const toggleCustomTag = (tag: DietaryTag) => {
@@ -545,7 +587,7 @@ export const MealPlanScreen: React.FC<MealPlanScreenProps> = ({
         steps,
         sourceUrl: safeUrl,
       },
-      linkAddToPlan ? Math.min(targetSlot, availableSlotsCount - 1) : null,
+      linkAddToPlan ? safeDinnerTargetSlot : null,
       linkFavorite
     );
 
@@ -592,7 +634,7 @@ export const MealPlanScreen: React.FC<MealPlanScreenProps> = ({
         steps,
         sourceUrl: safeUrl,
       },
-      addToPlanNow ? Math.min(targetSlot, availableSlotsCount - 1) : null,
+      addToPlanNow ? safeDinnerTargetSlot : null,
       saveCustomToFavorites
     );
 
@@ -609,22 +651,85 @@ export const MealPlanScreen: React.FC<MealPlanScreenProps> = ({
 
   const activeSheetRecipe = selectedDinner?.recipe ?? previewRecipe;
 
-  const safeTargetSlot = Math.min(targetSlot, availableSlotsCount - 1);
-  const assignValidExtras = assignMultiNight
-    ? assignExtraSlots.filter(
-        (s) => s !== safeTargetSlot && s >= 0 && s < availableSlotsCount
-      )
-    : [];
-  const assignTargetSlots = [safeTargetSlot, ...assignValidExtras].sort(
-    (a, b) => a - b
+  const safeTargetSlot = safeDinnerTargetSlot;
+  const effectiveSelectedSlots = selectedMealSlots.filter(
+    (s) => s.period !== 'dinner' || s.index < availableSlotsCount
   );
-  const assignButtonLabel =
-    assignTargetSlots.length > 1
-      ? `Use in ${assignTargetSlots.map((s) => `D${s + 1}`).join(' & ')}`
-      : `Use in Dinner ${safeTargetSlot + 1}`;
+  const assignButtonLabel = formatAssignButtonLabel(effectiveSelectedSlots);
+  const calendarMealCount = Object.values(state.calendarMeals ?? {}).reduce(
+    (sum, day) => sum + day.breakfast.length + day.lunch.length + day.dinner.length,
+    0
+  );
 
   return (
     <div className="space-y-5">
+      {/* Plan | Calendar view switch (keeps top nav clean at 6 tabs) */}
+      <div
+        className="flex items-center justify-between gap-2"
+        role="tablist"
+        aria-label="Meal plan view"
+      >
+        <div className="inline-flex rounded-xl border border-[#E6DFD3] bg-[#EFE9DF] p-1">
+          <button
+            type="button"
+            role="tab"
+            aria-selected={mealsView === 'plan'}
+            onClick={() => setMealsView('plan')}
+            className={`inline-flex min-h-[36px] items-center gap-1.5 rounded-lg px-3.5 text-xs font-semibold transition-colors ${
+              mealsView === 'plan'
+                ? 'bg-[#FFFFFF] text-[#262522] shadow-xs'
+                : 'text-[#5B574F] hover:text-[#262522]'
+            }`}
+          >
+            <BookOpen className="h-3.5 w-3.5 text-[#5E7563]" aria-hidden="true" />
+            <span>Plan</span>
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={mealsView === 'calendar'}
+            onClick={() => setMealsView('calendar')}
+            className={`inline-flex min-h-[36px] items-center gap-1.5 rounded-lg px-3.5 text-xs font-semibold transition-colors ${
+              mealsView === 'calendar'
+                ? 'bg-[#FFFFFF] text-[#262522] shadow-xs'
+                : 'text-[#5B574F] hover:text-[#262522]'
+            }`}
+          >
+            <Calendar className="h-3.5 w-3.5 text-[#5E7563]" aria-hidden="true" />
+            <span>Calendar</span>
+            {calendarMealCount > 0 && (
+              <span className="rounded-full bg-[#E6EDE7] px-1.5 py-0.5 text-[10px] font-bold leading-none text-[#2F4234] tabular-nums">
+                {calendarMealCount}
+              </span>
+            )}
+          </button>
+        </div>
+
+        <p className="hidden text-xs text-[#5B574F] sm:block">
+          {mealsView === 'plan'
+            ? 'Assign any recipe to any combo of B, L, or D'
+            : 'See & edit your meals week by week'}
+        </p>
+      </div>
+
+      {mealsView === 'calendar' ? (
+        <MealCalendarView
+          state={state}
+          unlockedDinners={unlockedDinners}
+          weekOffset={calendarWeekOffset}
+          onChangeWeekOffset={setCalendarWeekOffset}
+          onAddCalendarMeal={onAddCalendarMeal}
+          onRemoveCalendarMeal={onRemoveCalendarMeal}
+          onFillWeekFromPlan={onFillWeekFromPlan}
+          onCopyWeekToNext={onCopyWeekToNext}
+          onOpenRecipe={(recipe) => {
+            setSelectedDinner(null);
+            setOpenNutritionOnSheet(false);
+            setPreviewRecipe(recipe);
+          }}
+        />
+      ) : (
+        <>
       {/* 1. Collapsible Recipes tab at the top (all preset + user-added recipes) */}
       <section
         aria-labelledby="recipes-tab-heading"
@@ -1091,111 +1196,23 @@ export const MealPlanScreen: React.FC<MealPlanScreenProps> = ({
               </form>
             )}
 
-            {/* Assignment options: target dinner, 2/4/6 servings, and multi-dinner toggle */}
-            <div className="space-y-2 rounded-xl border border-[#E6DFD3] bg-[#FAF7F2] p-3">
-              <div className="flex flex-wrap items-center gap-2.5">
-                <div className="flex items-center gap-1.5">
-                  <label
-                    htmlFor="assign-dinner-slot"
-                    className="text-xs font-medium text-[#5B574F]"
-                  >
-                    Assign to:
-                  </label>
-                  <select
-                    id="assign-dinner-slot"
-                    value={safeTargetSlot}
-                    onChange={(e) => {
-                      const next = Number(e.target.value);
-                      setTargetSlot(next);
-                      setAssignExtraSlots((prev) => prev.filter((s) => s !== next));
-                    }}
-                    className="min-h-[34px] rounded-lg border border-[#E6DFD3] bg-[#FFFFFF] px-2 text-xs font-semibold text-[#262522] focus:border-[#5E7563] focus:outline-none"
-                  >
-                    {unlockedDinners.map((d) => (
-                      <option key={d.slotIndex} value={d.slotIndex}>
-                        Dinner {d.slotIndex + 1}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-
-                <div
-                  className="inline-flex items-center gap-1 rounded-lg border border-[#E6DFD3] bg-[#FFFFFF] p-0.5"
-                  role="group"
-                  aria-label="Servings when adding recipe"
+            {/* Flexible multi-meal assignment picker: any combo of Breakfast, Lunch & Dinner */}
+            <div className="space-y-2">
+              <MealSlotPicker
+                selectedSlots={effectiveSelectedSlots}
+                onChangeSlots={setSelectedMealSlots}
+                dinnerCount={availableSlotsCount}
+                servings={assignServings}
+                onChangeServings={setAssignServings}
+                label="Assign any recipe to:"
+              />
+              {assignFeedback && (
+                <p
+                  role="status"
+                  className="rounded-xl bg-[#E6EDE7] px-3 py-2 text-xs font-semibold text-[#2F4234]"
                 >
-                  <span className="pl-2 pr-1 text-[11px] font-medium text-[#5B574F]">
-                    Servings:
-                  </span>
-                  {([2, 4, 6] as const).map((count) => {
-                    const active = assignServings === count;
-                    return (
-                      <button
-                        key={count}
-                        type="button"
-                        onClick={() => setAssignServings(count)}
-                        aria-pressed={active}
-                        className={`min-h-[28px] min-w-[28px] rounded-md px-2 text-xs font-bold tabular-nums transition-colors ${
-                          active
-                            ? 'bg-[#5E7563] text-white'
-                            : 'text-[#262522] hover:bg-[#EFE9DF]'
-                        }`}
-                      >
-                        {count}
-                      </button>
-                    );
-                  })}
-                </div>
-
-                {unlockedDinners.length > 1 && (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setAssignMultiNight((prev) => !prev);
-                      setAssignExtraSlots([]);
-                    }}
-                    aria-pressed={assignMultiNight}
-                    className={`inline-flex min-h-[34px] items-center gap-1.5 rounded-lg border px-2.5 text-xs font-semibold transition-colors ${
-                      assignMultiNight
-                        ? 'border-[#5E7563] bg-[#E6EDE7] text-[#2F4234]'
-                        : 'border-[#E6DFD3] bg-[#FFFFFF] text-[#262522] hover:bg-[#EFE9DF]'
-                    }`}
-                  >
-                    <Repeat2 className="h-3.5 w-3.5 text-[#5E7563]" aria-hidden="true" />
-                    <span>Multiple dinners</span>
-                  </button>
-                )}
-              </div>
-
-              {assignMultiNight && unlockedDinners.length > 1 && (
-                <div className="flex flex-wrap items-center gap-1.5 border-t border-[#E6DFD3] pt-2">
-                  <span className="text-[11px] font-medium text-[#5B574F]">
-                    Also use for:
-                  </span>
-                  {unlockedDinners.map((d) =>
-                    d.slotIndex === safeTargetSlot ? null : (
-                      <button
-                        key={d.slotIndex}
-                        type="button"
-                        onClick={() =>
-                          setAssignExtraSlots((prev) =>
-                            prev.includes(d.slotIndex)
-                              ? prev.filter((s) => s !== d.slotIndex)
-                              : [...prev, d.slotIndex].sort((a, b) => a - b)
-                          )
-                        }
-                        aria-pressed={assignExtraSlots.includes(d.slotIndex)}
-                        className={`min-h-[30px] rounded-lg px-2.5 text-xs font-semibold transition-colors ${
-                          assignExtraSlots.includes(d.slotIndex)
-                            ? 'bg-[#5E7563] text-white'
-                            : 'border border-[#E6DFD3] bg-[#FFFFFF] text-[#5B574F] hover:text-[#262522]'
-                        }`}
-                      >
-                        Dinner {d.slotIndex + 1}
-                      </button>
-                    )
-                  )}
-                </div>
+                  {assignFeedback}
+                </p>
               )}
             </div>
 
@@ -1430,8 +1447,9 @@ export const MealPlanScreen: React.FC<MealPlanScreenProps> = ({
                           </button>
                           <button
                             type="button"
+                            disabled={effectiveSelectedSlots.length === 0}
                             onClick={() => handleAssignRecipeFromTab(recipe)}
-                            className="min-h-[36px] flex-1 sm:flex-none rounded-xl bg-[#5E7563] px-3 text-xs font-semibold text-white transition-colors hover:bg-[#4B5F50] whitespace-nowrap"
+                            className="min-h-[36px] flex-1 sm:flex-none rounded-xl bg-[#5E7563] px-3 text-xs font-semibold text-white transition-colors hover:bg-[#4B5F50] disabled:opacity-45 whitespace-nowrap"
                           >
                             {assignButtonLabel}
                           </button>
@@ -1618,7 +1636,7 @@ export const MealPlanScreen: React.FC<MealPlanScreenProps> = ({
             <UtensilsCrossed className="h-4 w-4" aria-hidden="true" />
             <span>
               {state.useLeftoversNight
-                ? 'Leftovers night active (4 dinners)'
+                ? 'Leftovers night active (6 dinners)'
                 : 'Use cooked leftovers for a dinner night'}
             </span>
           </button>
@@ -2119,83 +2137,72 @@ export const MealPlanScreen: React.FC<MealPlanScreenProps> = ({
                       })}
                     </div>
 
-                    {unlockedDinners.length > 1 && (
-                      <button
-                        type="button"
-                        onClick={() => {
-                          if (repeatOpen) {
-                            setCardRepeatSlot(null);
-                            setCardRepeatTargets([]);
-                          } else {
-                            setCardRepeatSlot(dinner.slotIndex);
-                            setCardRepeatTargets([]);
-                          }
-                        }}
-                        aria-expanded={repeatOpen}
-                        className={`inline-flex min-h-[32px] items-center gap-1.5 rounded-lg border px-2.5 text-xs font-semibold transition-colors ${
-                          repeatOpen
-                            ? 'border-[#5E7563] bg-[#E6EDE7] text-[#2F4234]'
-                            : 'border-[#E6DFD3] bg-[#FAF7F2] text-[#262522] hover:bg-[#EFE9DF]'
-                        }`}
-                      >
-                        <Repeat2
-                          className="h-3.5 w-3.5 text-[#5E7563]"
-                          aria-hidden="true"
-                        />
-                        <span>Multi-dinner</span>
-                      </button>
-                    )}
+                    <button
+                      type="button"
+                      onClick={() => {
+                        if (repeatOpen) {
+                          setCardRepeatSlot(null);
+                          setCardRepeatSlots([]);
+                        } else {
+                          setCardRepeatSlot(dinner.slotIndex);
+                          setCardRepeatSlots([
+                            { period: 'dinner', index: dinner.slotIndex },
+                          ]);
+                        }
+                      }}
+                      aria-expanded={repeatOpen}
+                      className={`inline-flex min-h-[32px] items-center gap-1.5 rounded-lg border px-2.5 text-xs font-semibold transition-colors ${
+                        repeatOpen
+                          ? 'border-[#5E7563] bg-[#E6EDE7] text-[#2F4234]'
+                          : 'border-[#E6DFD3] bg-[#FAF7F2] text-[#262522] hover:bg-[#EFE9DF]'
+                      }`}
+                    >
+                      <Repeat2
+                        className="h-3.5 w-3.5 text-[#5E7563]"
+                        aria-hidden="true"
+                      />
+                      <span>Assign to meals</span>
+                    </button>
                   </div>
 
-                  {repeatOpen && unlockedDinners.length > 1 && (
-                    <div className="flex flex-wrap items-center gap-1.5 rounded-xl border border-[#E6DFD3] bg-[#FAF7F2] px-3 py-2">
-                      <span className="text-[11px] font-medium text-[#5B574F]">
-                        Also serve on:
-                      </span>
-                      {unlockedDinners.map((other) =>
-                        other.slotIndex === dinner.slotIndex ? null : (
-                          <button
-                            key={other.slotIndex}
-                            type="button"
-                            onClick={() =>
-                              setCardRepeatTargets((prev) =>
-                                prev.includes(other.slotIndex)
-                                  ? prev.filter((s) => s !== other.slotIndex)
-                                  : [...prev, other.slotIndex].sort((a, b) => a - b)
-                              )
-                            }
-                            aria-pressed={cardRepeatTargets.includes(other.slotIndex)}
-                            className={`min-h-[30px] rounded-lg px-2.5 text-xs font-semibold transition-colors ${
-                              cardRepeatTargets.includes(other.slotIndex)
-                                ? 'bg-[#5E7563] text-white'
-                                : 'border border-[#E6DFD3] bg-[#FFFFFF] text-[#5B574F] hover:text-[#262522]'
-                            }`}
-                          >
-                            Dinner {other.slotIndex + 1}
-                          </button>
-                        )
-                      )}
-                      <button
-                        type="button"
-                        disabled={cardRepeatTargets.length === 0}
-                        onClick={() => {
-                          const allSlots = [
-                            dinner.slotIndex,
-                            ...cardRepeatTargets,
-                          ].sort((a, b) => a - b);
-                          onRepeatDinnerForSlots(
-                            dinner.recipe.id,
-                            dinner.recipe.title,
-                            dinner.slotIndex,
-                            allSlots
-                          );
-                          setCardRepeatSlot(null);
-                          setCardRepeatTargets([]);
-                        }}
-                        className="min-h-[30px] rounded-lg bg-[#5E7563] px-3 text-xs font-semibold text-white transition-colors hover:bg-[#4B5F50] disabled:opacity-45"
-                      >
-                        Save
-                      </button>
+                  {repeatOpen && (
+                    <div className="space-y-2">
+                      <MealSlotPicker
+                        compact
+                        selectedSlots={cardRepeatSlots}
+                        onChangeSlots={setCardRepeatSlots}
+                        dinnerCount={availableSlotsCount}
+                        label="Copy to any meal combo:"
+                      />
+                      <div className="flex justify-end gap-1.5">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setCardRepeatSlot(null);
+                            setCardRepeatSlots([]);
+                          }}
+                          className="min-h-[30px] rounded-lg border border-[#E6DFD3] bg-[#FFFFFF] px-3 text-xs font-medium text-[#5B574F] hover:text-[#262522]"
+                        >
+                          Cancel
+                        </button>
+                        <button
+                          type="button"
+                          disabled={cardRepeatSlots.length === 0}
+                          onClick={() => {
+                            onAssignRecipeToMeals(
+                              dinner.recipe,
+                              cardRepeatSlots,
+                              currentServings,
+                              calendarWeekOffset
+                            );
+                            setCardRepeatSlot(null);
+                            setCardRepeatSlots([]);
+                          }}
+                          className="min-h-[30px] rounded-lg bg-[#5E7563] px-3 text-xs font-semibold text-white transition-colors hover:bg-[#4B5F50] disabled:opacity-45"
+                        >
+                          Save ({cardRepeatSlots.length})
+                        </button>
+                      </div>
                     </div>
                   )}
                 </div>
@@ -2320,6 +2327,8 @@ export const MealPlanScreen: React.FC<MealPlanScreenProps> = ({
           </strong>{' '}
           Leftovers Night — enjoy cooked food already waiting in your fridge.
         </div>
+      )}
+        </>
       )}
 
       <RecipeSheet

@@ -32,10 +32,14 @@ import { useOnlineStatus } from './hooks/useOnlineStatus';
 import type {
   Aisle,
   AppState,
+  CalendarDayMeals,
+  CalendarMealEntry,
   Deal,
   DietaryTag,
   GroceryListItem,
   ManualShoppingItem,
+  MealPeriod,
+  MealSlotSelection,
   QuickMealItem,
   QuickMealKind,
   Recipe,
@@ -46,6 +50,7 @@ import type {
   SubscriptionTier,
   TabId,
 } from './types';
+import { getWeekDateKeys } from './utils/calendar';
 import {
   buildMealPlan,
   computeBasketSummary,
@@ -882,6 +887,336 @@ export default function App() {
       ...prev,
       batchPrepItems: (prev.batchPrepItems ?? []).filter((b) => b.id !== id),
     }));
+  };
+
+  const handleAssignRecipeToMeals = (
+    recipe: Recipe,
+    slots: MealSlotSelection[],
+    servings: 2 | 4 | 6 = 4,
+    weekOffset = 0
+  ) => {
+    if (slots.length === 0) return;
+    const weekKeys = getWeekDateKeys(weekOffset);
+    const dinnerIndexes = Array.from(
+      new Set(
+        slots
+          .filter((s) => s.period === 'dinner')
+          .map((s) => s.index)
+          .filter((i) => i >= 0 && i < 7)
+      )
+    ).sort((a, b) => a - b);
+    const breakfastIndexes = Array.from(
+      new Set(
+        slots
+          .filter((s) => s.period === 'breakfast')
+          .map((s) => s.index)
+          .filter((i) => i >= 0 && i < 7)
+      )
+    ).sort((a, b) => a - b);
+    const lunchIndexes = Array.from(
+      new Set(
+        slots
+          .filter((s) => s.period === 'lunch')
+          .map((s) => s.index)
+          .filter((i) => i >= 0 && i < 7)
+      )
+    ).sort((a, b) => a - b);
+
+    setState((prev) => {
+      // 1. Update weekly dinner plan slots if any dinner slot is selected
+      let nextSwaps = prev.swappedRecipeIds;
+      let nextServings = prev.dinnerServingsBySlot ?? {};
+      let nextBatchPrep = prev.batchPrepItems ?? [];
+      if (dinnerIndexes.length > 0) {
+        nextSwaps = dinners.map((d) =>
+          dinnerIndexes.length === 1 && d.recipe.id === recipe.id
+            ? ''
+            : d.recipe.id
+        );
+        const updatedServings = { ...nextServings };
+        for (const idx of dinnerIndexes) {
+          nextSwaps[idx] = recipe.id;
+          updatedServings[idx] = servings;
+        }
+        nextServings = updatedServings;
+        if (dinnerIndexes.length >= 2) {
+          const primary = dinnerIndexes[0];
+          const remaining = nextBatchPrep.filter(
+            (b) => !(b.isFullMeal && b.sourceSlotIndex === primary)
+          );
+          nextBatchPrep = [
+            {
+              id: `meal-repeat-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+              name: recipe.title.slice(0, 80),
+              sourceSlotIndex: primary,
+              slotIndexes: dinnerIndexes,
+              isFullMeal: true,
+            },
+            ...remaining,
+          ];
+        }
+      }
+
+      // 2. Sync into calendarMeals for the target week across B/L/D
+      const nextCalendar: Record<string, CalendarDayMeals> = {
+        ...(prev.calendarMeals ?? {}),
+      };
+      const putOnCalendar = (period: MealPeriod, indexes: number[]) => {
+        for (const idx of indexes) {
+          const dateKey = weekKeys[idx];
+          if (!dateKey) continue;
+          const existingDay = nextCalendar[dateKey] ?? {
+            breakfast: [],
+            lunch: [],
+            dinner: [],
+          };
+          const newEntry: CalendarMealEntry = {
+            id: `cal-${period}-${Date.now()}-${idx}-${Math.random().toString(36).slice(2, 5)}`,
+            title: recipe.title.slice(0, 80),
+            recipeId: recipe.id,
+            ...(period === 'dinner' ? { servings } : {}),
+            source: 'recipe',
+          };
+          // Replace dinner slot cleanly for that day; avoid duplicate recipe entries in B/L
+          const filtered =
+            period === 'dinner'
+              ? []
+              : existingDay[period].filter((e) => e.recipeId !== recipe.id);
+          nextCalendar[dateKey] = {
+            ...existingDay,
+            [period]: [...filtered, newEntry].slice(0, 5),
+          };
+        }
+      };
+      putOnCalendar('breakfast', breakfastIndexes);
+      putOnCalendar('lunch', lunchIndexes);
+      putOnCalendar('dinner', dinnerIndexes);
+
+      // 3. Mirror breakfast/lunch recipe picks into daytime quick meals so pantry checks stay connected
+      const upsertQuickMeal = (
+        list: QuickMealItem[],
+        kind: QuickMealKind,
+        indexes: number[]
+      ): QuickMealItem[] => {
+        if (indexes.length === 0) return list;
+        const existingIdx = list.findIndex(
+          (item) =>
+            item.recipeId === recipe.id ||
+            item.title.toLowerCase() === recipe.title.toLowerCase()
+        );
+        const daysCount = Math.max(1, Math.min(7, indexes.length));
+        if (existingIdx >= 0) {
+          return list.map((item, idx) =>
+            idx === existingIdx
+              ? {
+                  ...item,
+                  days: Math.max(item.days, daysCount),
+                  recipeId: recipe.id,
+                  stapleIds:
+                    item.stapleIds.length > 0 ? item.stapleIds : recipe.stapleIds,
+                }
+              : item
+          );
+        }
+        return [
+          ...list,
+          {
+            id: `${kind}-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+            kind,
+            title: recipe.title.slice(0, 80),
+            days: daysCount,
+            stapleIds: recipe.stapleIds,
+            source: 'custom',
+            recipeId: recipe.id,
+          },
+        ];
+      };
+
+      return {
+        ...prev,
+        swappedRecipeIds: nextSwaps,
+        dinnerServingsBySlot: nextServings,
+        batchPrepItems: nextBatchPrep,
+        calendarMeals: nextCalendar,
+        plannedBreakfasts: upsertQuickMeal(
+          prev.plannedBreakfasts ?? [],
+          'breakfast',
+          breakfastIndexes
+        ),
+        plannedLunches: upsertQuickMeal(
+          prev.plannedLunches ?? [],
+          'lunch',
+          lunchIndexes
+        ),
+      };
+    });
+  };
+
+  const handleAddCalendarMeal = (
+    dateKey: string,
+    period: MealPeriod,
+    entry: Omit<CalendarMealEntry, 'id'>
+  ) => {
+    const newEntry: CalendarMealEntry = {
+      ...entry,
+      id: `cal-${period}-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+      title: entry.title.trim().slice(0, 80),
+    };
+    if (!newEntry.title) return;
+    setState((prev) => {
+      const existingDay = prev.calendarMeals?.[dateKey] ?? {
+        breakfast: [],
+        lunch: [],
+        dinner: [],
+      };
+      return {
+        ...prev,
+        calendarMeals: {
+          ...(prev.calendarMeals ?? {}),
+          [dateKey]: {
+            ...existingDay,
+            [period]: [...existingDay[period], newEntry].slice(0, 5),
+          },
+        },
+      };
+    });
+  };
+
+  const handleRemoveCalendarMeal = (
+    dateKey: string,
+    period: MealPeriod,
+    entryId: string
+  ) => {
+    setState((prev) => {
+      const existingDay = prev.calendarMeals?.[dateKey];
+      if (!existingDay) return prev;
+      const nextPeriod = existingDay[period].filter((e) => e.id !== entryId);
+      const nextDay: CalendarDayMeals = {
+        ...existingDay,
+        [period]: nextPeriod,
+      };
+      const nextCalendar = { ...(prev.calendarMeals ?? {}) };
+      if (
+        nextDay.breakfast.length === 0 &&
+        nextDay.lunch.length === 0 &&
+        nextDay.dinner.length === 0
+      ) {
+        delete nextCalendar[dateKey];
+      } else {
+        nextCalendar[dateKey] = nextDay;
+      }
+      return {
+        ...prev,
+        calendarMeals: nextCalendar,
+      };
+    });
+  };
+
+  const handleFillWeekFromPlan = (weekDateKeys: string[]) => {
+    setState((prev) => {
+      const nextCalendar: Record<string, CalendarDayMeals> = {
+        ...(prev.calendarMeals ?? {}),
+      };
+      const activeDinners = isFullUnlocked ? dinners : dinners.slice(0, 2);
+      activeDinners.forEach((d, idx) => {
+        const dateKey = weekDateKeys[idx];
+        if (!dateKey) return;
+        const day = nextCalendar[dateKey] ?? {
+          breakfast: [],
+          lunch: [],
+          dinner: [],
+        };
+        if (day.dinner.length === 0) {
+          nextCalendar[dateKey] = {
+            ...day,
+            dinner: [
+              {
+                id: `cal-dinner-seed-${idx}-${Date.now()}`,
+                title: d.recipe.title.slice(0, 80),
+                recipeId: d.recipe.id,
+                servings:
+                  prev.dinnerServingsBySlot?.[d.slotIndex] ??
+                  (d.recipe.servings === 2 ||
+                  d.recipe.servings === 4 ||
+                  d.recipe.servings === 6
+                    ? d.recipe.servings
+                    : 4),
+                source: 'recipe',
+              },
+            ],
+          };
+        }
+      });
+
+      const expandQuickMeals = (
+        period: 'breakfast' | 'lunch',
+        items: QuickMealItem[]
+      ) => {
+        let dayCursor = 0;
+        for (const item of items) {
+          for (let i = 0; i < item.days && dayCursor < weekDateKeys.length; i++) {
+            const dateKey = weekDateKeys[dayCursor];
+            const day = nextCalendar[dateKey] ?? {
+              breakfast: [],
+              lunch: [],
+              dinner: [],
+            };
+            if (day[period].length === 0) {
+              nextCalendar[dateKey] = {
+                ...day,
+                [period]: [
+                  {
+                    id: `cal-${period}-seed-${dayCursor}-${Date.now()}-${i}`,
+                    title: item.title.slice(0, 80),
+                    ...(item.recipeId ? { recipeId: item.recipeId } : {}),
+                    ...(item.leftoverId ? { leftoverId: item.leftoverId } : {}),
+                    source:
+                      item.source === 'leftover' ||
+                      item.source === 'dinner-leftover'
+                        ? 'leftover'
+                        : item.recipeId
+                          ? 'recipe'
+                          : 'quick',
+                  },
+                ],
+              };
+            }
+            dayCursor += 1;
+          }
+        }
+      };
+
+      expandQuickMeals('breakfast', prev.plannedBreakfasts ?? []);
+      expandQuickMeals('lunch', prev.plannedLunches ?? []);
+
+      return { ...prev, calendarMeals: nextCalendar };
+    });
+  };
+
+  const handleCopyWeekToNext = (
+    sourceWeekDateKeys: string[],
+    targetWeekDateKeys: string[]
+  ) => {
+    setState((prev) => {
+      const nextCalendar: Record<string, CalendarDayMeals> = {
+        ...(prev.calendarMeals ?? {}),
+      };
+      for (let i = 0; i < Math.min(sourceWeekDateKeys.length, targetWeekDateKeys.length); i++) {
+        const src = prev.calendarMeals?.[sourceWeekDateKeys[i]];
+        if (!src) continue;
+        const cloneList = (list: CalendarMealEntry[], p: MealPeriod) =>
+          list.map((entry, idx) => ({
+            ...entry,
+            id: `cal-copy-${p}-${Date.now()}-${i}-${idx}`,
+          }));
+        nextCalendar[targetWeekDateKeys[i]] = {
+          breakfast: cloneList(src.breakfast, 'breakfast'),
+          lunch: cloneList(src.lunch, 'lunch'),
+          dinner: cloneList(src.dinner, 'dinner'),
+        };
+      }
+      return { ...prev, calendarMeals: nextCalendar };
+    });
   };
 
   const handleChangeEatSoonThreshold = (days: 3 | 4) => {
@@ -2114,6 +2449,11 @@ export default function App() {
             onAddQuickMeal={handleAddQuickMeal}
             onUpdateQuickMealDays={handleUpdateQuickMealDays}
             onRemoveQuickMeal={handleRemoveQuickMeal}
+            onAssignRecipeToMeals={handleAssignRecipeToMeals}
+            onAddCalendarMeal={handleAddCalendarMeal}
+            onRemoveCalendarMeal={handleRemoveCalendarMeal}
+            onFillWeekFromPlan={handleFillWeekFromPlan}
+            onCopyWeekToNext={handleCopyWeekToNext}
             onAddMissingIngredients={handleAddMissingIngredients}
             onUnlockDemo={handleUnlockDemo}
             onResumeFromPause={handleUnlockDemo}
@@ -2126,6 +2466,7 @@ export default function App() {
             dinners={dinners}
             onToggleFavoriteRecipe={handleToggleFavoriteRecipe}
             onSelectRecipeForSlot={handleSelectRecipeForSlot}
+            onAssignRecipeToMeals={handleAssignRecipeToMeals}
             onAddCustomRecipe={handleAddCustomRecipe}
             onRemoveCustomRecipe={handleRemoveCustomRecipe}
             onAddLeftover={handleAddLeftover}

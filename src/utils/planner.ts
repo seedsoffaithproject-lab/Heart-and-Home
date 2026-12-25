@@ -690,7 +690,7 @@ export function buildMealPlan(state: AppState): {
   lowestPossibleReached: boolean;
 } {
   const isFullUnlocked = state.demoTrialUnlocked && !state.pausedForTightWeek;
-  const targetCount = state.useLeftoversNight ? 4 : 5;
+  const targetCount = state.useLeftoversNight ? 6 : 7;
   const eligible = filterRecipesByDiet(
     getAllRecipes(state),
     state.dietaryFilters

@@ -160,6 +160,10 @@
         "dinnerServingsBySlot": {
           "type": "object"
         },
+        "calendarMeals": {
+          "type": "object",
+          "description": "Optional YYYY-MM-DD map of planned breakfast, lunch, and dinner entries (max 90 days)."
+        },
         "cookedLeftovers": {
           "type": "array"
         },

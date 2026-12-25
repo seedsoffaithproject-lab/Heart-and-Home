@@ -46,7 +46,7 @@ const TIERS: TierConfig[] = [
     annualSub: 'Billed $39/yr CAD · Save 19%',
     features: [
       'Everything in Free Starter',
-      'Full 5-dinner weekly plan + multi-dinner repeat',
+      'Full 7-dinner weekly plan + flexible B/L/D calendar',
       'Real-time Household Sync across family phones',
       'Batch-cook planner & pantry-match recommendations',
       'Allergy/dietary exclusions & nutrition breakdown',

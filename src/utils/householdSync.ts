@@ -23,6 +23,7 @@ import {
   sanitizeDinnerServings,
   sanitizeQuickMeals,
 } from './storage';
+import { sanitizeCalendarMeals } from './calendar';
 
 export interface HouseholdMetadata {
   id: string;
@@ -152,6 +153,7 @@ export function buildFirestoreStatePayload(state: AppState, uid: string) {
     acceptedBannersByStore: safeAccepted,
     watchlistTargets: safeWatchlist,
     dinnerServingsBySlot: safeServings,
+    calendarMeals: stripUndefinedDeep(sanitizeCalendarMeals(state.calendarMeals)),
     cookedLeftovers: mapList(state.cookedLeftovers, 100),
     shoppingList: mapList(state.shoppingList, 250),
     customStaples: mapList(state.customStaples, 200),
@@ -191,6 +193,7 @@ export function getSyncStateFingerprint(state: AppState): string {
     acceptedBannersByStore: state.acceptedBannersByStore,
     watchlistTargets: state.watchlistTargets,
     dinnerServingsBySlot: state.dinnerServingsBySlot,
+    calendarMeals: state.calendarMeals,
     cookedLeftovers: state.cookedLeftovers,
     shoppingList: state.shoppingList,
     customStaples: state.customStaples,
@@ -289,6 +292,7 @@ export function mergeRemoteStateIntoLocal(
         ? (remote.watchlistTargets as AppState['watchlistTargets'])
         : {},
     dinnerServingsBySlot: sanitizeDinnerServings(remote.dinnerServingsBySlot),
+    calendarMeals: sanitizeCalendarMeals(remote.calendarMeals),
     cookedLeftovers: Array.isArray(remote.cookedLeftovers)
       ? (remote.cookedLeftovers as AppState['cookedLeftovers'])
       : [],

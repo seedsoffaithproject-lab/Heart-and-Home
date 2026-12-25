@@ -134,7 +134,7 @@ service cloud.firestore {
           'autoQueueDueRestocks', 'specialDietaryNotes',
           'monthlySavingsTotal', 'monthlySavingsMonth',
           'pantry', 'acceptedBannersByStore', 'watchlistTargets',
-          'dinnerServingsBySlot', 'cookedLeftovers', 'shoppingList',
+          'dinnerServingsBySlot', 'calendarMeals', 'cookedLeftovers', 'shoppingList',
           'customStaples', 'customGroceryItems', 'customRecipes',
           'batchPrepItems', 'plannedBreakfasts', 'plannedLunches',
           'swappedRecipeIds', 'favoriteRecipeIds', 'hiddenStapleIds',
@@ -178,6 +178,8 @@ service cloud.firestore {
         && data.watchlistTargets.size() <= 200
         && data.dinnerServingsBySlot is map
         && data.dinnerServingsBySlot.size() <= 20
+        && (!('calendarMeals' in data)
+          || (data.calendarMeals is map && data.calendarMeals.size() <= 90))
         && isValidMapList(data.cookedLeftovers, 100)
         && isValidMapList(data.shoppingList, 250)
         && isValidMapList(data.customStaples, 200)
@@ -306,7 +308,7 @@ service cloud.firestore {
             'autoQueueDueRestocks', 'specialDietaryNotes',
             'monthlySavingsTotal', 'monthlySavingsMonth',
             'pantry', 'acceptedBannersByStore', 'watchlistTargets',
-            'dinnerServingsBySlot', 'cookedLeftovers', 'shoppingList',
+            'dinnerServingsBySlot', 'calendarMeals', 'cookedLeftovers', 'shoppingList',
             'customStaples', 'customGroceryItems', 'customRecipes',
             'batchPrepItems', 'plannedBreakfasts', 'plannedLunches',
             'swappedRecipeIds', 'favoriteRecipeIds', 'hiddenStapleIds',
